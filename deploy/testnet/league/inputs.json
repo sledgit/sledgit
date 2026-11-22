@@ -1,6 +1,6 @@
 {
-  "as_of_ms": 1794891960000,
-  "collected_at": "2026-11-17T05:51:05.352Z",
+  "as_of_ms": 1795307400000,
+  "collected_at": "2026-11-22T02:06:24.244Z",
   "excluded": [
     "children of irontrade.testnet not read: the factory still holds a key, so its vaults are legacy"
   ],
@@ -1844,6 +1844,466 @@
     [
       1794891600000,
       3.289
+    ],
+    [
+      1794895200000,
+      3.247
+    ],
+    [
+      1794898800000,
+      3.228
+    ],
+    [
+      1794902400000,
+      3.261
+    ],
+    [
+      1794906000000,
+      3.236
+    ],
+    [
+      1794909600000,
+      3.229
+    ],
+    [
+      1794913200000,
+      3.197
+    ],
+    [
+      1794916800000,
+      3.287
+    ],
+    [
+      1794920400000,
+      3.279
+    ],
+    [
+      1794924000000,
+      3.257
+    ],
+    [
+      1794927600000,
+      3.236
+    ],
+    [
+      1794931200000,
+      3.173
+    ],
+    [
+      1794934800000,
+      3.153
+    ],
+    [
+      1794938400000,
+      3.172
+    ],
+    [
+      1794942000000,
+      3.161
+    ],
+    [
+      1794945600000,
+      3.195
+    ],
+    [
+      1794949200000,
+      3.253
+    ],
+    [
+      1794952800000,
+      3.286
+    ],
+    [
+      1794956400000,
+      3.323
+    ],
+    [
+      1794960000000,
+      3.396
+    ],
+    [
+      1794963600000,
+      3.396
+    ],
+    [
+      1794967200000,
+      3.355
+    ],
+    [
+      1794970800000,
+      3.364
+    ],
+    [
+      1794974400000,
+      3.387
+    ],
+    [
+      1794978000000,
+      3.374
+    ],
+    [
+      1794981600000,
+      3.403
+    ],
+    [
+      1794985200000,
+      3.378
+    ],
+    [
+      1794988800000,
+      3.371
+    ],
+    [
+      1794992400000,
+      3.346
+    ],
+    [
+      1794996000000,
+      3.349
+    ],
+    [
+      1794999600000,
+      3.34
+    ],
+    [
+      1795003200000,
+      3.35
+    ],
+    [
+      1795006800000,
+      3.332
+    ],
+    [
+      1795010400000,
+      3.336
+    ],
+    [
+      1795014000000,
+      3.313
+    ],
+    [
+      1795017600000,
+      3.211
+    ],
+    [
+      1795021200000,
+      3.216
+    ],
+    [
+      1795024800000,
+      3.253
+    ],
+    [
+      1795028400000,
+      3.267
+    ],
+    [
+      1795032000000,
+      3.237
+    ],
+    [
+      1795035600000,
+      3.273
+    ],
+    [
+      1795039200000,
+      3.252
+    ],
+    [
+      1795042800000,
+      3.231
+    ],
+    [
+      1795046400000,
+      3.303
+    ],
+    [
+      1795050000000,
+      3.328
+    ],
+    [
+      1795053600000,
+      3.306
+    ],
+    [
+      1795057200000,
+      3.331
+    ],
+    [
+      1795060800000,
+      3.386
+    ],
+    [
+      1795064400000,
+      3.423
+    ],
+    [
+      1795068000000,
+      3.383
+    ],
+    [
+      1795071600000,
+      3.42
+    ],
+    [
+      1795075200000,
+      3.43
+    ],
+    [
+      1795078800000,
+      3.445
+    ],
+    [
+      1795082400000,
+      3.408
+    ],
+    [
+      1795086000000,
+      3.392
+    ],
+    [
+      1795089600000,
+      3.406
+    ],
+    [
+      1795093200000,
+      3.404
+    ],
+    [
+      1795096800000,
+      3.399
+    ],
+    [
+      1795100400000,
+      3.357
+    ],
+    [
+      1795104000000,
+      3.274
+    ],
+    [
+      1795107600000,
+      3.269
+    ],
+    [
+      1795111200000,
+      3.273
+    ],
+    [
+      1795114800000,
+      3.276
+    ],
+    [
+      1795118400000,
+      3.283
+    ],
+    [
+      1795122000000,
+      3.242
+    ],
+    [
+      1795125600000,
+      3.173
+    ],
+    [
+      1795129200000,
+      3.202
+    ],
+    [
+      1795132800000,
+      3.209
+    ],
+    [
+      1795136400000,
+      3.201
+    ],
+    [
+      1795140000000,
+      3.084
+    ],
+    [
+      1795143600000,
+      3.076
+    ],
+    [
+      1795147200000,
+      3.05
+    ],
+    [
+      1795150800000,
+      3.014
+    ],
+    [
+      1795154400000,
+      3.053
+    ],
+    [
+      1795158000000,
+      3.057
+    ],
+    [
+      1795161600000,
+      3.043
+    ],
+    [
+      1795165200000,
+      3.009
+    ],
+    [
+      1795168800000,
+      3
+    ],
+    [
+      1795172400000,
+      3.015
+    ],
+    [
+      1795176000000,
+      2.974
+    ],
+    [
+      1795179600000,
+      2.952
+    ],
+    [
+      1795183200000,
+      2.973
+    ],
+    [
+      1795186800000,
+      2.985
+    ],
+    [
+      1795190400000,
+      2.848
+    ],
+    [
+      1795194000000,
+      2.848
+    ],
+    [
+      1795197600000,
+      2.807
+    ],
+    [
+      1795201200000,
+      2.854
+    ],
+    [
+      1795204800000,
+      2.836
+    ],
+    [
+      1795208400000,
+      2.781
+    ],
+    [
+      1795212000000,
+      2.839
+    ],
+    [
+      1795215600000,
+      2.873
+    ],
+    [
+      1795219200000,
+      2.851
+    ],
+    [
+      1795222800000,
+      2.817
+    ],
+    [
+      1795226400000,
+      2.802
+    ],
+    [
+      1795230000000,
+      2.737
+    ],
+    [
+      1795233600000,
+      2.66
+    ],
+    [
+      1795237200000,
+      2.612
+    ],
+    [
+      1795240800000,
+      2.585
+    ],
+    [
+      1795244400000,
+      2.716
+    ],
+    [
+      1795248000000,
+      2.681
+    ],
+    [
+      1795251600000,
+      2.694
+    ],
+    [
+      1795255200000,
+      2.73
+    ],
+    [
+      1795258800000,
+      2.754
+    ],
+    [
+      1795262400000,
+      2.793
+    ],
+    [
+      1795266000000,
+      2.798
+    ],
+    [
+      1795269600000,
+      2.919
+    ],
+    [
+      1795273200000,
+      2.907
+    ],
+    [
+      1795276800000,
+      2.855
+    ],
+    [
+      1795280400000,
+      2.858
+    ],
+    [
+      1795284000000,
+      2.839
+    ],
+    [
+      1795287600000,
+      2.85
+    ],
+    [
+      1795291200000,
+      2.876
+    ],
+    [
+      1795294800000,
+      2.903
+    ],
+    [
+      1795298400000,
+      2.898
+    ],
+    [
+      1795302000000,
+      2.886
+    ],
+    [
+      1795305600000,
+      2.893
     ]
   ],
   "minute": {
@@ -2715,7 +3175,166 @@
     "1794890760000": 3.263,
     "1794890820000": 3.264,
     "1794890880000": 3.259,
-    "1794891960000": 3.271
+    "1794898080000": 3.208,
+    "1794898140000": 3.211,
+    "1794898200000": 3.219,
+    "1794898260000": 3.222,
+    "1794905460000": 3.236,
+    "1794905580000": 3.236,
+    "1794912780000": 3.205,
+    "1794912840000": 3.203,
+    "1794912960000": 3.195,
+    "1794920220000": 3.278,
+    "1794920400000": 3.278,
+    "1794920460000": 3.276,
+    "1794927660000": 3.231,
+    "1794927720000": 3.229,
+    "1794927780000": 3.23,
+    "1794934980000": 3.148,
+    "1794935040000": 3.143,
+    "1794935100000": 3.197,
+    "1794942360000": 3.165,
+    "1794942420000": 3.166,
+    "1794942480000": 3.165,
+    "1794949680000": 3.245,
+    "1794949740000": 3.242,
+    "1794949800000": 3.25,
+    "1794957000000": 3.377,
+    "1794957060000": 3.386,
+    "1794957120000": 3.385,
+    "1794957180000": 3.379,
+    "1794960300000": 3.384,
+    "1794960480000": 3.383,
+    "1794960660000": 3.381,
+    "1794960840000": 3.374,
+    "1794961020000": 3.378,
+    "1794961200000": 3.386,
+    "1794964380000": 3.392,
+    "1794964500000": 3.391,
+    "1794971700000": 3.378,
+    "1794971760000": 3.376,
+    "1794971820000": 3.376,
+    "1794971880000": 3.381,
+    "1794979080000": 3.382,
+    "1794979140000": 3.384,
+    "1794979200000": 3.384,
+    "1794979260000": 3.393,
+    "1794986460000": 3.393,
+    "1794986520000": 3.393,
+    "1794986580000": 3.396,
+    "1794993840000": 3.375,
+    "1794993900000": 3.367,
+    "1794993960000": 3.366,
+    "1795001160000": 3.339,
+    "1795001220000": 3.339,
+    "1795001280000": 3.34,
+    "1795008600000": 3.36,
+    "1795008720000": 3.37,
+    "1795008840000": 3.369,
+    "1795008960000": 3.358,
+    "1795009020000": 3.36,
+    "1795016220000": 3.279,
+    "1795016280000": 3.277,
+    "1795016400000": 3.261,
+    "1795016460000": 3.24,
+    "1795023660000": 3.268,
+    "1795023720000": 3.268,
+    "1795023780000": 3.269,
+    "1795030980000": 3.246,
+    "1795031040000": 3.247,
+    "1795031100000": 3.24,
+    "1795038300000": 3.265,
+    "1795038360000": 3.263,
+    "1795038420000": 3.264,
+    "1795045680000": 3.33,
+    "1795045740000": 3.336,
+    "1795045800000": 3.334,
+    "1795046700000": 3.297,
+    "1795046880000": 3.297,
+    "1795047060000": 3.286,
+    "1795047240000": 3.297,
+    "1795047420000": 3.3,
+    "1795047600000": 3.287,
+    "1795047660000": 3.279,
+    "1795053000000": 3.296,
+    "1795053060000": 3.297,
+    "1795053120000": 3.293,
+    "1795060380000": 3.383,
+    "1795060440000": 3.392,
+    "1795060560000": 3.392,
+    "1795060620000": 3.387,
+    "1795067880000": 3.39,
+    "1795068000000": 3.39,
+    "1795075200000": 3.426,
+    "1795075260000": 3.425,
+    "1795075320000": 3.431,
+    "1795133100000": 3.224,
+    "1795133280000": 3.217,
+    "1795133460000": 3.219,
+    "1795133640000": 3.216,
+    "1795133820000": 3.22,
+    "1795134000000": 3.216,
+    "1795183020000": 2.971,
+    "1795183080000": 2.971,
+    "1795183140000": 2.973,
+    "1795183200000": 2.975,
+    "1795190400000": 2.852,
+    "1795190460000": 2.84,
+    "1795190520000": 2.82,
+    "1795197720000": 2.801,
+    "1795197780000": 2.799,
+    "1795205040000": 2.824,
+    "1795205100000": 2.829,
+    "1795212360000": 2.847,
+    "1795212420000": 2.852,
+    "1795219500000": 2.842,
+    "1795219680000": 2.841,
+    "1795219740000": 2.842,
+    "1795219860000": 2.84,
+    "1795220040000": 2.841,
+    "1795220220000": 2.832,
+    "1795220400000": 2.831,
+    "1795226940000": 2.782,
+    "1795227000000": 2.784,
+    "1795227060000": 2.786,
+    "1795234320000": 2.664,
+    "1795234380000": 2.664,
+    "1795241580000": 2.579,
+    "1795241640000": 2.577,
+    "1795241700000": 2.575,
+    "1795248960000": 2.685,
+    "1795249020000": 2.683,
+    "1795249080000": 2.681,
+    "1795256280000": 2.729,
+    "1795256340000": 2.734,
+    "1795256400000": 2.741,
+    "1795256460000": 2.742,
+    "1795263660000": 2.789,
+    "1795263720000": 2.781,
+    "1795263780000": 2.783,
+    "1795270980000": 2.913,
+    "1795271040000": 2.913,
+    "1795271100000": 2.917,
+    "1795278300000": 2.854,
+    "1795278360000": 2.855,
+    "1795278420000": 2.851,
+    "1795278480000": 2.857,
+    "1795285680000": 2.858,
+    "1795285740000": 2.859,
+    "1795285800000": 2.858,
+    "1795293000000": 2.899,
+    "1795293060000": 2.911,
+    "1795293120000": 2.91,
+    "1795300320000": 2.897,
+    "1795300380000": 2.894,
+    "1795300440000": 2.893,
+    "1795305900000": 2.885,
+    "1795306080000": 2.889,
+    "1795306260000": 2.884,
+    "1795306440000": 2.885,
+    "1795306620000": 2.887,
+    "1795306800000": 2.891,
+    "1795307400000": 2.897
   },
   "network": "testnet",
   "reference": {
@@ -2950,7 +3569,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498696",
           "spent": [],
           "trades": 0
         }
@@ -3144,7 +3763,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498696",
           "spent": [],
           "trades": 0
         }
@@ -3511,6 +4130,66 @@
           "event": "skip",
           "receipt_id": "Exs6d4pA7BQi1Xjhq3vbjge1fVG5dPoxiioJmzTRiSuN",
           "tx": "J5pduWiZx8GfCBmPzYuyXRXGPRNxgDsCWy4KZXCWaKpm"
+        },
+        {
+          "block_height": 278166029,
+          "block_time_ms": 1794960859507,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5392c74a69a3eedacd3a697c0d69c87acd177e0cd6af52ce572e6ef12e862fa1",
+            "seq": 21
+          },
+          "event": "skip",
+          "receipt_id": "AsZDx8apVkWntGVXxQUJm8fowRGgJ61suKHwfnxT3iwM",
+          "tx": "GEzxAemMuTXxXXYoihEUxnaS32PNLSfbPLGfDSMeT9CM"
+        },
+        {
+          "block_height": 278312450,
+          "block_time_ms": 1795047289168,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5971b59402954ea508b7418be92336aaac0eb153477f131b03658ecb426b4619",
+            "seq": 22
+          },
+          "event": "skip",
+          "receipt_id": "GQrQ6C4YFw5ED6qVmD1NYcEZzzBHfyhcyQ3zDo6ZCvr1",
+          "tx": "3bda8qKkjp2QKWnfCxudE9VjVy9YA4v6tCtec9rCWYhb"
+        },
+        {
+          "block_height": 278457867,
+          "block_time_ms": 1795133665724,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "6a06cc827fd73cfe0f00a4e47ab3f3a483650ac20e7f8bae46fec74c84d67339",
+            "seq": 23
+          },
+          "event": "skip",
+          "receipt_id": "68U49g5o6XtLhoPMXwfo3gJ8PAbqaJqZDi7W5AYsAX48",
+          "tx": "3x7ivLwNXT5hYNM8AnbcDk8BuwEgoVFaacjZUGnRPCbZ"
+        },
+        {
+          "block_height": 278601983,
+          "block_time_ms": 1795220065096,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "96918dc3fd25e30043c7ed02404c039ca45cb1c76d5c6b4bcbe3adc2c6dd2ecf",
+            "seq": 24
+          },
+          "event": "skip",
+          "receipt_id": "EotAuKX9YcWg6ngJitrAY5nnRkmwrBz3wEyqzAKkBtpC",
+          "tx": "BT5vT3W65fd9iYzvRE45siPuMZtRZu51zci8XLDLCZc8"
+        },
+        {
+          "block_height": 278745503,
+          "block_time_ms": 1795306472029,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "e9aadf372c833e4114d38aeab2645e350c6b8ff2dd2940a6f055fc80a5a9f381",
+            "seq": 25
+          },
+          "event": "skip",
+          "receipt_id": "Tv8jEnXVmR9exto1H78U5z7rCZPGQdohyumX3VWMGbF",
+          "tx": "7W8ThcMjqWWzxjHCJeU2qJG2eWYBASwcatBU4TVtauwC"
         }
       ],
       "gas": [
@@ -3613,6 +4292,31 @@
           "block_time_ms": 1794874472767,
           "tokens_burnt": "202786512714900000000",
           "tx": "J5pduWiZx8GfCBmPzYuyXRXGPRNxgDsCWy4KZXCWaKpm"
+        },
+        {
+          "block_time_ms": 1794960859507,
+          "tokens_burnt": "202786512714900000000",
+          "tx": "GEzxAemMuTXxXXYoihEUxnaS32PNLSfbPLGfDSMeT9CM"
+        },
+        {
+          "block_time_ms": 1795047289168,
+          "tokens_burnt": "202786512714900000000",
+          "tx": "3bda8qKkjp2QKWnfCxudE9VjVy9YA4v6tCtec9rCWYhb"
+        },
+        {
+          "block_time_ms": 1795133665724,
+          "tokens_burnt": "202786512714900000000",
+          "tx": "3x7ivLwNXT5hYNM8AnbcDk8BuwEgoVFaacjZUGnRPCbZ"
+        },
+        {
+          "block_time_ms": 1795220065096,
+          "tokens_burnt": "202786512714900000000",
+          "tx": "BT5vT3W65fd9iYzvRE45siPuMZtRZu51zci8XLDLCZc8"
+        },
+        {
+          "block_time_ms": 1795306472029,
+          "tokens_burnt": "202786512714900000000",
+          "tx": "7W8ThcMjqWWzxjHCJeU2qJG2eWYBASwcatBU4TVtauwC"
         }
       ],
       "observed": {
@@ -3638,7 +4342,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 20,
+          "seq": 25,
           "version": "0.1.0"
         },
         "intents": {
@@ -3681,11 +4385,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 23,
+          "events_replayed": 28,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498696",
           "spent": [
             [
               "wrap.testnet",
@@ -3696,12 +4400,12 @@
         }
       },
       "proof": {
-        "detail": "house-rerun --check passes for 20 of 20 in-season decision(s) (seqs 1-20): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
+        "detail": "house-rerun --check passes for 25 of 25 in-season decision(s) (seqs 1-25): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
         "evidence_ids": [],
-        "receipts_sha256": "ed56897a8266fc61052a20a7c4555b4def914b7f5dab9c777968fb36e0932705",
+        "receipts_sha256": "4207623eacc20334c293581232de9e24bc46f408debc697e1176e55367552e1c",
         "seqs": [
           1,
-          20
+          25
         ],
         "strategy_sha256": "c7fb1b78c53eaa599a2bc0003dcac4639151ab9a54c75eafbda3443198936f4d",
         "strategy_versions": 1,
@@ -4064,6 +4768,66 @@
           "event": "skip",
           "receipt_id": "H38fA42tGvyWFjrn9JGj6zvh9aPShGqvrX65ApPEP3y1",
           "tx": "9mtX5BrZquyMqdRLmhVt8DbS71amE9ukFUcbgStqSudo"
+        },
+        {
+          "block_height": 278166362,
+          "block_time_ms": 1794961058794,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "ca824269ab12acdabe473d19162204dbd2b7b58eaf8cc9a536cab4e8f1c40ba0",
+            "seq": 21
+          },
+          "event": "skip",
+          "receipt_id": "7ogeBdhLvgJFgfhSBdJxHETEPEhLbYGUfycBnwv4sLV9",
+          "tx": "CQvLeQJKvoM7LcHes75gsVsdkwDFWgfqiQUaFpGjiUkF"
+        },
+        {
+          "block_height": 278312768,
+          "block_time_ms": 1795047472424,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "0975284f378834ea32a140cf8d9f679d7ddb01223ef93486ce0769699851c127",
+            "seq": 22
+          },
+          "event": "skip",
+          "receipt_id": "JAvcec96ecHWHaS46ts2gCmqd1ac3FWxxFjPRLDPcqap",
+          "tx": "GzwQghhw3T9r9HRhdNu5oE3uP215D3icqYRF7YHKpfob"
+        },
+        {
+          "block_height": 278458148,
+          "block_time_ms": 1795133836034,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "1f48480b81f78a4b1fd0c685f90b703b85210fcbe053b265f8723794c1b5e1f8",
+            "seq": 23
+          },
+          "event": "skip",
+          "receipt_id": "59ugasisyV5T4DnJMR5gbb8ywF5bkbabxnzrXNxjtM6v",
+          "tx": "58JuK3VoUdvQtBF8DN6aJnPH36aeCrpW1MoV5sjQuxV"
+        },
+        {
+          "block_height": 278602312,
+          "block_time_ms": 1795220258914,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7e7dafc1d499586eb6e269e82e515cdee018bfcb21c0ffca474a47b1fb272c7d",
+            "seq": 24
+          },
+          "event": "skip",
+          "receipt_id": "9ECUUUEsB36FbZ9Weq5SuoRDiWufimUUB1b19W7qQKV7",
+          "tx": "9DusvcbdqhHDNsmhG4DptEwJau1uRetseAKx33DCRCYi"
+        },
+        {
+          "block_height": 278745755,
+          "block_time_ms": 1795306641820,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "4bdcb79e163b99a80b58b7395d7e0d672d40a01af34f9d9d0367ada04d125002",
+            "seq": 25
+          },
+          "event": "skip",
+          "receipt_id": "GAB9W9GSiZzhGaGHQpy1PyKVNA4hx2iCd1Mr1nbZAHXM",
+          "tx": "5MNEUhWa7C7FGBgPvVY5JPPodLrmX84C1TApg4eW4TbD"
         }
       ],
       "gas": [
@@ -4166,6 +4930,31 @@
           "block_time_ms": 1794874656770,
           "tokens_burnt": "202717434355300000000",
           "tx": "9mtX5BrZquyMqdRLmhVt8DbS71amE9ukFUcbgStqSudo"
+        },
+        {
+          "block_time_ms": 1794961058794,
+          "tokens_burnt": "202717434355300000000",
+          "tx": "CQvLeQJKvoM7LcHes75gsVsdkwDFWgfqiQUaFpGjiUkF"
+        },
+        {
+          "block_time_ms": 1795047472424,
+          "tokens_burnt": "202717434355300000000",
+          "tx": "GzwQghhw3T9r9HRhdNu5oE3uP215D3icqYRF7YHKpfob"
+        },
+        {
+          "block_time_ms": 1795133836034,
+          "tokens_burnt": "202717434355300000000",
+          "tx": "58JuK3VoUdvQtBF8DN6aJnPH36aeCrpW1MoV5sjQuxV"
+        },
+        {
+          "block_time_ms": 1795220258914,
+          "tokens_burnt": "202717434355300000000",
+          "tx": "9DusvcbdqhHDNsmhG4DptEwJau1uRetseAKx33DCRCYi"
+        },
+        {
+          "block_time_ms": 1795306641820,
+          "tokens_burnt": "202717434355300000000",
+          "tx": "5MNEUhWa7C7FGBgPvVY5JPPodLrmX84C1TApg4eW4TbD"
         }
       ],
       "observed": {
@@ -4191,7 +4980,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 20,
+          "seq": 25,
           "version": "0.1.0"
         },
         "intents": {
@@ -4234,11 +5023,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 23,
+          "events_replayed": 28,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498696",
           "spent": [
             [
               "wrap.testnet",
@@ -4249,12 +5038,12 @@
         }
       },
       "proof": {
-        "detail": "house-rerun --check passes for 20 of 20 in-season decision(s) (seqs 1-20): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
+        "detail": "house-rerun --check passes for 25 of 25 in-season decision(s) (seqs 1-25): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
         "evidence_ids": [],
-        "receipts_sha256": "16420a3eb660578ab07e72fe1f0a2fe86a2135b5ffed4a5210c2b815a785b441",
+        "receipts_sha256": "5311e59ab21a27411b12338fff335e3516a44b36bc42e1f22301d05e86da7a34",
         "seqs": [
           1,
-          20
+          25
         ],
         "strategy_sha256": "95150baf2bfc66ffa9d4ebd8161eb3d9ed0382b01c95755101e4b5d3b8354583",
         "strategy_versions": 1,
@@ -4546,7 +5335,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -4985,6 +5774,118 @@
           "event": "skip",
           "receipt_id": "2FHsS3LXBnAo6PJ8inHb3VpE28K4MuMPPNwGokw4chaq",
           "tx": "Ci5vkBtFgp8EGjkGSwv8eNJq3HeG24WPT9sZ8qSyod1h"
+        },
+        {
+          "block_height": 278165709,
+          "block_time_ms": 1794960679804,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "26b744430716536a33d8cb7446fa7dcad3320cbde15d75041d7a04ee3b39e074",
+            "seq": 20
+          },
+          "event": "skip",
+          "receipt_id": "CtjYWryDdmew14vVg2znmApQy6nFUXffxxJwP7svx4NW",
+          "tx": "Da75WE1WNuF9P2qspWMCuEUYaCjFyCPsFSug6ny4tmyr"
+        },
+        {
+          "block_height": 278312152,
+          "block_time_ms": 1795047108702,
+          "data": {
+            "amount_in": "63992000000000000000000",
+            "min_amount_out": "89588800000000000000000",
+            "pool_id": 1103,
+            "receipt_hash": "54f39d75ed59e44106e562a68e1999d64b9359b0f832d817f234f1d7a0ce74f8",
+            "seq": 21,
+            "token_in": "wrap.testnet",
+            "token_out": "usdc.itachicara.testnet",
+            "venue": "rhea"
+          },
+          "event": "request",
+          "receipt_id": "CzaPScMLpEJr68hHBkxrwDXkySyPWFHXHAj5e75d1FBy",
+          "tx": "ADr7XZ4mLipDednCyQAkt92j5WRkP8146piDfbmMsUdi"
+        },
+        {
+          "block_height": 278312166,
+          "block_time_ms": 1795047117151,
+          "data": {
+            "amount_in": "63992000000000000000000",
+            "amount_out": "134406671735716141721429",
+            "min_amount_out": "133062605018358980304214",
+            "note": "",
+            "pool_id": 1103,
+            "quote": "134406671735716141721429",
+            "receipt_hash": "54f39d75ed59e44106e562a68e1999d64b9359b0f832d817f234f1d7a0ce74f8",
+            "returned": true,
+            "seq": 21,
+            "token_in": "wrap.testnet",
+            "token_out": "usdc.itachicara.testnet",
+            "venue": "rhea"
+          },
+          "event": "trade",
+          "receipt_id": "4HAVuxfFDYHMzc4WsXhHgN1C2uMPy7kfhxkdweqFL2Dq",
+          "tx": "ADr7XZ4mLipDednCyQAkt92j5WRkP8146piDfbmMsUdi"
+        },
+        {
+          "block_height": 278457536,
+          "block_time_ms": 1795133479049,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "871f6e48f7606de2ecd6f9ce753b86d6731871ca1b95a4e1f3ab0982b6f2daa5",
+            "seq": 22
+          },
+          "event": "skip",
+          "receipt_id": "DaJkXfWRNSXbf62yChkGNHAecLYrjdmLGzVUZtucH4Jr",
+          "tx": "HMvrozq4BuP2Jx4MNxABxeqVsBMLBNoAd46QgBE8R528"
+        },
+        {
+          "block_height": 278601697,
+          "block_time_ms": 1795219894966,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "81e022555f7bb5ed83cb92af431fcdd92cf75a86e77683218ee01c7c7f367b3c",
+            "seq": 23
+          },
+          "event": "skip",
+          "receipt_id": "is8Nbhdc6hoHrFC7Vg2ctpxA8A3zQLUKsCQg7bJZ6Nz",
+          "tx": "DJxr1N89sArUadozTkTD7puHVVgnveSaEqnx7BF2e1XG"
+        },
+        {
+          "block_height": 278745238,
+          "block_time_ms": 1795306292724,
+          "data": {
+            "amount_in": "134406000000000000000000",
+            "min_amount_out": "44353980000000000000000",
+            "pool_id": 1103,
+            "receipt_hash": "f23171718e008d7175cb412e4b98c062d1ed5319b34f276e1a2c432bb1a131f2",
+            "seq": 24,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "request",
+          "receipt_id": "Swq7bT1L3drKwoKbdd75d9qNpkfNjeW6HGL24LFLBry",
+          "tx": "sA2ePCifzw19LP2iSLNi1kxz7cyNhvPprW6C1KmiQ1c"
+        },
+        {
+          "block_height": 278745257,
+          "block_time_ms": 1795306304818,
+          "data": {
+            "amount_in": "134406000000000000000000",
+            "amount_out": "63608254102486251801021",
+            "min_amount_out": "62972171561461389283010",
+            "note": "",
+            "pool_id": 1103,
+            "quote": "63608254102486251801021",
+            "receipt_hash": "f23171718e008d7175cb412e4b98c062d1ed5319b34f276e1a2c432bb1a131f2",
+            "returned": true,
+            "seq": 24,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "trade",
+          "receipt_id": "9VfvBpXxxQx3hFfD7TT9KEMV1zQ3BKERkns9yT8aQa6o",
+          "tx": "sA2ePCifzw19LP2iSLNi1kxz7cyNhvPprW6C1KmiQ1c"
         }
       ],
       "gas": [
@@ -5082,6 +5983,31 @@
           "block_time_ms": 1794874294576,
           "tokens_burnt": "208055100386400000000",
           "tx": "Ci5vkBtFgp8EGjkGSwv8eNJq3HeG24WPT9sZ8qSyod1h"
+        },
+        {
+          "block_time_ms": 1794960679804,
+          "tokens_burnt": "208055100386400000000",
+          "tx": "Da75WE1WNuF9P2qspWMCuEUYaCjFyCPsFSug6ny4tmyr"
+        },
+        {
+          "block_time_ms": 1795047108702,
+          "tokens_burnt": "4333184773313800000000",
+          "tx": "ADr7XZ4mLipDednCyQAkt92j5WRkP8146piDfbmMsUdi"
+        },
+        {
+          "block_time_ms": 1795133479049,
+          "tokens_burnt": "208055100386400000000",
+          "tx": "HMvrozq4BuP2Jx4MNxABxeqVsBMLBNoAd46QgBE8R528"
+        },
+        {
+          "block_time_ms": 1795219894966,
+          "tokens_burnt": "208055100386400000000",
+          "tx": "DJxr1N89sArUadozTkTD7puHVVgnveSaEqnx7BF2e1XG"
+        },
+        {
+          "block_time_ms": 1795306292724,
+          "tokens_burnt": "4328367537768300000000",
+          "tx": "sA2ePCifzw19LP2iSLNi1kxz7cyNhvPprW6C1KmiQ1c"
         }
       ],
       "observed": {
@@ -5090,13 +6016,13 @@
             "exchange": "0",
             "intents": "0",
             "token": "wrap.testnet",
-            "wallet": "498193201096782837753859"
+            "wallet": "497809455199269089554880"
           },
           {
             "exchange": "0",
             "intents": "0",
             "token": "usdc.itachicara.testnet",
-            "wallet": "225786779350115097"
+            "wallet": "897522495491836526"
           }
         ],
         "config": {
@@ -5107,7 +6033,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 19,
+          "seq": 24,
           "version": "0.1.0"
         },
         "intents": {
@@ -5150,11 +6076,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 25,
+          "events_replayed": 32,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -5162,19 +6088,19 @@
             ],
             [
               "usdc.itachicara.testnet",
-              "0"
+              "134406000000000000000000"
             ]
           ],
           "trades": 0
         }
       },
       "proof": {
-        "detail": "house-rerun --check passes for 19 of 19 in-season decision(s) (seqs 1-19): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
+        "detail": "house-rerun --check passes for 24 of 24 in-season decision(s) (seqs 1-24): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
         "evidence_ids": [],
-        "receipts_sha256": "7ef2b1cd27238cf7cb904d6b7f97e6e18d1faaae6f6482432ccc13017ab31830",
+        "receipts_sha256": "5f25d427eb2f13c875e2d94df25ddf36fd9bbf7e9a20adb38ca86134491de007",
         "seqs": [
           1,
-          19
+          24
         ],
         "strategy_sha256": "ba2d2bdc50de214995ef238a6b2f78e0c4fc3778dd6fde2dc31fa9797275e6e7",
         "strategy_versions": 1,
@@ -5483,7 +6409,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -5882,6 +6808,66 @@
           "event": "skip",
           "receipt_id": "Cfvz9fHnmksnsf2dt3uWnyf3AscdrJTiBvhZEEQHCGrV",
           "tx": "BosvA5VEcQp7HHQjk37GjzHU5DLyeJryAj7Bubn3JnW"
+        },
+        {
+          "block_height": 278165115,
+          "block_time_ms": 1794960322312,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "3d52d489127ada225f2d8cf62b5d6751cc41d9dba4c2a31d038589a0a048f2c0",
+            "seq": 21
+          },
+          "event": "skip",
+          "receipt_id": "GyrBe4Q8cw57whRwdvTMDNMihexMmR71MaCeNbgPs8h5",
+          "tx": "AshrTkjBbqkb48GH7gNtJZ3UtZCHaHjWJxXkZAXQfsTC"
+        },
+        {
+          "block_height": 278311550,
+          "block_time_ms": 1795046743745,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c034f9e8c84ba7a71bca3510c49a170dd76ed6664078dd00321ad606c1cb2fcf",
+            "seq": 22
+          },
+          "event": "skip",
+          "receipt_id": "GzrezejktLgX4a9JViakzt66nAnwhWjcTMm4jrukUT62",
+          "tx": "B9i1Wxw8HxhwSymkzZbC46JDyijd5pEJGX6ppXwnvvT5"
+        },
+        {
+          "block_height": 278456939,
+          "block_time_ms": 1795133120373,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "1b4c35e73e2bfafb120bca9f54c77c94914b50e4e2c6ce37ab6d39a03ff07539",
+            "seq": 23
+          },
+          "event": "skip",
+          "receipt_id": "CmhuZaoB1a2vuFKuBS5YkjL1pm3VaCVry79Hdbe2z1i1",
+          "tx": "BAuc8xbKHxNJik4FBdqajStEKL53jh5z46sAUt9VAchL"
+        },
+        {
+          "block_height": 278601058,
+          "block_time_ms": 1795219520918,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "1ece7ca310dea6822ce2b53514621abf1c64c260a9888e6a31da68d2ac141e11",
+            "seq": 24
+          },
+          "event": "skip",
+          "receipt_id": "BSMUtsLCuRKv5FMoUpHDofwFqVEYNLG9DXFC55aap6ns",
+          "tx": "AAZQ9FgQ7oBx3DJv5BxhyKtAYuMwiWwguAvX95mmuyQo"
+        },
+        {
+          "block_height": 278744701,
+          "block_time_ms": 1795305924663,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c76b917e53a2188d29c7a176de874d71185fe01f5f9fed7e33a8843fb43e2831",
+            "seq": 25
+          },
+          "event": "skip",
+          "receipt_id": "EA56P1zSN3Ff9oiwJMQ2GH2gz6AMBj6snaPBWpPauZZT",
+          "tx": "CwNmNcXddE1sYLYxLXxJ86d2V61D3PSjcAfZ2kfqU17"
         }
       ],
       "gas": [
@@ -5984,6 +6970,31 @@
           "block_time_ms": 1794873921345,
           "tokens_burnt": "203296386660700000000",
           "tx": "BosvA5VEcQp7HHQjk37GjzHU5DLyeJryAj7Bubn3JnW"
+        },
+        {
+          "block_time_ms": 1794960322312,
+          "tokens_burnt": "203296386660700000000",
+          "tx": "AshrTkjBbqkb48GH7gNtJZ3UtZCHaHjWJxXkZAXQfsTC"
+        },
+        {
+          "block_time_ms": 1795046743745,
+          "tokens_burnt": "203296386660700000000",
+          "tx": "B9i1Wxw8HxhwSymkzZbC46JDyijd5pEJGX6ppXwnvvT5"
+        },
+        {
+          "block_time_ms": 1795133120373,
+          "tokens_burnt": "203296386660700000000",
+          "tx": "BAuc8xbKHxNJik4FBdqajStEKL53jh5z46sAUt9VAchL"
+        },
+        {
+          "block_time_ms": 1795219520918,
+          "tokens_burnt": "203296386660700000000",
+          "tx": "AAZQ9FgQ7oBx3DJv5BxhyKtAYuMwiWwguAvX95mmuyQo"
+        },
+        {
+          "block_time_ms": 1795305924663,
+          "tokens_burnt": "203296386660700000000",
+          "tx": "CwNmNcXddE1sYLYxLXxJ86d2V61D3PSjcAfZ2kfqU17"
         }
       ],
       "observed": {
@@ -6009,7 +7020,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 20,
+          "seq": 25,
           "version": "0.1.0"
         },
         "intents": {
@@ -6052,11 +7063,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 24,
+          "events_replayed": 29,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -6067,12 +7078,12 @@
         }
       },
       "proof": {
-        "detail": "house-rerun --check passes for 20 of 20 in-season decision(s) (seqs 1-20): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
+        "detail": "house-rerun --check passes for 25 of 25 in-season decision(s) (seqs 1-25): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
         "evidence_ids": [],
-        "receipts_sha256": "5867113583673370f5f4f63755b57f1bcef15ba25fae920c6bfad29e4efcec90",
+        "receipts_sha256": "f0372fe0caf7814efc704017da39dcc90f88534b1902e06389988d37b256f582",
         "seqs": [
           1,
-          20
+          25
         ],
         "strategy_sha256": "3544d9ef12901bf4b3c9e798b406ef8c30ce0778bc11f5dc866679243882edf6",
         "strategy_versions": 1,
@@ -6312,7 +7323,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [],
           "trades": 0
         }
@@ -6680,6 +7691,66 @@
           "event": "skip",
           "receipt_id": "52ExgXYrhxVne2FwQ8ZKB9WbrtVTYX6zHQGwcmrFA12z",
           "tx": "8ZjDhDsbqxDwg8AxeE42ed9bY68KJbGEcmKEdgm2mMUm"
+        },
+        {
+          "block_height": 278165429,
+          "block_time_ms": 1794960511578,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "58a78178b6d6b86e636827dd292594d40eaf59064d7e5d032cc3ae505d1e3e28",
+            "seq": 21
+          },
+          "event": "skip",
+          "receipt_id": "39YKWK7KadzhPdQ9sFGXUnVcN7Thb77KSpWxomXPhQTP",
+          "tx": "CGZLN9GWixCbTTtp7Lw72fjxLHpVmcqXBzySHo4JPPaT"
+        },
+        {
+          "block_height": 278311812,
+          "block_time_ms": 1795046902368,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "36d3344b26a4fe576608c4e327e4b5debc2759bf2acdcf89a91a1a649f7f671b",
+            "seq": 22
+          },
+          "event": "skip",
+          "receipt_id": "AzJ3secK2tbvATwWaoF8tn4bjs5Sp2jnmnH8QHv6GCfZ",
+          "tx": "4CBoNWFvNaf8rdrSoafXNPutHe4Gmn8UnHtsZd9bLuSq"
+        },
+        {
+          "block_height": 278457292,
+          "block_time_ms": 1795133332426,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "29e8da8ded2131c36cd900625a9b4e94dcbcad4282f737c2f7ac82fae912187a",
+            "seq": 23
+          },
+          "event": "skip",
+          "receipt_id": "33JbbDo4xV1y1ywpy7gQw7zuebcDp8ZwQmpaLQK67nWt",
+          "tx": "4b8sgp8463esJVuEM2cZzwz73kGW1pk5UkqH51RC2Uza"
+        },
+        {
+          "block_height": 278601377,
+          "block_time_ms": 1795219711312,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "4acbaf5519987685a560185c14dcea1ae4c20f836f88acda71747c919c29f535",
+            "seq": 24
+          },
+          "event": "skip",
+          "receipt_id": "9y6rL89wpjK9cHdJrZpMmGs5jyhyvb3EYov7LktN5owT",
+          "tx": "9CFc9hXKawYYmUkqVkVV9fXaoCQamqCQ13jtDNoMUTbd"
+        },
+        {
+          "block_height": 278744965,
+          "block_time_ms": 1795306107602,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "472823efd24c1997b07623da7ab9df5b3c7f477d1c3b15bcd1f391fd411669cb",
+            "seq": 25
+          },
+          "event": "skip",
+          "receipt_id": "D8JnBm8VaeCVNSzbKaX4F62311qq9sJGqKzhygMdH23w",
+          "tx": "GcUak4BVK2k9uNrZ1yGZgxfgtTcV2fFbjJjZDkUxnFmn"
         }
       ],
       "gas": [
@@ -6782,6 +7853,31 @@
           "block_time_ms": 1794874112625,
           "tokens_burnt": "203200577017200000000",
           "tx": "8ZjDhDsbqxDwg8AxeE42ed9bY68KJbGEcmKEdgm2mMUm"
+        },
+        {
+          "block_time_ms": 1794960511578,
+          "tokens_burnt": "203200577017200000000",
+          "tx": "CGZLN9GWixCbTTtp7Lw72fjxLHpVmcqXBzySHo4JPPaT"
+        },
+        {
+          "block_time_ms": 1795046902368,
+          "tokens_burnt": "203200577017200000000",
+          "tx": "4CBoNWFvNaf8rdrSoafXNPutHe4Gmn8UnHtsZd9bLuSq"
+        },
+        {
+          "block_time_ms": 1795133332426,
+          "tokens_burnt": "203200577017200000000",
+          "tx": "4b8sgp8463esJVuEM2cZzwz73kGW1pk5UkqH51RC2Uza"
+        },
+        {
+          "block_time_ms": 1795219711312,
+          "tokens_burnt": "203200577017200000000",
+          "tx": "9CFc9hXKawYYmUkqVkVV9fXaoCQamqCQ13jtDNoMUTbd"
+        },
+        {
+          "block_time_ms": 1795306107602,
+          "tokens_burnt": "203200577017200000000",
+          "tx": "GcUak4BVK2k9uNrZ1yGZgxfgtTcV2fFbjJjZDkUxnFmn"
         }
       ],
       "observed": {
@@ -6807,7 +7903,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 20,
+          "seq": 25,
           "version": "0.1.0"
         },
         "intents": {
@@ -6850,11 +7946,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 23,
+          "events_replayed": 28,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -6865,12 +7961,12 @@
         }
       },
       "proof": {
-        "detail": "house-rerun --check passes for 20 of 20 in-season decision(s) (seqs 1-20): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
+        "detail": "house-rerun --check passes for 25 of 25 in-season decision(s) (seqs 1-25): published strategy, recorded inputs match chain and feed, and each receipt decides what the vault recorded",
         "evidence_ids": [],
-        "receipts_sha256": "df965fd79819afc5fdd875421f40e7a054d4086106338cf5d3e767b1a5b81a2a",
+        "receipts_sha256": "52a22cb9df873350495d25ab46938f873ff595a366fa7acd0f912c8ad7e8f777",
         "seqs": [
           1,
-          20
+          25
         ],
         "strategy_sha256": "d1278515eb3548725ddeed63263a1b6fcc76631d58e85e78b39cc2eaec53f094",
         "strategy_versions": 1,
@@ -7080,7 +8176,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [],
           "trades": 0
         }
@@ -7492,7 +8588,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -8218,7 +9314,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -8424,7 +9520,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [],
           "trades": 0
         }
@@ -11911,6 +13007,510 @@
           "event": "skip",
           "receipt_id": "2tAx8A1shH8Y1kWgdX8QJbF35yfBZCaodiNNFkZKo7Yi",
           "tx": "3ZSsspwK8ZZF3KjY2ZVKXbN5nARMJo9AaVpmrbHhpsAr"
+        },
+        {
+          "block_height": 278061627,
+          "block_time_ms": 1794898116332,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.0000145",
+            "receipt_hash": "dfc457136ddfb4cf6d6a77e455b3c1d481a8eda34de3171bd9b6d98f6cce73e6",
+            "seq": 209
+          },
+          "event": "skip",
+          "receipt_id": "48i388EXsDyCYYzSZSEN3md5vbDzQsBD2FPyoR4BfYFS",
+          "tx": "Hv47mMz9yko2EsqK3ErJMKecqtzK4gtAQPWGCjxDF6k"
+        },
+        {
+          "block_height": 278072021,
+          "block_time_ms": 1794905481917,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "0d6c61d8762b3cd3726f970449f6aafcd1d6d13a48cc6fc32bbf942e2eda3e12",
+            "seq": 210
+          },
+          "event": "skip",
+          "receipt_id": "Ak3rQgmmyBZ754RBmEyAKYZkPhBeqGmREtsYAfxKmxY6",
+          "tx": "3joEMAmS2NqiwjGh6n1Zb1Uz6CTVaiH24W7NEPcpDDoC"
+        },
+        {
+          "block_height": 278084431,
+          "block_time_ms": 1794912839195,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.0000145",
+            "receipt_hash": "acdd35e826b2b4a500e15825f420c99ff34925412958cb5dad331454dcba1705",
+            "seq": 211
+          },
+          "event": "skip",
+          "receipt_id": "9RL5jwABTEvZC5Lq66iCvpi8WmVMp794B85VifuiKDTm",
+          "tx": "7iT7NsXsxuSZLGYH1zn3kRkRgKbEfnLA32ejMjodNkhz"
+        },
+        {
+          "block_height": 278097059,
+          "block_time_ms": 1794920236995,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.0000145",
+            "receipt_hash": "096b81d7abdfcb256dcf32d833279879e9959932cf237b62de1c980aeb4191d8",
+            "seq": 212
+          },
+          "event": "skip",
+          "receipt_id": "47ZkBNJww6kFuYPpczebbCd2TMZyv4gta8N8Sd9zPq2T",
+          "tx": "4GxVEhhBw5deEqMfS8to8PkMEMuGy5zSZGHFAJwAAAqs"
+        },
+        {
+          "block_height": 278109751,
+          "block_time_ms": 1794927700868,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "f66cfb00da9fe5b3894e9e5424a16f5ccdfe1559595a4fef83194884a1631a26",
+            "seq": 213
+          },
+          "event": "skip",
+          "receipt_id": "76gicNiRyfUiTxsV25dBTuDhM6K8m1cNPr8fRnTuFfw9",
+          "tx": "7DxsrNgn2VdhhB7bigzpY2d8EUbobdg3uL5WH94hpMhd"
+        },
+        {
+          "block_height": 278122355,
+          "block_time_ms": 1794935035053,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.0000145",
+            "receipt_hash": "742b4c1e9956c7873a3448c423a4a1cc23c5a94a2a17e72aa22ebcb351bc3c6d",
+            "seq": 214
+          },
+          "event": "skip",
+          "receipt_id": "6JJUrrje2EiRxLhxgoYWtrTQuQtu5diaYucRojNDdUSA",
+          "tx": "8AFGsjXjKoFH2RaAvBtjZNdR1xMC8mwEniF4jSkcoW2k"
+        },
+        {
+          "block_height": 278134793,
+          "block_time_ms": 1794942366995,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "8a5e95c8b353c7054c50d9a8190bc016ab75feeedc3401eeb9caf527e2d1d5b7",
+            "seq": 215
+          },
+          "event": "skip",
+          "receipt_id": "7sXkRfNzFc3rXFK7kBCueCUaKNnba5WRdumyWvqbLyww",
+          "tx": "5DFwGKNKjX9rkHb53fhBrqCLa4Jn5vLATdqSQ9ibQZcS"
+        },
+        {
+          "block_height": 278147232,
+          "block_time_ms": 1794949713813,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "1285f44001666cbf46ecf4d0f1bfe1f24db1fbcae6f10445b548844864929f67",
+            "seq": 216
+          },
+          "event": "skip",
+          "receipt_id": "291SepmfSQjBESZoWQLpYPuXhqNQUvBToviJNwt6QcGh",
+          "tx": "5qnmWRfpr4wmsg3qXtN1Ju2W4A2rKwCxcySoq87ingBD"
+        },
+        {
+          "block_height": 278159582,
+          "block_time_ms": 1794957039605,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.0000145",
+            "receipt_hash": "04993da688cf9012dfc9da6e146364a85a6ce9dbdee763af8d8354dba9fd18e1",
+            "seq": 217
+          },
+          "event": "skip",
+          "receipt_id": "81yXn9gST9nrY58z3TyGgN2zKN24u15yGtADNwaqWx3o",
+          "tx": "9A5Ci1oHw51gprVA62WnzSms4HXBHbb51tTyoqA19Thz"
+        },
+        {
+          "block_height": 278172093,
+          "block_time_ms": 1794964402857,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "a8d953a82f7aea015519fa4e1797d3e1fc851a98ee5e1afad4fd8b275c66db10",
+            "seq": 218
+          },
+          "event": "skip",
+          "receipt_id": "AxYtrbkifTVKUobv718kRCWkYZffeYrXgENKWWmjnpEr",
+          "tx": "D881tZQh6SSmCSC3UiXdwEKaoE6HjQTjKvnB5X7tTBAj"
+        },
+        {
+          "block_height": 278184546,
+          "block_time_ms": 1794971759014,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "09dd5237eb63ca583c31d98494e5561489e8c1028a3637cc3900f7013680da20",
+            "seq": 219
+          },
+          "event": "skip",
+          "receipt_id": "F3id1bN7WyJ6BsELYaufATkuuGZbjJ4BV5HKLPaXX1mZ",
+          "tx": "4oLzU43qbaxETkaBymGgJCpP8nquUxWHwr4f7eQ9Uzqd"
+        },
+        {
+          "block_height": 278197275,
+          "block_time_ms": 1794979137508,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "9a1f54ea167f6bdd095a6044d459f925548d6d7f1713369829bc47c3367e33a3",
+            "seq": 220
+          },
+          "event": "skip",
+          "receipt_id": "En2haQAM77vBxaNK9sVrQ94YoSzbRCpD2bFKwrhAHerc",
+          "tx": "CXSdW3MY3UZnbvxmfxPJjhL8iBXi94NqsKWVYoFf5hu7"
+        },
+        {
+          "block_height": 278209980,
+          "block_time_ms": 1794986495885,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "81347fe60cefada3019005736829d50b07cdc6abd3887749e77d57df8dc3681d",
+            "seq": 221
+          },
+          "event": "skip",
+          "receipt_id": "HTj642q2Rk1qHSvKFvnBGvEY9ST3QqidLXBRUnJbWEpG",
+          "tx": "CgzBbVT16CAijR27wRhwwoVMFLPkWwUWc7NP85dqc42e"
+        },
+        {
+          "block_height": 278222523,
+          "block_time_ms": 1794993854274,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "be63cda5e8157aeb873575a4ebde50016e15d7f210546eda70c3a7d3c54251f4",
+            "seq": 222
+          },
+          "event": "skip",
+          "receipt_id": "E1KQU1uZ4RYucTAqGt4oBVjMuiuAZtwipfnKhVjE9KbG",
+          "tx": "HtzQh58EQ1kJMjk2v3TVYo1W1vLhpm9XL646rpNELt1a"
+        },
+        {
+          "block_height": 278235041,
+          "block_time_ms": 1795001194181,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "ec3d37b313c670af4b5eb01c529764e0cf3a18079dff43607560ae25cd0d5f75",
+            "seq": 223
+          },
+          "event": "skip",
+          "receipt_id": "27fUoNVUw7wc5SDwEYNn8h1q8ubDYrRXdXpUTEgvASLt",
+          "tx": "43kVMop92yfVi2GyoGCTqwrgW7qhSQRvGVgjfktTUWQX"
+        },
+        {
+          "block_height": 278247454,
+          "block_time_ms": 1795008644281,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000014999999999999998",
+            "receipt_hash": "80558d64d00f6b7ce21cddd08205df400bfacab2b553dedce18034d140c55e39",
+            "seq": 224
+          },
+          "event": "skip",
+          "receipt_id": "FkmzRq8FfuwQPRiBF97vRhgaK3ECDC7LwPw32GHe4T7T",
+          "tx": "FqaJZGfAUtPEuP8nbYwhRbLT6WJ8VUkWs7dqmvCgbetP"
+        },
+        {
+          "block_height": 278260229,
+          "block_time_ms": 1795016240834,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "7dcd9703fe30a7743c0213b7acd98dd69e7988d69bb9d1a8a9b9496bae30abb4",
+            "seq": 225
+          },
+          "event": "skip",
+          "receipt_id": "BNTLhtYq2Xg51e9za4mq4RRoWQzvwum2SEQGYtwwni5o",
+          "tx": "BzVXbmWTqBtVqWJZktaxfSzaZYbmKpZQ2wVu4hQfafb8"
+        },
+        {
+          "block_height": 278272936,
+          "block_time_ms": 1795023698074,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "f5b1e14a49a9688c6cff05149ce799490a5c59332aeeea7e1d5b28609cd0377c",
+            "seq": 226
+          },
+          "event": "skip",
+          "receipt_id": "HXZqPYukNZjF9MnmsVqWZALxGzUxaQf4WcLVWn8ZoYLZ",
+          "tx": "AydACKLmyShAQpvtyzbPRiSCwpUiQWgmNoQkfjLvj8N9"
+        },
+        {
+          "block_height": 278285239,
+          "block_time_ms": 1795031022180,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "c561c50ff6c57f07afaa7a178c98a6f7a3f0da22ae4f64ed453a3225565ef446",
+            "seq": 227
+          },
+          "event": "skip",
+          "receipt_id": "E26BKrGm2DFob8ysfSf4sweG7yr2GYPJHt9jzgmv7CXC",
+          "tx": "7vBxvQdNqgdfvYUYwEPieK1YwKkcKPKfJS3G9EBHfwoR"
+        },
+        {
+          "block_height": 278297595,
+          "block_time_ms": 1795038358338,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "f1b686de25687dcd154d85222945f5a8f7c316371e0ae094e95a744857fc5ab1",
+            "seq": 228
+          },
+          "event": "skip",
+          "receipt_id": "BJyJLB3HHcLBJkmJ5zSJFaYPYn3h9D21oCoXaCbktygb",
+          "tx": "BxVPBvGcZiMUzYZcBxVXBrXkfrcUqQPV8MNaVJT2TjqZ"
+        },
+        {
+          "block_height": 278309749,
+          "block_time_ms": 1795045683469,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000014999999999999998",
+            "receipt_hash": "a42482a28ec4116f122b261a8f255f0e91a3622c99bb4eda470d3462ff07edd9",
+            "seq": 229
+          },
+          "event": "skip",
+          "receipt_id": "AJffzxyS8ZdZaQzxTbv8PyoUbGGbW9Ma755tHA1K1uK4",
+          "tx": "H76ixxBjfhTtx91P9RCiuprpqss7zY5791bLhkBmKwKx"
+        },
+        {
+          "block_height": 278322084,
+          "block_time_ms": 1795053048133,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "6f408ab13c8d0815302cfb86df04cb6be3be82f4e69edc1a781766e8f0795c58",
+            "seq": 230
+          },
+          "event": "skip",
+          "receipt_id": "3V2bCN525Lxf8E5q3aCvpBCZpPLgTb2TezEHKsnKAvJC",
+          "tx": "6pgt12T5uDXLND3mU8FvbbAFX8WCadwdpLZh9Prxb124"
+        },
+        {
+          "block_height": 278334342,
+          "block_time_ms": 1795060396670,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "4af482dcfc4009d0ef96ed21fb9f32deb7bf9a4e71821f509ad9577ba6dd77e6",
+            "seq": 231
+          },
+          "event": "skip",
+          "receipt_id": "Dc821bVFT1RChJRYp9NhaHqje3oN8VHdn5rbZdML6DJz",
+          "tx": "8ceG3vkv7U63TUuiN3fS7faw4DcJeJoYCpkB6AAGfnJz"
+        },
+        {
+          "block_height": 278347009,
+          "block_time_ms": 1795067889707,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "0c334ae08251ddc5e1c060cb7998ee1e2ccc4a2709a56bb7ed364379b9ab6eb0",
+            "seq": 232
+          },
+          "event": "skip",
+          "receipt_id": "8D9ZdCYZeuhtcWNGGAg9NYu3jTL3wc4PYhV34xvbzLNk",
+          "tx": "85tGqFNvVwmqXkmX9tZTXE1q1q4WDVrzwY118u4euPLs"
+        },
+        {
+          "block_height": 278359425,
+          "block_time_ms": 1795075258406,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "86dcb5dfd0c75a0e62115dcd3eeac23cbf8bdd5787cd4376a043ec3ed2a44cbb",
+            "seq": 233
+          },
+          "event": "skip",
+          "receipt_id": "6Ehj4FBM4h9P3c2aB6WUEGxDqqRBwGzcfVJRUduiiqo6",
+          "tx": "8HN85EiYsvvrum8kmjp9oyutBoEnsqGJ5e6HELGM9D63"
+        },
+        {
+          "block_height": 278540845,
+          "block_time_ms": 1795183059005,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "4e2e39ebcddda0f1e5b4df54e4fbc2c909d68109e68511452c74f0b767014690",
+            "seq": 234
+          },
+          "event": "skip",
+          "receipt_id": "6DHjqpWfSxfQgyzUpS8iWkFoTSUif3fLoDmd4rmiU8ZZ",
+          "tx": "7hq1xU6feednPW6T8tnSDW7zs4ZZa1BVVL1G1jo5G6NT"
+        },
+        {
+          "block_height": 278552181,
+          "block_time_ms": 1795190426256,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "810af4e5990cb5667d3fec7aa6f84959d47b0114297f0596ec2b666c94bc5f75",
+            "seq": 235
+          },
+          "event": "skip",
+          "receipt_id": "GMWX97fFNop7FjvqWD5NEgAqzKdLhDXxQCxsbgjsrVWi",
+          "tx": "GX1Xji8mthwFbvixzUzkb9eAJN34QDRBLn2GRZLsPXiC"
+        },
+        {
+          "block_height": 278564409,
+          "block_time_ms": 1795197736426,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "3f5ff5fa5f0f519eea79a8367895c8b3f91a2e2d826a708a6a2a36f4fd4c94b2",
+            "seq": 236
+          },
+          "event": "skip",
+          "receipt_id": "7KPoyi19qidAnK7uPw1wuDyyWKFu3Y9VrQAJoktkczg3",
+          "tx": "B6vBkbwEkCsRVtdnT1tQrh9TMMDAhscckgevKuz9sfer"
+        },
+        {
+          "block_height": 278576647,
+          "block_time_ms": 1795205054439,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "f018329717dc1bd42db90f118bfae786611fb4b585abc3a2f1fff0ff4b2b6896",
+            "seq": 237
+          },
+          "event": "skip",
+          "receipt_id": "4NuKUg8urncno1EuYDwQS6frnt8dEdDfEkUSQWwpStHq",
+          "tx": "3bixDp3UeYD7UDwyuBEds4E8uKPkWmTFxfu2J7h6Uutc"
+        },
+        {
+          "block_height": 278588878,
+          "block_time_ms": 1795212373568,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "54fe5599437c6332722ead5342df3214eaa4f498dfc6c5dcfcffaedc7c6a755f",
+            "seq": 238
+          },
+          "event": "skip",
+          "receipt_id": "39ywaWhym2E5e5xqyuTZhmCKV1KegayjZxVKUA3CGAhA",
+          "tx": "BT2eL8Fup4FD3t1tGub4btXrKTfupnP7bsJRcHVqQwHu"
+        },
+        {
+          "block_height": 278601334,
+          "block_time_ms": 1795219685929,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "446aa2763bc3ef39e14096735d387e2bfeeb6ddcb1cb8c942b59dbcf76914c7c",
+            "seq": 239
+          },
+          "event": "skip",
+          "receipt_id": "6M8M3XAX7EwCP7E1aMoAVbDVAK1tKXuLi4hRMv2JDFn4",
+          "tx": "8zuK7mftJpHvczc8HzZnkq4zsjtKP4kBkhMEnEMCMmbW"
+        },
+        {
+          "block_height": 278613864,
+          "block_time_ms": 1795226998265,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "639494dc05981da93bb73335b6a5c63ae316a93e72e60b4bdebb6f5813d4bee2",
+            "seq": 240
+          },
+          "event": "skip",
+          "receipt_id": "AQZD5ZGrEKzprhEWCBEgkzKiK66JFLMx7Cm8HmpotQ7T",
+          "tx": "DJxUFsTHAdV1pjfnE94CirAwusu4ji9rUCRjtX6SuCfv"
+        },
+        {
+          "block_height": 278626403,
+          "block_time_ms": 1795234324489,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "dc326835eaa89fb31ccb0128f6964ec9308a46a100bb801ca904883f52d2ed6d",
+            "seq": 241
+          },
+          "event": "skip",
+          "receipt_id": "815JDgeoxGtJw6CJrpCAMed2YTks1zWPbRLYgWR4R2JA",
+          "tx": "Ayp4Lg6WL3N623JmeG8fnCwApF8WJ6hgnd6RzJbKd872"
+        },
+        {
+          "block_height": 278638756,
+          "block_time_ms": 1795241639578,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.001",
+            "receipt_hash": "c883a868106953213208339c9dcdefa8be89756da56586943610dbbcccfaafa2",
+            "seq": 242
+          },
+          "event": "skip",
+          "receipt_id": "9HTQroUPXQfGqa5AHBTP5e7XES5yqCYVAHeQdSq2C8ri",
+          "tx": "BqK1V892kCkBox3vs7YvnnCH1nH83ZWF6xn2mXjBjmAX"
+        },
+        {
+          "block_height": 278650949,
+          "block_time_ms": 1795248972145,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "bc8917513b1243b2a3d19f17786be4c05a2b8d666f3166df60cabbbacdf966d6",
+            "seq": 243
+          },
+          "event": "skip",
+          "receipt_id": "GrTV82XX5Xvgzd1697NJZHD7TmQ6BBEy974GdjsWTKEA",
+          "tx": "EZhJhPzW121Z9wwCXKNytuH37WPxcmmJHB8ZyhksJJgP"
+        },
+        {
+          "block_height": 278663117,
+          "block_time_ms": 1795256325889,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.001",
+            "receipt_hash": "6ae876e30714d9f3676fd5e40ece7fd099181c139a55cdf7c24bdf090e047229",
+            "seq": 244
+          },
+          "event": "skip",
+          "receipt_id": "BF7zP7o7twkPVrUH5HxicVT7MwKUBxL56TYRjmqEoUHV",
+          "tx": "6ncm8hBrRshRttYG4Wit2jVcNozeYEnawE9Nc6wwbDYM"
+        },
+        {
+          "block_height": 278675203,
+          "block_time_ms": 1795263689035,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "455d42fedc1bf0d4e2d7f437aaab0fad70cd846eec07ca1f5fc8b665cc76e9b4",
+            "seq": 245
+          },
+          "event": "skip",
+          "receipt_id": "8E2nBLPWKxNNedyxzikkxRrE6gQy9eerd4RBF7HXuddN",
+          "tx": "8XmpubpaEysi7na1UqG8QW3TXZDXmEBjx2zMtP1ZFG7j"
+        },
+        {
+          "block_height": 278687008,
+          "block_time_ms": 1795271007179,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "d1d930a24b121797e43d8983479495276c1562eea1aff80c7b1a9c7421edc9b3",
+            "seq": 246
+          },
+          "event": "skip",
+          "receipt_id": "3Fp4a5LCbknqhPvLRCEQrXBi3pvF5vyzUFtWzL8ycs3D",
+          "tx": "BmqMQWr5kECQwAu21S3zkqBw93CFo7k1ridH9WarEBi"
+        },
+        {
+          "block_height": 278699084,
+          "block_time_ms": 1795278353818,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "cf6210192985ebf14b652467a6f34a571f0621a928fbf031e6b283d4287fb309",
+            "seq": 247
+          },
+          "event": "skip",
+          "receipt_id": "639SSTDhs1Z3KhgSunffZNmhEmT4BpkiP8frVCqVtds3",
+          "tx": "BPwjB7yF48gqDZC2RkKN7NJLeLbCcAPP9j9cYuDLt5bt"
+        },
+        {
+          "block_height": 278711227,
+          "block_time_ms": 1795285697363,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "666fbb3160a6eb71b32a127b914793b2471d2b4ac7351baf4e95542148ef56b9",
+            "seq": 248
+          },
+          "event": "skip",
+          "receipt_id": "EK1VtzSTcBsrNtAwoLtnCcawDwvNvkFohYE67gmv9J1a",
+          "tx": "H9SyJxz1rPR6hPQ4nPVXRbLLwb5DxRhQcd1vMLpqPrHH"
+        },
+        {
+          "block_height": 278723687,
+          "block_time_ms": 1795293036666,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "8f0d2dff782f65067f99ffad881a592c52d804709570a340ab5d2d780efa2b43",
+            "seq": 249
+          },
+          "event": "skip",
+          "receipt_id": "7GUFXLef1fBHcHTZQybcW8L2o8AUp5doyMRSVkMNMkGX",
+          "tx": "2LFqwjoXhEM59LLM7PWxpAirRma2qTs3NpDNJqV7V2qY"
+        },
+        {
+          "block_height": 278736103,
+          "block_time_ms": 1795300353432,
+          "data": {
+            "note": "refused:insufficient_balance buy 0.000015",
+            "receipt_hash": "878c712cda63ed8845e30f098fffbee0f42b0f24844c5ed5f8553c804419e604",
+            "seq": 250
+          },
+          "event": "skip",
+          "receipt_id": "9jcAeG4UyKmc23u2EzBre8HibobxTu4oBgxHx67ci7ou",
+          "tx": "4RBY2EwsRQYSFAK23tSBE8UMfC1WLddTyMgTjvt5gwAr"
         }
       ],
       "gas": [
@@ -12953,6 +14553,216 @@
           "block_time_ms": 1794890765788,
           "tokens_burnt": "208513857041400000000",
           "tx": "3ZSsspwK8ZZF3KjY2ZVKXbN5nARMJo9AaVpmrbHhpsAr"
+        },
+        {
+          "block_time_ms": 1794898116332,
+          "tokens_burnt": "208557147277200000000",
+          "tx": "Hv47mMz9yko2EsqK3ErJMKecqtzK4gtAQPWGCjxDF6k"
+        },
+        {
+          "block_time_ms": 1794905481917,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "3joEMAmS2NqiwjGh6n1Zb1Uz6CTVaiH24W7NEPcpDDoC"
+        },
+        {
+          "block_time_ms": 1794912839195,
+          "tokens_burnt": "208557147277200000000",
+          "tx": "7iT7NsXsxuSZLGYH1zn3kRkRgKbEfnLA32ejMjodNkhz"
+        },
+        {
+          "block_time_ms": 1794920236995,
+          "tokens_burnt": "208557147277200000000",
+          "tx": "4GxVEhhBw5deEqMfS8to8PkMEMuGy5zSZGHFAJwAAAqs"
+        },
+        {
+          "block_time_ms": 1794927700868,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "7DxsrNgn2VdhhB7bigzpY2d8EUbobdg3uL5WH94hpMhd"
+        },
+        {
+          "block_time_ms": 1794935035053,
+          "tokens_burnt": "208557147277200000000",
+          "tx": "8AFGsjXjKoFH2RaAvBtjZNdR1xMC8mwEniF4jSkcoW2k"
+        },
+        {
+          "block_time_ms": 1794942366995,
+          "tokens_burnt": "207031006558800000000",
+          "tx": "5DFwGKNKjX9rkHb53fhBrqCLa4Jn5vLATdqSQ9ibQZcS"
+        },
+        {
+          "block_time_ms": 1794949713813,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "5qnmWRfpr4wmsg3qXtN1Ju2W4A2rKwCxcySoq87ingBD"
+        },
+        {
+          "block_time_ms": 1794957039605,
+          "tokens_burnt": "208557147277200000000",
+          "tx": "9A5Ci1oHw51gprVA62WnzSms4HXBHbb51tTyoqA19Thz"
+        },
+        {
+          "block_time_ms": 1794964402857,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "D881tZQh6SSmCSC3UiXdwEKaoE6HjQTjKvnB5X7tTBAj"
+        },
+        {
+          "block_time_ms": 1794971759014,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "4oLzU43qbaxETkaBymGgJCpP8nquUxWHwr4f7eQ9Uzqd"
+        },
+        {
+          "block_time_ms": 1794979137508,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "CXSdW3MY3UZnbvxmfxPJjhL8iBXi94NqsKWVYoFf5hu7"
+        },
+        {
+          "block_time_ms": 1794986495885,
+          "tokens_burnt": "207031006558800000000",
+          "tx": "CgzBbVT16CAijR27wRhwwoVMFLPkWwUWc7NP85dqc42e"
+        },
+        {
+          "block_time_ms": 1794993854274,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "HtzQh58EQ1kJMjk2v3TVYo1W1vLhpm9XL646rpNELt1a"
+        },
+        {
+          "block_time_ms": 1795001194181,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "43kVMop92yfVi2GyoGCTqwrgW7qhSQRvGVgjfktTUWQX"
+        },
+        {
+          "block_time_ms": 1795008644281,
+          "tokens_burnt": "209137787418000000000",
+          "tx": "FqaJZGfAUtPEuP8nbYwhRbLT6WJ8VUkWs7dqmvCgbetP"
+        },
+        {
+          "block_time_ms": 1795016240834,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "BzVXbmWTqBtVqWJZktaxfSzaZYbmKpZQ2wVu4hQfafb8"
+        },
+        {
+          "block_time_ms": 1795023698074,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "AydACKLmyShAQpvtyzbPRiSCwpUiQWgmNoQkfjLvj8N9"
+        },
+        {
+          "block_time_ms": 1795031022180,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "7vBxvQdNqgdfvYUYwEPieK1YwKkcKPKfJS3G9EBHfwoR"
+        },
+        {
+          "block_time_ms": 1795038358338,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "BxVPBvGcZiMUzYZcBxVXBrXkfrcUqQPV8MNaVJT2TjqZ"
+        },
+        {
+          "block_time_ms": 1795045683469,
+          "tokens_burnt": "209137787418000000000",
+          "tx": "H76ixxBjfhTtx91P9RCiuprpqss7zY5791bLhkBmKwKx"
+        },
+        {
+          "block_time_ms": 1795053048133,
+          "tokens_burnt": "207031006558800000000",
+          "tx": "6pgt12T5uDXLND3mU8FvbbAFX8WCadwdpLZh9Prxb124"
+        },
+        {
+          "block_time_ms": 1795060396670,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "8ceG3vkv7U63TUuiN3fS7faw4DcJeJoYCpkB6AAGfnJz"
+        },
+        {
+          "block_time_ms": 1795067889707,
+          "tokens_burnt": "207031006558800000000",
+          "tx": "85tGqFNvVwmqXkmX9tZTXE1q1q4WDVrzwY118u4euPLs"
+        },
+        {
+          "block_time_ms": 1795075258406,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "8HN85EiYsvvrum8kmjp9oyutBoEnsqGJ5e6HELGM9D63"
+        },
+        {
+          "block_time_ms": 1795183059005,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "7hq1xU6feednPW6T8tnSDW7zs4ZZa1BVVL1G1jo5G6NT"
+        },
+        {
+          "block_time_ms": 1795190426256,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "GX1Xji8mthwFbvixzUzkb9eAJN34QDRBLn2GRZLsPXiC"
+        },
+        {
+          "block_time_ms": 1795197736426,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "B6vBkbwEkCsRVtdnT1tQrh9TMMDAhscckgevKuz9sfer"
+        },
+        {
+          "block_time_ms": 1795205054439,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "3bixDp3UeYD7UDwyuBEds4E8uKPkWmTFxfu2J7h6Uutc"
+        },
+        {
+          "block_time_ms": 1795212373568,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "BT2eL8Fup4FD3t1tGub4btXrKTfupnP7bsJRcHVqQwHu"
+        },
+        {
+          "block_time_ms": 1795219685929,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "8zuK7mftJpHvczc8HzZnkq4zsjtKP4kBkhMEnEMCMmbW"
+        },
+        {
+          "block_time_ms": 1795226998265,
+          "tokens_burnt": "207031006558800000000",
+          "tx": "DJxUFsTHAdV1pjfnE94CirAwusu4ji9rUCRjtX6SuCfv"
+        },
+        {
+          "block_time_ms": 1795234324489,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "Ayp4Lg6WL3N623JmeG8fnCwApF8WJ6hgnd6RzJbKd872"
+        },
+        {
+          "block_time_ms": 1795241639578,
+          "tokens_burnt": "208406612124000000000",
+          "tx": "BqK1V892kCkBox3vs7YvnnCH1nH83ZWF6xn2mXjBjmAX"
+        },
+        {
+          "block_time_ms": 1795248972145,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "EZhJhPzW121Z9wwCXKNytuH37WPxcmmJHB8ZyhksJJgP"
+        },
+        {
+          "block_time_ms": 1795256325889,
+          "tokens_burnt": "208406612124000000000",
+          "tx": "6ncm8hBrRshRttYG4Wit2jVcNozeYEnawE9Nc6wwbDYM"
+        },
+        {
+          "block_time_ms": 1795263689035,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "8XmpubpaEysi7na1UqG8QW3TXZDXmEBjx2zMtP1ZFG7j"
+        },
+        {
+          "block_time_ms": 1795271007179,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "BmqMQWr5kECQwAu21S3zkqBw93CFo7k1ridH9WarEBi"
+        },
+        {
+          "block_time_ms": 1795278353818,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "BPwjB7yF48gqDZC2RkKN7NJLeLbCcAPP9j9cYuDLt5bt"
+        },
+        {
+          "block_time_ms": 1795285697363,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "H9SyJxz1rPR6hPQ4nPVXRbLLwb5DxRhQcd1vMLpqPrHH"
+        },
+        {
+          "block_time_ms": 1795293036666,
+          "tokens_burnt": "207031006558800000000",
+          "tx": "2LFqwjoXhEM59LLM7PWxpAirRma2qTs3NpDNJqV7V2qY"
+        },
+        {
+          "block_time_ms": 1795300353432,
+          "tokens_burnt": "208513857041400000000",
+          "tx": "4RBY2EwsRQYSFAK23tSBE8UMfC1WLddTyMgTjvt5gwAr"
         }
       ],
       "observed": {
@@ -12978,7 +14788,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 208,
+          "seq": 251,
           "version": "0.1.0"
         },
         "intents": {
@@ -13021,11 +14831,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 245,
+          "events_replayed": 288,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "usdc.itachicara.testnet",
@@ -13042,10 +14852,10 @@
       "proof": {
         "detail": "self-reported: harness and model are the operator's word",
         "evidence_ids": [],
-        "receipts_sha256": "327fb751c3b07eb47c474f7ca2b787abad91038cd3da5623aa24a43ae982ffcc",
+        "receipts_sha256": "06666828e79d25d8edff956e9a83b927fef3c145b8def149e551fe5288b7a8ae",
         "seqs": [
           1,
-          208
+          250
         ],
         "strategy_sha256": "8ad6f472f89b29c8aa433bc1943575f737e2a0540df020cafec30af2b384d852",
         "strategy_versions": 2,
@@ -13250,7 +15060,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -13437,7 +15247,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [],
           "trades": 0
         }
@@ -16210,6 +18020,510 @@
           "event": "skip",
           "receipt_id": "Hws1yWPA7kGmTvxvmXvJ7aG6YF4YT4vdLS4PAeturQzA",
           "tx": "5yJASrQE6KMGTg5LwUmdZrg9ccgDAzfBw2dgZq1pQG97"
+        },
+        {
+          "block_height": 278061674,
+          "block_time_ms": 1794898144885,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "e9da1e0388a943a66bb90b4b510661ddc4ac86cc0dc1f310bcadefeef91f286f",
+            "seq": 208
+          },
+          "event": "skip",
+          "receipt_id": "H97BSccWHa3N7YcgzzrozR3MihtR7P5FbapnMUcK8TAA",
+          "tx": "8qHSG1Sr8MTiTLnVLejVoTCQLjiDi5f3fHcT24KrTBJc"
+        },
+        {
+          "block_height": 278072071,
+          "block_time_ms": 1794905512074,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "158d2ed134c72511260ff14650af79bf66005d554bd1cef81eecfd7f24b32f3a",
+            "seq": 209
+          },
+          "event": "skip",
+          "receipt_id": "GFXaVpx5ZnNHxtvaMjB97N3iFkTqpZrTpLZQzW6R3ktP",
+          "tx": "CGoH7Zeabo1MQ5vf6QtTjoX9BCEoXtjdMuYWHzwSwdyv"
+        },
+        {
+          "block_height": 278084483,
+          "block_time_ms": 1794912868478,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "2c707cbce24dcefef9404604d1b0923924712dbaa6697fe51c983293a08ad25c",
+            "seq": 210
+          },
+          "event": "skip",
+          "receipt_id": "4ffcEtjppfgNiSHK75asE3kxGBmzdYWbAUsx4JJ18HSr",
+          "tx": "Urxh8nAy8dKJZ36qJ26g9Vz9gnWUyaTYGUBnT4h68yt"
+        },
+        {
+          "block_height": 278097108,
+          "block_time_ms": 1794920264986,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "a57c1f781fef8da68f975392f2236dcf9f9961734bd39c674f9ac9839ae8dd73",
+            "seq": 211
+          },
+          "event": "skip",
+          "receipt_id": "EYWYWmbXb6vn1iZDWMvWfjUMDHRyZe9xn9YznTd7v34m",
+          "tx": "2mcfdE3yGFmFyjeQF9vQ39q9eu1po7jvHJNV1XVj6oGd"
+        },
+        {
+          "block_height": 278109794,
+          "block_time_ms": 1794927726838,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b3c9481d30f023c99cd546171ad3d3d92325054783178f931e08f89eb39464f8",
+            "seq": 212
+          },
+          "event": "skip",
+          "receipt_id": "5jjfTGV5bWgjyqpyMwPVH4rqej97fE8BbyNcSZksD41w",
+          "tx": "892t51hdC66gWhQ8y6orEKyqBqpXAwawfWqCS3rm9xtZ"
+        },
+        {
+          "block_height": 278122402,
+          "block_time_ms": 1794935062181,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "950aa29f8f1ef424f978d9e67f282b5007dd63d34dbbed81743871027be37cd1",
+            "seq": 213
+          },
+          "event": "skip",
+          "receipt_id": "7CViWjaCjVBoMBt67qWhU2ZmESAJNxZVMUqkxedu3Po9",
+          "tx": "HomDMCzhGhBKtwfAcCQJv8KoSeBY4tEt4beSCUp6bByq"
+        },
+        {
+          "block_height": 278134838,
+          "block_time_ms": 1794942392250,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "4f1f0633735041291354b0035491237f1590906fa80a4427b7a29e2ec2c16d3c",
+            "seq": 214
+          },
+          "event": "skip",
+          "receipt_id": "HCTMbVr3hJoi6ZmoByz2Vc5QrkKaAFS66HrEPHEbj7Ai",
+          "tx": "92n9Z1AfvP4bQZ9utUxNDHzCs58nKCquekkqjocRqhJJ"
+        },
+        {
+          "block_height": 278147275,
+          "block_time_ms": 1794949739317,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "40612ffcb4c01bc7fde2be33ae01904b44adb924055536c94953e6becc7c3a6e",
+            "seq": 215
+          },
+          "event": "skip",
+          "receipt_id": "AZqNXQmxNr6hF9f6ZasLWA5MxsvcMU7aiFKH5xLKmNAH",
+          "tx": "kgdo8PbJFk9RYPVhPf6AGVKRh8HVegZJrGeZ32Ko31b"
+        },
+        {
+          "block_height": 278159631,
+          "block_time_ms": 1794957069336,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c0919a612910d94c2c0ac532b2db1b20a9934acdff27d2328ecf448c97e42e28",
+            "seq": 216
+          },
+          "event": "skip",
+          "receipt_id": "7rRcyDVim6Rra7YhyE9LPN3UU1d2xhkkYPTZ73MQkkpc",
+          "tx": "FjjX3NFpKKgM2EKC9rVbGsdonPp4EAFef4AVH9igfPY5"
+        },
+        {
+          "block_height": 278172138,
+          "block_time_ms": 1794964430070,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "d1cc8528a12111569be7b1f1a580b8fa89892c43ab2c79180626a5e976163b4d",
+            "seq": 217
+          },
+          "event": "skip",
+          "receipt_id": "95b7QtfYBFNBHgWu2FpCQGskBpq5Y8qndwRThPyibfgt",
+          "tx": "H2xstnJfKaEVn5JQZfafwxvk4uKQp5Zx7AKGQ6rts4Nu"
+        },
+        {
+          "block_height": 278184601,
+          "block_time_ms": 1794971792337,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "20eed7c3667bff5058cb856aa0362cb93b4eb965f4cb43901d5cf2ae927bd020",
+            "seq": 218
+          },
+          "event": "skip",
+          "receipt_id": "ASXEqRBfRdyX3Z5MFcizS41gNHeVikxkKsd5vJ8XdNET",
+          "tx": "ANrduUo2ZaU7uGJzbNphPvLEqacVTwsgnnWum9tQSQQP"
+        },
+        {
+          "block_height": 278197346,
+          "block_time_ms": 1794979178388,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "6ea5ffb9fccb6ec946a7ea6a1b064e46c847820cf5c62b14da60dabbe10b0346",
+            "seq": 219
+          },
+          "event": "skip",
+          "receipt_id": "B8KJFhEbEfpTFpy6FyzAZHXA57ENcREKxU4nsDV4MNZr",
+          "tx": "ErepeUY19KWRzdxsJaQcS1KyJyrMkiqKEdW3Fb8m5yUx"
+        },
+        {
+          "block_height": 278210026,
+          "block_time_ms": 1794986523525,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "a21d72a4c67bce2782e2b2593177336b56bc8d85386ae4a0e74f7579350be84f",
+            "seq": 220
+          },
+          "event": "skip",
+          "receipt_id": "S5wgMk5UoKHm1oG5V7TPt7pgCFWM1ewNgfGo8rDvYEB",
+          "tx": "G6SJd3G3qmr57nBtS4mnNMarUV1audS4YNoT8SdyTLWz"
+        },
+        {
+          "block_height": 278222572,
+          "block_time_ms": 1794993883734,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "bf421f3085d0fab18813ac033960ed414eef18231e787701cf04b5b6701b6aac",
+            "seq": 221
+          },
+          "event": "skip",
+          "receipt_id": "HiyLcmnrMnsYS89nbYZJAAA1eEKmDbUNbwumAdUNLm5m",
+          "tx": "HkZEXvWyxvRTaNcFXVq6iHaEqMenR3BomkvzgV29ChgK"
+        },
+        {
+          "block_height": 278235084,
+          "block_time_ms": 1795001220290,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "dcdb8a183cd11952b60753ac7afb1a5863e8891df36933b0131f091acde67dee",
+            "seq": 222
+          },
+          "event": "skip",
+          "receipt_id": "DZGZAJvKXw3WSCA76v9UgfP1qywop8uc2ebFK9Gb1a1d",
+          "tx": "ENqD3uaWVckyNucbfRZgdUDvQ8BDPCxmjRfEAw5Xx54B"
+        },
+        {
+          "block_height": 278247560,
+          "block_time_ms": 1795008756909,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "d7085e254918e73b312c0d6416ce9f8bbad7d4cc2ad9a303507822b27133501f",
+            "seq": 223
+          },
+          "event": "skip",
+          "receipt_id": "2aUMUAEAW4f884gzs7zdPooHjBXKVHsAfFf2vCMbouXd",
+          "tx": "FuABbc2QiGgKSoJK9Mg2jKcZtaMLvWkfK59y8eWjYD1w"
+        },
+        {
+          "block_height": 278260294,
+          "block_time_ms": 1795016278985,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "d4d597766f4221c7dcfa89385ae2a127aba75d59f2d8220c11aab8d5d326b402",
+            "seq": 224
+          },
+          "event": "skip",
+          "receipt_id": "EjgJ9P4jG5YSt6v76unPUT3Pj8jWe8iZrfGWh62s31Za",
+          "tx": "JBHwtPSxGDCrXyy8zT1HbyU4yMs72uyb73j19p5PXoak"
+        },
+        {
+          "block_height": 278272979,
+          "block_time_ms": 1795023723569,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "0a099f5e3a478245a7beaab7808168c8cd8253116693dc7fc7cde5844f56336d",
+            "seq": 225
+          },
+          "event": "skip",
+          "receipt_id": "7fR8szyxJsE5CNnjjwe2eXLhc6QhnkomeLMP9W7ji8Wh",
+          "tx": "4jrVHtW6b2qn4awPcdY6ZBiH6jjJJR3wGJzKkmAUpdJV"
+        },
+        {
+          "block_height": 278285282,
+          "block_time_ms": 1795031048349,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "56ff4efe314ffd1ab99fa99a35ea3c7ba47ac18ee031ba81eb29b328b49ed81c",
+            "seq": 226
+          },
+          "event": "skip",
+          "receipt_id": "C3JLk6BTbukgCfDFTmr2wXa71ZJ4fLZGSwzjtzh5S6XK",
+          "tx": "DtYgEMXjKH4ULKD7qZ9pPkJSspXV5R9cDNQzBNwqvVqB"
+        },
+        {
+          "block_height": 278297637,
+          "block_time_ms": 1795038383830,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "25af3ad5469e8bc2ac91520188dae3ce1c9664ac9f21bc41e975265ee8180d15",
+            "seq": 227
+          },
+          "event": "skip",
+          "receipt_id": "gKv8CT8aNd2sAkzLoMLR9eLLrKL42JABJXyE2Dq81De",
+          "tx": "fxsy1bG6sgopf6xEaXUvUoSDQ3XwkuG4k4DpjfVSQKA"
+        },
+        {
+          "block_height": 278309793,
+          "block_time_ms": 1795045710222,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "66c8971831a0d7725b33ff539290141ead1d4ac1f0c6427f4ec0586d687a1142",
+            "seq": 228
+          },
+          "event": "skip",
+          "receipt_id": "QwFGWJvdkCKqhrNp7DebmA4wykzRonNeAkBKLdLVvpP",
+          "tx": "Hkq67LsAazkjFw9aY9ghV71CKfq3nSqqSJyW9ByXdrTL"
+        },
+        {
+          "block_height": 278322131,
+          "block_time_ms": 1795053076482,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f2c4208936d4731890ef63141a5763a96b538d7e043caf42e797324f6da43027",
+            "seq": 229
+          },
+          "event": "skip",
+          "receipt_id": "3FmyGFAMZ8HjXBar8ZnHhZmSBnfCDops5vKWdM3uZ75k",
+          "tx": "FxHmQW4uo4c1fN9HBFTqCC9iQnPTSDzQAq3XCSdgDXCU"
+        },
+        {
+          "block_height": 278334419,
+          "block_time_ms": 1795060442708,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "14b422d890f23a77fcfd63440295a581bc20fd12cda2433dcbc3a8cf2f20a947",
+            "seq": 230
+          },
+          "event": "skip",
+          "receipt_id": "CoVcmeC92kQ4WShWzcjXcAZcZBVTPGoebwZkx5szwe5b",
+          "tx": "4k6WkfcQzgXgoRiLaihTijG4ZZB5eFEvJDEMAQ4JLXDx"
+        },
+        {
+          "block_height": 278347062,
+          "block_time_ms": 1795067918988,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "e1c35a63f33b0b563b03b4634042540ebc141c6a67e7a0fe93ea82326006717a",
+            "seq": 231
+          },
+          "event": "skip",
+          "receipt_id": "4mGdw6YFTSNzBSTwdusSqxASLrZ9JmNBMAUYkHqehvHN",
+          "tx": "HJvq9mtYUwtaHchGVSMBvDiik1H8wovTdZAXqmf8m9NR"
+        },
+        {
+          "block_height": 278359471,
+          "block_time_ms": 1795075286279,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "92ba771e6dd5d3e77845ae96878e7209bcb85c77f0f85e975392a73491127440",
+            "seq": 232
+          },
+          "event": "skip",
+          "receipt_id": "GtRUJAu4cY9aGka5TuzyQ4yNpKnxsXE7D6g9NPf9NuSd",
+          "tx": "GoHQaZSf26wCU7VKbY3T3YwUGzU6EYysE9TtxNHYXieK"
+        },
+        {
+          "block_height": 278540886,
+          "block_time_ms": 1795183083772,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "489925b6aa1ae09aefc5640fe40425812c5370f51e5c1909c0855e17bc05976f",
+            "seq": 233
+          },
+          "event": "skip",
+          "receipt_id": "5cdcsd7uTwN7DAEyFWgWWj5tP8D2tjx2bbE5uLFkLNSt",
+          "tx": "JCYhZgEN8YoppnFHREAhpAL5wKAkpo1nPu6unaZ2jNdy"
+        },
+        {
+          "block_height": 278552220,
+          "block_time_ms": 1795190449982,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "0945f37f5d0ed9fd9a6cbd6871432f9120a9f76dfc55faf5abcc120382414c60",
+            "seq": 234
+          },
+          "event": "skip",
+          "receipt_id": "J6JXJ89WTFQerWGXCtFFHpF51HgFSKok1BjiohHvmVLQ",
+          "tx": "J5HxAJngZoDQEbH12mUKEYx9sGK1CeWAADn4t6jPUn6M"
+        },
+        {
+          "block_height": 278564449,
+          "block_time_ms": 1795197760592,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "ba134e44816b508f98cb61eed85ae3955d389f830f20d6f95c96e7714b7bf2aa",
+            "seq": 235
+          },
+          "event": "skip",
+          "receipt_id": "CEaPNrJcgdW1ZsqcQWGNTuY48cgk4eN5G612K3zDhJnr",
+          "tx": "FgMUfDNurGAkwRBsea45K8XUafCUno5un8Cy51rGRxXU"
+        },
+        {
+          "block_height": 278576687,
+          "block_time_ms": 1795205078721,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "a52e31222f84f1145d3da489e98376f871f6143c503e5f6827f911bfce976e72",
+            "seq": 236
+          },
+          "event": "skip",
+          "receipt_id": "HnzutNgPinh6Gho9g3yxwPTqDMWFhaDsuhRe3pAyFgA5",
+          "tx": "6bbKUPqHVqdcUVStN8w7UhYMZDkbf8SmWdcBuzu4uPga"
+        },
+        {
+          "block_height": 278588917,
+          "block_time_ms": 1795212396598,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "e320fc191877ccb6c36a83a73fea7cbb5d9721a3de7cf25c32523e782d40806b",
+            "seq": 237
+          },
+          "event": "skip",
+          "receipt_id": "A86F8yce7zGJuju8fMVPCfx5oXBfsQwW3mdj9gskctJv",
+          "tx": "6gCaMBTXzsZ5Wsr1dw796pkTQaCTqjVqQjecPtNC6TuS"
+        },
+        {
+          "block_height": 278601377,
+          "block_time_ms": 1795219711312,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "358549e9fa45adb899d267ae67e4dbd1f50c18efcc0729d64cb6728ff32f0b35",
+            "seq": 238
+          },
+          "event": "skip",
+          "receipt_id": "FsApwkRTzcW6wnk7VLFDKyxqHCU9YMENn6qke16hYeht",
+          "tx": "4KMBP9DKpEAKVp6hbYsMUVkLAboVpP9FyGLBjzdQgai1"
+        },
+        {
+          "block_height": 278613905,
+          "block_time_ms": 1795227022924,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "fd715cb6c43d4035ca25c7632b4cc0e130163f4a3b49bb98e5b850c6b313fc50",
+            "seq": 239
+          },
+          "event": "skip",
+          "receipt_id": "4WLvuJiyWre6yVd8n7m5z17KoZdiyGotcdW6xaLz57jv",
+          "tx": "4muXCm3vR17CGzzS9MbZMy2TVKNyq7bSUEifgu2Q4Y93"
+        },
+        {
+          "block_height": 278626444,
+          "block_time_ms": 1795234348783,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "faadd3b25921a22c7287b5c564af212f6658dfa13533d66012d649cbe743ca61",
+            "seq": 240
+          },
+          "event": "skip",
+          "receipt_id": "7Qt1MpV3mSDZnFEAPzGfoD66shymX7zFDbvjZvtYCruM",
+          "tx": "AQgr99DvLbQ2c6CCNs23rqobcbWsC9hDhizLnpPs3Zjh"
+        },
+        {
+          "block_height": 278638803,
+          "block_time_ms": 1795241668069,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "1bcbfbf494e31a8da0c2da8fb088bd51601da068a2fa86c7a3a4bcc1979bd056",
+            "seq": 241
+          },
+          "event": "skip",
+          "receipt_id": "FWZReuQU1EMUZj65pKR7UjqfdRFnbEyid7dMtcDFqGr8",
+          "tx": "4Ww4koRNbzJHve9vM3G6F4L2AmFopCWyZL9JQ9yxM1hU"
+        },
+        {
+          "block_height": 278650997,
+          "block_time_ms": 1795249001279,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "bbb9a43ffe501f0fedc6e4e5c802a7e8cc47297125e896fa301eca5c788a60d9",
+            "seq": 242
+          },
+          "event": "skip",
+          "receipt_id": "5teT5m9Z8MbMu28XvmRKDB5YraUjZqQQJqDjPwfQwLnc",
+          "tx": "6uWzv1H9kG1FKgDtN8a3FCZFPQaihGCdaRAhake5ezRp"
+        },
+        {
+          "block_height": 278663166,
+          "block_time_ms": 1795256355538,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "a4715215dfddad160cd51213a05f8e1a5b498dc51fcb1afdc6d96bc69ea96010",
+            "seq": 243
+          },
+          "event": "skip",
+          "receipt_id": "8YphngEs8kDJbyQsAGfFCLdR8JzugMWJKwPgcH6niiam",
+          "tx": "BHLUkAwS8RZoqjiY44awnYHtmvq9Pk58MsQK2xaAZFEG"
+        },
+        {
+          "block_height": 278675247,
+          "block_time_ms": 1795263715611,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "509979bc9c4e908a93835f33a5a59bc6ff0839577334727e35cb8730bf1a961e",
+            "seq": 244
+          },
+          "event": "skip",
+          "receipt_id": "BtwsbAwHNqCdY994ZkbRpR58savbu48ot8vx42xkhoPH",
+          "tx": "F7DXU12fpLFVSnCpq6Wrm8GDgwfnBv4Sri4nLUubYUnv"
+        },
+        {
+          "block_height": 278687054,
+          "block_time_ms": 1795271035390,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "9dca35ceb17e508e90f1e09854db0a202dca407275f18911ffa372d8ece307f2",
+            "seq": 245
+          },
+          "event": "skip",
+          "receipt_id": "BTcEi7R8o1js93pDu2ijNseEEm8QdZSWCZRTAVjmNgRc",
+          "tx": "CxbZgaDTNmtgyLYMvqFbSJADBayjH2UyAwdoarUnPWKX"
+        },
+        {
+          "block_height": 278699130,
+          "block_time_ms": 1795278381732,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "fc40a8e6561da626cbdf35cb7c228fab2ef835f7175ead29917079a04edf81f8",
+            "seq": 246
+          },
+          "event": "skip",
+          "receipt_id": "94UUkteqrqgaAuwh2oJPdYhvxHgCtbqrtnPx8ftvzx5F",
+          "tx": "EBQygrHLut2cJKvLzbftWk7FuB6sRLyK5BKwXqXRjs8i"
+        },
+        {
+          "block_height": 278711272,
+          "block_time_ms": 1795285723590,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "df135f1e7def66a2e79f7eb4d2991f983ae2968592f84eded92c4df2fb9ad42b",
+            "seq": 247
+          },
+          "event": "skip",
+          "receipt_id": "EnqZbjLkpTQLGeyFDiB6WXmGiiNpTZes5geFpeqRUjF2",
+          "tx": "GC7AfzPbk7gnvRy3UrwRaskNTem17LVmTvPhoWKeHJL9"
+        },
+        {
+          "block_height": 278723737,
+          "block_time_ms": 1795293063515,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c391f5d529412d5e4bbfb3deaf36387d348fe9db32804a523b352e2dc2df0d3b",
+            "seq": 248
+          },
+          "event": "skip",
+          "receipt_id": "Fw6JGv7V8M4SWeHx2iyjfBv486KkVsm8hUTQD66stQug",
+          "tx": "2MyELBkfUUYU2s1Hc9SxHHcPtAsL3r2EH1v8xY3ohPwc"
+        },
+        {
+          "block_height": 278736148,
+          "block_time_ms": 1795300380439,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "359590310a36de937cdf36b10200281b80c69b75f4fbfcf5c15d6f052391c8b5",
+            "seq": 249
+          },
+          "event": "skip",
+          "receipt_id": "D9fAvHpKFNmLWJyC7zzVC2ST7KrQKqeRvN7E3mEWr47j",
+          "tx": "CURHEKVofPhyXpqjVz2bYxsRbdnFBWeBJuSzVtvQ5KJs"
         }
       ],
       "gas": [
@@ -17247,6 +19561,216 @@
           "block_time_ms": 1794890796107,
           "tokens_burnt": "206863125164100000000",
           "tx": "5yJASrQE6KMGTg5LwUmdZrg9ccgDAzfBw2dgZq1pQG97"
+        },
+        {
+          "block_time_ms": 1794898144885,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "8qHSG1Sr8MTiTLnVLejVoTCQLjiDi5f3fHcT24KrTBJc"
+        },
+        {
+          "block_time_ms": 1794905512074,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "CGoH7Zeabo1MQ5vf6QtTjoX9BCEoXtjdMuYWHzwSwdyv"
+        },
+        {
+          "block_time_ms": 1794912868478,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "Urxh8nAy8dKJZ36qJ26g9Vz9gnWUyaTYGUBnT4h68yt"
+        },
+        {
+          "block_time_ms": 1794920264986,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "2mcfdE3yGFmFyjeQF9vQ39q9eu1po7jvHJNV1XVj6oGd"
+        },
+        {
+          "block_time_ms": 1794927726838,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "892t51hdC66gWhQ8y6orEKyqBqpXAwawfWqCS3rm9xtZ"
+        },
+        {
+          "block_time_ms": 1794935062181,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "HomDMCzhGhBKtwfAcCQJv8KoSeBY4tEt4beSCUp6bByq"
+        },
+        {
+          "block_time_ms": 1794942392250,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "92n9Z1AfvP4bQZ9utUxNDHzCs58nKCquekkqjocRqhJJ"
+        },
+        {
+          "block_time_ms": 1794949739317,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "kgdo8PbJFk9RYPVhPf6AGVKRh8HVegZJrGeZ32Ko31b"
+        },
+        {
+          "block_time_ms": 1794957069336,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "FjjX3NFpKKgM2EKC9rVbGsdonPp4EAFef4AVH9igfPY5"
+        },
+        {
+          "block_time_ms": 1794964430070,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "H2xstnJfKaEVn5JQZfafwxvk4uKQp5Zx7AKGQ6rts4Nu"
+        },
+        {
+          "block_time_ms": 1794971792337,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "ANrduUo2ZaU7uGJzbNphPvLEqacVTwsgnnWum9tQSQQP"
+        },
+        {
+          "block_time_ms": 1794979178388,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "ErepeUY19KWRzdxsJaQcS1KyJyrMkiqKEdW3Fb8m5yUx"
+        },
+        {
+          "block_time_ms": 1794986523525,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "G6SJd3G3qmr57nBtS4mnNMarUV1audS4YNoT8SdyTLWz"
+        },
+        {
+          "block_time_ms": 1794993883734,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "HkZEXvWyxvRTaNcFXVq6iHaEqMenR3BomkvzgV29ChgK"
+        },
+        {
+          "block_time_ms": 1795001220290,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "ENqD3uaWVckyNucbfRZgdUDvQ8BDPCxmjRfEAw5Xx54B"
+        },
+        {
+          "block_time_ms": 1795008756909,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "FuABbc2QiGgKSoJK9Mg2jKcZtaMLvWkfK59y8eWjYD1w"
+        },
+        {
+          "block_time_ms": 1795016278985,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "JBHwtPSxGDCrXyy8zT1HbyU4yMs72uyb73j19p5PXoak"
+        },
+        {
+          "block_time_ms": 1795023723569,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "4jrVHtW6b2qn4awPcdY6ZBiH6jjJJR3wGJzKkmAUpdJV"
+        },
+        {
+          "block_time_ms": 1795031048349,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "DtYgEMXjKH4ULKD7qZ9pPkJSspXV5R9cDNQzBNwqvVqB"
+        },
+        {
+          "block_time_ms": 1795038383830,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "fxsy1bG6sgopf6xEaXUvUoSDQ3XwkuG4k4DpjfVSQKA"
+        },
+        {
+          "block_time_ms": 1795045710222,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "Hkq67LsAazkjFw9aY9ghV71CKfq3nSqqSJyW9ByXdrTL"
+        },
+        {
+          "block_time_ms": 1795053076482,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "FxHmQW4uo4c1fN9HBFTqCC9iQnPTSDzQAq3XCSdgDXCU"
+        },
+        {
+          "block_time_ms": 1795060442708,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "4k6WkfcQzgXgoRiLaihTijG4ZZB5eFEvJDEMAQ4JLXDx"
+        },
+        {
+          "block_time_ms": 1795067918988,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "HJvq9mtYUwtaHchGVSMBvDiik1H8wovTdZAXqmf8m9NR"
+        },
+        {
+          "block_time_ms": 1795075286279,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "GoHQaZSf26wCU7VKbY3T3YwUGzU6EYysE9TtxNHYXieK"
+        },
+        {
+          "block_time_ms": 1795183083772,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "JCYhZgEN8YoppnFHREAhpAL5wKAkpo1nPu6unaZ2jNdy"
+        },
+        {
+          "block_time_ms": 1795190449982,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "J5HxAJngZoDQEbH12mUKEYx9sGK1CeWAADn4t6jPUn6M"
+        },
+        {
+          "block_time_ms": 1795197760592,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "FgMUfDNurGAkwRBsea45K8XUafCUno5un8Cy51rGRxXU"
+        },
+        {
+          "block_time_ms": 1795205078721,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "6bbKUPqHVqdcUVStN8w7UhYMZDkbf8SmWdcBuzu4uPga"
+        },
+        {
+          "block_time_ms": 1795212396598,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "6gCaMBTXzsZ5Wsr1dw796pkTQaCTqjVqQjecPtNC6TuS"
+        },
+        {
+          "block_time_ms": 1795219711312,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "4KMBP9DKpEAKVp6hbYsMUVkLAboVpP9FyGLBjzdQgai1"
+        },
+        {
+          "block_time_ms": 1795227022924,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "4muXCm3vR17CGzzS9MbZMy2TVKNyq7bSUEifgu2Q4Y93"
+        },
+        {
+          "block_time_ms": 1795234348783,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "AQgr99DvLbQ2c6CCNs23rqobcbWsC9hDhizLnpPs3Zjh"
+        },
+        {
+          "block_time_ms": 1795241668069,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "4Ww4koRNbzJHve9vM3G6F4L2AmFopCWyZL9JQ9yxM1hU"
+        },
+        {
+          "block_time_ms": 1795249001279,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "6uWzv1H9kG1FKgDtN8a3FCZFPQaihGCdaRAhake5ezRp"
+        },
+        {
+          "block_time_ms": 1795256355538,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "BHLUkAwS8RZoqjiY44awnYHtmvq9Pk58MsQK2xaAZFEG"
+        },
+        {
+          "block_time_ms": 1795263715611,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "F7DXU12fpLFVSnCpq6Wrm8GDgwfnBv4Sri4nLUubYUnv"
+        },
+        {
+          "block_time_ms": 1795271035390,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "CxbZgaDTNmtgyLYMvqFbSJADBayjH2UyAwdoarUnPWKX"
+        },
+        {
+          "block_time_ms": 1795278381732,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "EBQygrHLut2cJKvLzbftWk7FuB6sRLyK5BKwXqXRjs8i"
+        },
+        {
+          "block_time_ms": 1795285723590,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "GC7AfzPbk7gnvRy3UrwRaskNTem17LVmTvPhoWKeHJL9"
+        },
+        {
+          "block_time_ms": 1795293063515,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "2MyELBkfUUYU2s1Hc9SxHHcPtAsL3r2EH1v8xY3ohPwc"
+        },
+        {
+          "block_time_ms": 1795300380439,
+          "tokens_burnt": "206863125164100000000",
+          "tx": "CURHEKVofPhyXpqjVz2bYxsRbdnFBWeBJuSzVtvQ5KJs"
         }
       ],
       "observed": {
@@ -17272,7 +19796,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 207,
+          "seq": 250,
           "version": "0.1.0"
         },
         "intents": {
@@ -17315,11 +19839,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 217,
+          "events_replayed": 260,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -17336,10 +19860,10 @@
       "proof": {
         "detail": "self-reported: harness and model are the operator's word",
         "evidence_ids": [],
-        "receipts_sha256": "80a0d043123353878cc14af7aea2027e214abb21077f71d993298f78faa14a35",
+        "receipts_sha256": "2b2ad9c634f14f2f6e7bf4d99090e6555823357b4ee22b8a4bed4aa4e34d6729",
         "seqs": [
           1,
-          207
+          249
         ],
         "strategy_sha256": "8ad6f472f89b29c8aa433bc1943575f737e2a0540df020cafec30af2b384d852",
         "strategy_versions": 2,
@@ -21172,6 +23696,510 @@
           "event": "skip",
           "receipt_id": "2u9tGMvpLGzXc8EsntaeGzs3tr7L4irJ3uokCR9JZGik",
           "tx": "2VeGhSz9y9ZudiP4EBdmDF2ZNH4VPvNC4XkPmRvc4Kp2"
+        },
+        {
+          "block_height": 278061824,
+          "block_time_ms": 1794898234072,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "788a91ed04750b5845708dd5708bf5893944103266ff2149295135c3297ab7bc",
+            "seq": 208
+          },
+          "event": "skip",
+          "receipt_id": "AWxkQ9KCvaXhSAtoikC67NKpv36q7E9Kdvza5NYzzuRy",
+          "tx": "GYwFjwZF5TgzU65jtvjEb5y7ZxkRxiVfJtYnMEfYPog2"
+        },
+        {
+          "block_height": 278072213,
+          "block_time_ms": 1794905596769,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "ce8bdf611a293646b19870ed574d0111d0d01bea0e3f4b002a4e906aad461772",
+            "seq": 209
+          },
+          "event": "skip",
+          "receipt_id": "2xiyvsp3dW2BLqpnaxUq8VT33dbvCCqgu3PvobvyQYtj",
+          "tx": "DGzjyPs5xPLjGCMpVNcbPxiPbmA2joxc6U1JAAKa594f"
+        },
+        {
+          "block_height": 278084655,
+          "block_time_ms": 1794912971757,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "ebbdde49a994668d34a429c3960499d97a1694132d6a9f30cddf4bef84c92440",
+            "seq": 210
+          },
+          "event": "skip",
+          "receipt_id": "5QwUvWyFh9JXfd4ZFwYv8PuYh7AtWoV5maHY4UcBkFqS",
+          "tx": "C9ByZyKoVVAe5zPsx4WsxH8HWWEVLCgebvKzPJr8ASBK"
+        },
+        {
+          "block_height": 278097429,
+          "block_time_ms": 1794920453409,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "cde8229acf6493038e5bd848d907308fc69652cd34117027881b3f47a6b4b89a",
+            "seq": 211
+          },
+          "event": "skip",
+          "receipt_id": "J3bneBr9FuiQJnEqxMjxkibVJkgD7WdMA8sDwhg8rpm6",
+          "tx": "65tJQE4opVcsEkknxCLpcsUqis5JAo3cw7ydxsDjN3cz"
+        },
+        {
+          "block_height": 278109899,
+          "block_time_ms": 1794927789991,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b43c126a4779b8e32aa35d037ab926874cd85b6858eb8ad3e0826daa96ca5e2a",
+            "seq": 212
+          },
+          "event": "skip",
+          "receipt_id": "BH8gLDZi3LM7aiZomNCWef42ZenGoNumJaC4szkgL5c9",
+          "tx": "BPdXCcA2Py6cUiaFb58CZDwWeaHqRZ7bNPyE5bLGedSD"
+        },
+        {
+          "block_height": 278122507,
+          "block_time_ms": 1794935125785,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "41ec1fa8e07789c02ca1df1ee706d926c3a0262ac0c274c9c57b596a032c22e9",
+            "seq": 213
+          },
+          "event": "skip",
+          "receipt_id": "CGpRJVosSWu1JuAsPUvyavvaYuH7QNMeMXnbb7S5kHuZ",
+          "tx": "FDHNsQbrbrQLDCV1WLm2Mk8WfdPavQxwcJ7V3Lfyq2vD"
+        },
+        {
+          "block_height": 278134977,
+          "block_time_ms": 1794942472253,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "050e3840d89d192950a6c4086600f0bee6839d77140902febd0a7b5e5ad93b91",
+            "seq": 214
+          },
+          "event": "skip",
+          "receipt_id": "3i9DSaYQk3je2dRhrCXPiXQKZuDVFQzmz6VhhBAogdTE",
+          "tx": "HgiBwDx77fNaj7x4LVXaSGUQpo4GEwaxziWc8f16Hqom"
+        },
+        {
+          "block_height": 278147371,
+          "block_time_ms": 1794949795907,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b2beb726b4116a8be30343c6a0ae83d60cf32622e23ad9bc807b008fd14d55fa",
+            "seq": 215
+          },
+          "event": "skip",
+          "receipt_id": "75eMcFGo5TZkKZJksefNzi72tMPVM83vQuqaGurv9WR8",
+          "tx": "F7bQGMRr2TojeGCAg7mZ49EyZoGQNWvvfqzhYgXWRHXA"
+        },
+        {
+          "block_height": 278159768,
+          "block_time_ms": 1794957152637,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f43d059303092d1362f6a13596de8eb8a8fd8e31ae19d02963362e67ec0ea230",
+            "seq": 216
+          },
+          "event": "skip",
+          "receipt_id": "FJkMVPRN4roYZ7rhGLGh9kB9cNYnhjB6V52C3Nyi1Gfh",
+          "tx": "EZqGejqGMsAcxikPKFPZocDwibCFVKUFFXXLvchmfPjP"
+        },
+        {
+          "block_height": 278172275,
+          "block_time_ms": 1794964511600,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "d2d50d0ef4adc2c5f47648aa12c8b8a8cb63830485099650995bbbe09d9e6f36",
+            "seq": 217
+          },
+          "event": "skip",
+          "receipt_id": "EnwoqGcnSKXSnX6hszEzokWRG1JNuyHuzxk4ejTXu381",
+          "tx": "49ZecmLD1YLw3G16hF5Ycep5x8tmExyp2738UaSsA7Mg"
+        },
+        {
+          "block_height": 278184740,
+          "block_time_ms": 1794971875978,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "481b09330dee77933a0197240e88772b62a4fc86445140e0e2a12db1c7294922",
+            "seq": 218
+          },
+          "event": "skip",
+          "receipt_id": "7WmLLaWCHpjEAPa5F2CFFo52WsiRBGAHgJiRk5Ar5oha",
+          "tx": "6xEctkuxdXQX576yxPRJiD6uHGWdvnZYjRP3XRW8mseC"
+        },
+        {
+          "block_height": 278197457,
+          "block_time_ms": 1794979245821,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b8acb1bbf30c7361d6877ac39561427febe8f587dd8feda7933fcd4c37092986",
+            "seq": 219
+          },
+          "event": "skip",
+          "receipt_id": "5Mz6n862thRc3hohB4rCjeJnwxaGHX4i7FHjgYrbuY5R",
+          "tx": "5R6YnGqkEcWSWJWsMFgEkLypdjG7Qv6MoNob7opyw5sh"
+        },
+        {
+          "block_height": 278210140,
+          "block_time_ms": 1794986592597,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "3dbf7eb90e9f3fa74e37db8a8c704235b65b16da9a27e4b42e089acce756ffb6",
+            "seq": 220
+          },
+          "event": "skip",
+          "receipt_id": "CmGXEc4CW1TeudJzZoL3YtSqFXw83XikU77DBWxhtiJc",
+          "tx": "AsMocK2Pz2SW36mauK62LspC4b32Va5gxGkeFN73tRsQ"
+        },
+        {
+          "block_height": 278222688,
+          "block_time_ms": 1794993954006,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5c9248865c545223770325900719426d2c1034fa0033e7ca51158e8d562fcb99",
+            "seq": 221
+          },
+          "event": "skip",
+          "receipt_id": "6W8X8SZ8Utp2cHMbhnskVPWNxigHj6qr7Sh1dY6yYNAj",
+          "tx": "5braT1PXrQGN7QZz8FsG4zd9fsawitHkc19nJyKC4KYW"
+        },
+        {
+          "block_height": 278235228,
+          "block_time_ms": 1795001302719,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5b86e5514958f033cb48e8df27179249f0e8471996155ca40d4bcfb900ed2e44",
+            "seq": 222
+          },
+          "event": "skip",
+          "receipt_id": "CtqfZ4EYhY2HoPzAEoWFzoiFYCQguPpLJYyhwNdEpEL8",
+          "tx": "6dLX3yWTYQGVk1LVumTYKt9y8z5WuSEZg6DvwLLnuw93"
+        },
+        {
+          "block_height": 278247860,
+          "block_time_ms": 1795008999443,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5500f37ab3b023f3f427c697f06d9cafaae6a0e83c1fe16c9e22ec59a63eccff",
+            "seq": 223
+          },
+          "event": "skip",
+          "receipt_id": "BpbcQ8E8D7rQ3LyS1VzsRKhGn1z3VfGRTorSMGLWj8vN",
+          "tx": "8qFSGWpi5XCCGbnYeQKPSFkK4S2vM4VmQS7JsSLXMXS1"
+        },
+        {
+          "block_height": 278260615,
+          "block_time_ms": 1795016457300,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "2a5eb2b6ddf2fd03de4c28816738199533b7ba6fe28e62e6114a289dcf77e264",
+            "seq": 224
+          },
+          "event": "skip",
+          "receipt_id": "4XbmN5WhUuuExoAYnoWX41uaVcSERBMRB12Ue6VtvoCe",
+          "tx": "EdwwcTekwbFfJV9odwTh2WLxstURizRi9nKEjQ2NmABm"
+        },
+        {
+          "block_height": 278273077,
+          "block_time_ms": 1795023782501,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c35c48818982a95f68ddd4b323ccb92648846dfe504c62ac32218f2312df4201",
+            "seq": 225
+          },
+          "event": "skip",
+          "receipt_id": "67MkD2g6uYs2wvzQPKFQHBpSed3eQp4FF1raN5LcTp7k",
+          "tx": "4Hx1AXQa2nWszRM2CGH2xiu1SvaPwFsUNK3pfPDNiqd1"
+        },
+        {
+          "block_height": 278285395,
+          "block_time_ms": 1795031116656,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "de5b8a37d02adb79f987832a9eee7f628c18c4bc9f27046a4f6ca36c4a06df46",
+            "seq": 226
+          },
+          "event": "skip",
+          "receipt_id": "Ervs3Nt1mkQ67fhwAn3Ak6iKq2NsJLoEqQa8DcyvyxrS",
+          "tx": "E4eEP4QsQtXJyMuDq8mgdEBvphabFvabt9x1KuqUMwCx"
+        },
+        {
+          "block_height": 278297730,
+          "block_time_ms": 1795038439171,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "44e735f84dee17ba85cd1e1452d9d106be3495f9c0ed96b2dc2bf83558193eb1",
+            "seq": 227
+          },
+          "event": "skip",
+          "receipt_id": "6Gmbjue7ugfAZf8CAYQEPHDtCPhfAvnLpJJMKXB11bZv",
+          "tx": "Cc5hAv2Xg1FQCT5b2BS7ySiKE359tKr2TYLdfqPsVEgj"
+        },
+        {
+          "block_height": 278309914,
+          "block_time_ms": 1795045783351,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b9e04c7e8b060da1ab6c8664e1ad63a8be2104e8275b71cc52c4dc2dcac202e0",
+            "seq": 228
+          },
+          "event": "skip",
+          "receipt_id": "4Qnfu2BkYvDPZTmgzuMyo1nd42eWWZeim9sbVpDS3QUi",
+          "tx": "9SsQS1jgVQzzBYJyR7FtDtbHJ8Cz99hiCZWhZStJtRb1"
+        },
+        {
+          "block_height": 278322253,
+          "block_time_ms": 1795053150380,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "ec5aa1599424d85153a116beca7525ba06cc6afdc31b54caf17611a2fa6f8642",
+            "seq": 229
+          },
+          "event": "skip",
+          "receipt_id": "78En1wSTTmQjGwWCugN6tR4iC46CUDDy26gL1Qms9NS5",
+          "tx": "4vPTohU8LtVn2UkeEPjizwm9vPQX6LLskEK66FQ6zd5h"
+        },
+        {
+          "block_height": 278334697,
+          "block_time_ms": 1795060610124,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "d3a7c93e55d7643578f06e01b67b47ec64794fc30c69eaccf3fb6d34c2b7f029",
+            "seq": 230
+          },
+          "event": "skip",
+          "receipt_id": "5p61T9gHhtQVDTHnTJYauNabQYuQsA79NowksbEZMpaM",
+          "tx": "DY4XqsJHNdmETe35eFcx2kMwZUmkY2df9N3m852v6ssR"
+        },
+        {
+          "block_height": 278347223,
+          "block_time_ms": 1795068012914,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "ab00be1d1abe9c609a28687a2658720dbca91ba3e9ebf1e04b5c14ff3c2aca39",
+            "seq": 231
+          },
+          "event": "skip",
+          "receipt_id": "ArEmBKFbcdPDYqqB5jqFo2JUmGLLs3n3to6TKximPbbe",
+          "tx": "EaJx3x91v8yWZKtRpX9CHwMDQZ4gVk6o157ksebGbtFx"
+        },
+        {
+          "block_height": 278359597,
+          "block_time_ms": 1795075359865,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "8c6bfe81ad25442b3baafceb3f403aef756d67e3a1ba0f2ab105e16eab82f403",
+            "seq": 232
+          },
+          "event": "skip",
+          "receipt_id": "AFHdjwvPuWHuajY5TRLWegPEQQH5q5M8irQtUpohV1yG",
+          "tx": "E3vETYXDnYi9AeFCD3YSLG4EPUPLdoGPS6NcdzKjbo2H"
+        },
+        {
+          "block_height": 278541051,
+          "block_time_ms": 1795183188299,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f450fdffceace2f84b4b7724fbdbce49ca86ec818b89837cfd5267d3c88f81dc",
+            "seq": 233
+          },
+          "event": "skip",
+          "receipt_id": "HcTEDCtuiR6yEiJ61gtSCbFa76YPnJxeLTibCSyf2eiB",
+          "tx": "A3TAbXKUxhCVz8KgJTsagxMrGCoQu4GhQyX1tLLZybNr"
+        },
+        {
+          "block_height": 278552298,
+          "block_time_ms": 1795190497206,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f31428d9d344700d3fde39da0d45a1be439917b8f1abb2d48f40d4ae0a4ed83f",
+            "seq": 234
+          },
+          "event": "skip",
+          "receipt_id": "Dd8TuoKwVFGxwu8kcAKJrghLr55pCCFo25xWeXQQLym2",
+          "tx": "AEtc3Mm9EmxSr63Rm77Vp2f1tBkKQMqSbipnDfwbhCeN"
+        },
+        {
+          "block_height": 278564539,
+          "block_time_ms": 1795197815038,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "53ecdd073b9054b8c64bcb0a6599ed3a4d45110317f453dba46b11c1333da618",
+            "seq": 235
+          },
+          "event": "skip",
+          "receipt_id": "6465H6oyqdv8mz6uGVaCKrr4kJd2jUYGkZoMZ3NAaeE6",
+          "tx": "DbLAusLhnrEV9XvAME5sRfVQ6pVwmJBJDRHe4KxE4ioo"
+        },
+        {
+          "block_height": 278576771,
+          "block_time_ms": 1795205131997,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "9e2479f0fa8de1f5543fc78713d9bfff5835193652938fe243ef3b6c83c51b59",
+            "seq": 236
+          },
+          "event": "skip",
+          "receipt_id": "A1fuHtxjuC5eSRCTnNDpynvefxTxuchFT4Gx2TiWFR2D",
+          "tx": "AKeLRogRHPTzxUBJkNMh1yWG8aYNRgQxDHKh3h3uPP9s"
+        },
+        {
+          "block_height": 278588991,
+          "block_time_ms": 1795212441437,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f31fdfc25d43da0149ac3b0db291a284bf56823d8b67474168cec71ab76729b0",
+            "seq": 237
+          },
+          "event": "skip",
+          "receipt_id": "d1S3Gtt5vv4FG9kKRPXvW3R64BfMr7namR8DmYS4zHY",
+          "tx": "3WawarHtkvMuTFod25ToecD9n4PfDRxmtJ47DGQz1nY4"
+        },
+        {
+          "block_height": 278601455,
+          "block_time_ms": 1795219757476,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "881f6a17a1990feb6b54c24da4c1cb8909319bb9c295edcd709851ddca4fdc04",
+            "seq": 238
+          },
+          "event": "skip",
+          "receipt_id": "8TRtwpnpMRWxNUNJ88QdyRnmPaQq4TJzKMdrGWbvdX3J",
+          "tx": "21XLNAYcNfM2MQgSgq97GQUeJqrGUoEyKscobNNHsr3i"
+        },
+        {
+          "block_height": 278614010,
+          "block_time_ms": 1795227082569,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7e0fbf0d94843bbe4c361dfd7f02b1603c10c3d6ba378f0be62e761c34ffb16c",
+            "seq": 239
+          },
+          "event": "skip",
+          "receipt_id": "9KFzdFZNJbtRCb5Lk6vMterjy3bVUrcGNMXdD8UiiRHa",
+          "tx": "5fTZUixwhTMVYHgw5iDx1cbGieWgQWNYdB242NTWrGBw"
+        },
+        {
+          "block_height": 278626523,
+          "block_time_ms": 1795234396337,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "fde81cccbf71c3ab0cf1eb2993af8fddbfe83ed7b902a7bcb9782b9ab2fac96f",
+            "seq": 240
+          },
+          "event": "skip",
+          "receipt_id": "6QcKHqHbQa49cKNq6PBPgNZnwxCP97wJKoBWM4myNrea",
+          "tx": "F3NCmuuJFoXXvAMA38GV7sy9rkjEPTaF6dUxAt7f4MDS"
+        },
+        {
+          "block_height": 278638892,
+          "block_time_ms": 1795241722100,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "3370788c887770475dc0bbf677e0c174d2cd7ede16bbed4a9002f96b92259791",
+            "seq": 241
+          },
+          "event": "skip",
+          "receipt_id": "8CYBRzDzcbRCsony72CYMYSoek8MWCBLiFbxbyYNwzDR",
+          "tx": "8Vvkx5qkZYkg8EyGy8Uq2JCUMDuKVuQ6F15TGDLC375F"
+        },
+        {
+          "block_height": 278651118,
+          "block_time_ms": 1795249074817,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5d06dc4bcb5f66c9d66cedae0756a02b8148ee17cbaddaace030ac10380f7af9",
+            "seq": 242
+          },
+          "event": "skip",
+          "receipt_id": "Drmhk8cUbwtt9j2KE6VcrrdzQRb2cNbUmjfGfQeVpnWk",
+          "tx": "BXrPkXRnyyXZL4nTFNQAabWb3cmhVLjwPczWKKHsDHz1"
+        },
+        {
+          "block_height": 278663308,
+          "block_time_ms": 1795256441783,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "82cbb95400dff9992e08b0633efe9f358d5620dddf41c091ff4001294689655e",
+            "seq": 243
+          },
+          "event": "skip",
+          "receipt_id": "Aka1PD7DVbUBhj982cgquFjDP1LQjzXEq3uAz8YEWNjh",
+          "tx": "HcsrWYHxQh2GMABHcmmAaz5ZkC8GXHYnZHAJ2rLkkG8T"
+        },
+        {
+          "block_height": 278675323,
+          "block_time_ms": 1795263761588,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "30bc4aa26b70ffd1fc9942545dd67d1dbacaf81efc01ca6a1fd8e93306a26c71",
+            "seq": 244
+          },
+          "event": "skip",
+          "receipt_id": "84A3cKTMfFfG52HxSVfXRu8EMSjM7yj9akwvSugZqh6d",
+          "tx": "FFU8uiwhUTAs4wTDA6JpD82LTjKrdcUxASm7JLj1quWy"
+        },
+        {
+          "block_height": 278687172,
+          "block_time_ms": 1795271107492,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "82312e2f6357940825a827bb8e5dd27b7d69c1a5625e221200660fb66db3e9a0",
+            "seq": 245
+          },
+          "event": "skip",
+          "receipt_id": "7p3BaP3oqT3r97GmpQb5UV3xMJb7udT78woEzymSDQwt",
+          "tx": "gM4BZbT1PJCbH77mfofr1VxAMx1RhRbGW7XEuwLwm33"
+        },
+        {
+          "block_height": 278699258,
+          "block_time_ms": 1795278452031,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7747051b6ca7dd5a213a1c6e7c3dbeb911547cecde130c8358a7f02db77f875b",
+            "seq": 246
+          },
+          "event": "skip",
+          "receipt_id": "EKvdMLSxkD6pKhcN1RLRho4zVKXcK26jDzkn1M46z3X8",
+          "tx": "95sGMFHSwZW1L9CdYqbH7f56BhsAcuGBJn2ZZDa9KCJs"
+        },
+        {
+          "block_height": 278711406,
+          "block_time_ms": 1795285793745,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "97994dcee001810c043c0266ea8e142df7a925e54af5088c7f293e32fabfc608",
+            "seq": 247
+          },
+          "event": "skip",
+          "receipt_id": "7oqKPNPuXVtZQdU75hWHUdwFMn22EW2eWiiwCGLpUFPG",
+          "tx": "Ei9nuK9TRG9JfH7oXr8Lb2qet7qyERT14da8jH6vuG6a"
+        },
+        {
+          "block_height": 278723815,
+          "block_time_ms": 1795293109454,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "56df6f335817d1cdb4049a93f8dd8070c679431d6a401859346199f3523c1921",
+            "seq": 248
+          },
+          "event": "skip",
+          "receipt_id": "2pVS2cKaUkNxG2GFhFFQpmgZ9fLVAGWBbBTfEVUJrBuH",
+          "tx": "8Vk1nZj3UL2JPpQbQ53yf1jcv4X2ypzQVKUNLPvSkVFK"
+        },
+        {
+          "block_height": 278736267,
+          "block_time_ms": 1795300451202,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "2e65ce566d44ad00f047d0f62a65194b3b360cc6a912400460fc3d4da221f603",
+            "seq": 249
+          },
+          "event": "skip",
+          "receipt_id": "9qDKwbVmSYCLq7RoHSaboigRkpxzJAtxeExvGq8a41Lj",
+          "tx": "GgwfJ8iZeD8sZjewGJQfJMX2jvED8Wk1m1VgWemY5jwy"
         }
       ],
       "gas": [
@@ -22209,6 +25237,216 @@
           "block_time_ms": 1794890870459,
           "tokens_burnt": "207692882708500000000",
           "tx": "2VeGhSz9y9ZudiP4EBdmDF2ZNH4VPvNC4XkPmRvc4Kp2"
+        },
+        {
+          "block_time_ms": 1794898234072,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "GYwFjwZF5TgzU65jtvjEb5y7ZxkRxiVfJtYnMEfYPog2"
+        },
+        {
+          "block_time_ms": 1794905596769,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "DGzjyPs5xPLjGCMpVNcbPxiPbmA2joxc6U1JAAKa594f"
+        },
+        {
+          "block_time_ms": 1794912971757,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "C9ByZyKoVVAe5zPsx4WsxH8HWWEVLCgebvKzPJr8ASBK"
+        },
+        {
+          "block_time_ms": 1794920453409,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "65tJQE4opVcsEkknxCLpcsUqis5JAo3cw7ydxsDjN3cz"
+        },
+        {
+          "block_time_ms": 1794927789991,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "BPdXCcA2Py6cUiaFb58CZDwWeaHqRZ7bNPyE5bLGedSD"
+        },
+        {
+          "block_time_ms": 1794935125785,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "FDHNsQbrbrQLDCV1WLm2Mk8WfdPavQxwcJ7V3Lfyq2vD"
+        },
+        {
+          "block_time_ms": 1794942472253,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "HgiBwDx77fNaj7x4LVXaSGUQpo4GEwaxziWc8f16Hqom"
+        },
+        {
+          "block_time_ms": 1794949795907,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "F7bQGMRr2TojeGCAg7mZ49EyZoGQNWvvfqzhYgXWRHXA"
+        },
+        {
+          "block_time_ms": 1794957152637,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "EZqGejqGMsAcxikPKFPZocDwibCFVKUFFXXLvchmfPjP"
+        },
+        {
+          "block_time_ms": 1794964511600,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "49ZecmLD1YLw3G16hF5Ycep5x8tmExyp2738UaSsA7Mg"
+        },
+        {
+          "block_time_ms": 1794971875978,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "6xEctkuxdXQX576yxPRJiD6uHGWdvnZYjRP3XRW8mseC"
+        },
+        {
+          "block_time_ms": 1794979245821,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "5R6YnGqkEcWSWJWsMFgEkLypdjG7Qv6MoNob7opyw5sh"
+        },
+        {
+          "block_time_ms": 1794986592597,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "AsMocK2Pz2SW36mauK62LspC4b32Va5gxGkeFN73tRsQ"
+        },
+        {
+          "block_time_ms": 1794993954006,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "5braT1PXrQGN7QZz8FsG4zd9fsawitHkc19nJyKC4KYW"
+        },
+        {
+          "block_time_ms": 1795001302719,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "6dLX3yWTYQGVk1LVumTYKt9y8z5WuSEZg6DvwLLnuw93"
+        },
+        {
+          "block_time_ms": 1795008999443,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "8qFSGWpi5XCCGbnYeQKPSFkK4S2vM4VmQS7JsSLXMXS1"
+        },
+        {
+          "block_time_ms": 1795016457300,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "EdwwcTekwbFfJV9odwTh2WLxstURizRi9nKEjQ2NmABm"
+        },
+        {
+          "block_time_ms": 1795023782501,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "4Hx1AXQa2nWszRM2CGH2xiu1SvaPwFsUNK3pfPDNiqd1"
+        },
+        {
+          "block_time_ms": 1795031116656,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "E4eEP4QsQtXJyMuDq8mgdEBvphabFvabt9x1KuqUMwCx"
+        },
+        {
+          "block_time_ms": 1795038439171,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "Cc5hAv2Xg1FQCT5b2BS7ySiKE359tKr2TYLdfqPsVEgj"
+        },
+        {
+          "block_time_ms": 1795045783351,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "9SsQS1jgVQzzBYJyR7FtDtbHJ8Cz99hiCZWhZStJtRb1"
+        },
+        {
+          "block_time_ms": 1795053150380,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "4vPTohU8LtVn2UkeEPjizwm9vPQX6LLskEK66FQ6zd5h"
+        },
+        {
+          "block_time_ms": 1795060610124,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "DY4XqsJHNdmETe35eFcx2kMwZUmkY2df9N3m852v6ssR"
+        },
+        {
+          "block_time_ms": 1795068012914,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "EaJx3x91v8yWZKtRpX9CHwMDQZ4gVk6o157ksebGbtFx"
+        },
+        {
+          "block_time_ms": 1795075359865,
+          "tokens_burnt": "207956339795500000000",
+          "tx": "E3vETYXDnYi9AeFCD3YSLG4EPUPLdoGPS6NcdzKjbo2H"
+        },
+        {
+          "block_time_ms": 1795183188299,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "A3TAbXKUxhCVz8KgJTsagxMrGCoQu4GhQyX1tLLZybNr"
+        },
+        {
+          "block_time_ms": 1795190497206,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "AEtc3Mm9EmxSr63Rm77Vp2f1tBkKQMqSbipnDfwbhCeN"
+        },
+        {
+          "block_time_ms": 1795197815038,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "DbLAusLhnrEV9XvAME5sRfVQ6pVwmJBJDRHe4KxE4ioo"
+        },
+        {
+          "block_time_ms": 1795205131997,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "AKeLRogRHPTzxUBJkNMh1yWG8aYNRgQxDHKh3h3uPP9s"
+        },
+        {
+          "block_time_ms": 1795212441437,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "3WawarHtkvMuTFod25ToecD9n4PfDRxmtJ47DGQz1nY4"
+        },
+        {
+          "block_time_ms": 1795219757476,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "21XLNAYcNfM2MQgSgq97GQUeJqrGUoEyKscobNNHsr3i"
+        },
+        {
+          "block_time_ms": 1795227082569,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "5fTZUixwhTMVYHgw5iDx1cbGieWgQWNYdB242NTWrGBw"
+        },
+        {
+          "block_time_ms": 1795234396337,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "F3NCmuuJFoXXvAMA38GV7sy9rkjEPTaF6dUxAt7f4MDS"
+        },
+        {
+          "block_time_ms": 1795241722100,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "8Vvkx5qkZYkg8EyGy8Uq2JCUMDuKVuQ6F15TGDLC375F"
+        },
+        {
+          "block_time_ms": 1795249074817,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "BXrPkXRnyyXZL4nTFNQAabWb3cmhVLjwPczWKKHsDHz1"
+        },
+        {
+          "block_time_ms": 1795256441783,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "HcsrWYHxQh2GMABHcmmAaz5ZkC8GXHYnZHAJ2rLkkG8T"
+        },
+        {
+          "block_time_ms": 1795263761588,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "FFU8uiwhUTAs4wTDA6JpD82LTjKrdcUxASm7JLj1quWy"
+        },
+        {
+          "block_time_ms": 1795271107492,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "gM4BZbT1PJCbH77mfofr1VxAMx1RhRbGW7XEuwLwm33"
+        },
+        {
+          "block_time_ms": 1795278452031,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "95sGMFHSwZW1L9CdYqbH7f56BhsAcuGBJn2ZZDa9KCJs"
+        },
+        {
+          "block_time_ms": 1795285793745,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "Ei9nuK9TRG9JfH7oXr8Lb2qet7qyERT14da8jH6vuG6a"
+        },
+        {
+          "block_time_ms": 1795293109454,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "8Vk1nZj3UL2JPpQbQ53yf1jcv4X2ypzQVKUNLPvSkVFK"
+        },
+        {
+          "block_time_ms": 1795300451202,
+          "tokens_burnt": "207692882708500000000",
+          "tx": "GgwfJ8iZeD8sZjewGJQfJMX2jvED8Wk1m1VgWemY5jwy"
         }
       ],
       "observed": {
@@ -22234,7 +25472,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 207,
+          "seq": 250,
           "version": "0.1.0"
         },
         "intents": {
@@ -22277,11 +25515,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 258,
+          "events_replayed": 301,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "usdc.itachicara.testnet",
@@ -22298,10 +25536,10 @@
       "proof": {
         "detail": "self-reported: harness and model are the operator's word",
         "evidence_ids": [],
-        "receipts_sha256": "db1013bd1d021b0b45556d5fbb45c4c1d64e8dfc2d8119d003d09da01d3c7558",
+        "receipts_sha256": "e512a23f840212266dac6d46c38e906ca21ec7913cb164aad542284a24d63ef2",
         "seqs": [
           1,
-          207
+          249
         ],
         "strategy_sha256": "8ad6f472f89b29c8aa433bc1943575f737e2a0540df020cafec30af2b384d852",
         "strategy_versions": 2,
@@ -22537,7 +25775,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -23188,6 +26426,144 @@
           "event": "skip",
           "receipt_id": "2Nbqpz3GhDQphC9eYeqjs1r4KAGmn8bvAeMRAHtE6iAY",
           "tx": "GREMKxTbejNQMdnvshiAY1YQx6eZAZ4VKdNeiouwbVFr"
+        },
+        {
+          "block_height": 278166692,
+          "block_time_ms": 1794961241911,
+          "data": {
+            "amount_in": "15000000000000000000000",
+            "min_amount_out": "4950000000000000000000",
+            "pool_id": 1103,
+            "receipt_hash": "ae5fcd4f946e8f26c12e5c27f2c5bc0ee5ba703f21292abde99eef7f3051205c",
+            "seq": 23,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "request",
+          "receipt_id": "219XWmmyXXABHpTseUyWU2jz2rd8DpdwuBigy6gTzi7d",
+          "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj"
+        },
+        {
+          "block_height": 278166706,
+          "block_time_ms": 1794961250396,
+          "data": {
+            "amount_in": "15000000000000000000000",
+            "amount_out": "7098809701161964405814",
+            "min_amount_out": "7027821604150344761755",
+            "note": "",
+            "pool_id": 1103,
+            "quote": "7098809701161964405814",
+            "receipt_hash": "ae5fcd4f946e8f26c12e5c27f2c5bc0ee5ba703f21292abde99eef7f3051205c",
+            "returned": true,
+            "seq": 23,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "trade",
+          "receipt_id": "FM7Ecer3AZ1rgL96D4xkD22vunse6qSGTWAs7Wt91XgC",
+          "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj"
+        },
+        {
+          "block_height": 278313065,
+          "block_time_ms": 1795047651435,
+          "data": {
+            "amount_in": "14000000000000000000000",
+            "min_amount_out": "4620000000000000000000",
+            "pool_id": 1103,
+            "receipt_hash": "024db4f7d3f8f544227ba2752eff21900161d02efa7951a8e01b10cbf50b10cb",
+            "seq": 24,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "request",
+          "receipt_id": "GDJFTbBc4HQoD7UyA85HggnTVYTcQpj13rNYrEHuRWdN",
+          "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop"
+        },
+        {
+          "block_height": 278313079,
+          "block_time_ms": 1795047660093,
+          "data": {
+            "amount_in": "14000000000000000000000",
+            "amount_out": "6625583298294062191170",
+            "min_amount_out": "6559327465311121569258",
+            "note": "",
+            "pool_id": 1103,
+            "quote": "6625583298294062191170",
+            "receipt_hash": "024db4f7d3f8f544227ba2752eff21900161d02efa7951a8e01b10cbf50b10cb",
+            "returned": true,
+            "seq": 24,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "trade",
+          "receipt_id": "rKCwZJCSXxjeiwzFUbb23RFzhM8znLUiNw7LbBpYN75",
+          "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop"
+        },
+        {
+          "block_height": 278458448,
+          "block_time_ms": 1795134019754,
+          "data": {
+            "amount_in": "10000000000000000000000",
+            "min_amount_out": "3300000000000000000000",
+            "pool_id": 1103,
+            "receipt_hash": "fbf26e893acd128cfc8c0847bc9128e07cb0b1a13d692a53773d602357e82ac2",
+            "seq": 25,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "request",
+          "receipt_id": "4hrWvtUg8WyEZSQhzMm9eGp2QPXQoBxYhvstCB9n7r6j",
+          "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD"
+        },
+        {
+          "block_height": 278458462,
+          "block_time_ms": 1795134028277,
+          "data": {
+            "amount_in": "10000000000000000000000",
+            "amount_out": "4732557533564634163072",
+            "min_amount_out": "4685231958228987821441",
+            "note": "",
+            "pool_id": 1103,
+            "quote": "4732557533564634163072",
+            "receipt_hash": "fbf26e893acd128cfc8c0847bc9128e07cb0b1a13d692a53773d602357e82ac2",
+            "returned": true,
+            "seq": 25,
+            "token_in": "usdc.itachicara.testnet",
+            "token_out": "wrap.testnet",
+            "venue": "rhea"
+          },
+          "event": "trade",
+          "receipt_id": "9XcG24SKqbsjrKF8YU9Aj12jBkbzhUB1RiBSgtgENbDu",
+          "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD"
+        },
+        {
+          "block_height": 278602602,
+          "block_time_ms": 1795220423577,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "1f7c85bff7f21b394bac6faa55686b8f14df607e22b9dd3242246d52ef85c4e8",
+            "seq": 26
+          },
+          "event": "skip",
+          "receipt_id": "Gu9678r827GHYEfwjad5ZM3zCAjsbarBM59qeg49wgEX",
+          "tx": "F1Sy7idhfXCFW86EuGL1McPiRFhiWBN2iqjgukzSh6EE"
+        },
+        {
+          "block_height": 278746048,
+          "block_time_ms": 1795306839904,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5f737c64360b2b7235a28e0786b64dca8d399fc905fc03bca63559e1252bcf90",
+            "seq": 27
+          },
+          "event": "skip",
+          "receipt_id": "AmAhZ895jUaEzUNr5bL2VtLFHxZD4m7jj3MrLdZeh1EF",
+          "tx": "BjE2yFUEtzbCNEazQjtpuw3GRzWdsLsJJg1qwhYMgGLm"
         }
       ],
       "gas": [
@@ -23300,6 +26676,31 @@
           "block_time_ms": 1794874836641,
           "tokens_burnt": "208055100386400000000",
           "tx": "GREMKxTbejNQMdnvshiAY1YQx6eZAZ4VKdNeiouwbVFr"
+        },
+        {
+          "block_time_ms": 1794961241911,
+          "tokens_burnt": "4320750539716300000000",
+          "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj"
+        },
+        {
+          "block_time_ms": 1795047651435,
+          "tokens_burnt": "4321470780318700000000",
+          "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop"
+        },
+        {
+          "block_time_ms": 1795134019754,
+          "tokens_burnt": "4320872143053100000000",
+          "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD"
+        },
+        {
+          "block_time_ms": 1795220423577,
+          "tokens_burnt": "208055100386400000000",
+          "tx": "F1Sy7idhfXCFW86EuGL1McPiRFhiWBN2iqjgukzSh6EE"
+        },
+        {
+          "block_time_ms": 1795306839904,
+          "tokens_burnt": "208055100386400000000",
+          "tx": "BjE2yFUEtzbCNEazQjtpuw3GRzWdsLsJJg1qwhYMgGLm"
         }
       ],
       "observed": {
@@ -23308,13 +26709,13 @@
             "exchange": "0",
             "intents": "0",
             "token": "wrap.testnet",
-            "wallet": "464153708005202465281433"
+            "wallet": "482610658538223126041489"
           },
           {
             "exchange": "0",
             "intents": "0",
             "token": "usdc.itachicara.testnet",
-            "wallet": "73086183794488897360440"
+            "wallet": "34086183794488897360440"
           }
         ],
         "config": {
@@ -23325,7 +26726,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 22,
+          "seq": 27,
           "version": "0.1.0"
         },
         "intents": {
@@ -23368,11 +26769,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 35,
+          "events_replayed": 43,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498697",
           "spent": [
             [
               "wrap.testnet",
@@ -23387,7 +26788,7 @@
         }
       },
       "proof": {
-        "detail": "TEE season check failed: 14 of 22 decision(s) attested",
+        "detail": "TEE season check failed: 16 of 27 decision(s) attested",
         "evidence_ids": [
           "bundle:06f872bc7bd09f8aa9b852230ad1587715f569e0d1b004d6a9615049cfb333dd",
           "bundle:071c169e84e79c01a2e23cc059a6e1e2988481924d99db44f6a5217337f74f40",
@@ -23398,18 +26799,24 @@
           "bundle:2f18053383f6f31f6b22ecc099f1c10869036ac69f8d46d6b1df1df174afbc7c",
           "bundle:35ddc6b8f956c4e9c7d34c86feffffd84931d7c5e341346b841994bea23bc5b3",
           "bundle:38c0a8286cc24793bebfb65f48cf33fd7516cd2f986ad2d9a5c2ab8389ff6514",
+          "bundle:4822cfe403ec87281299297a0a42edc63f88a339a453cd35c4accfc01266200e",
+          "bundle:516665f3b65b3a35852d6610e19757ebf9752fcb7fea78affbfa05df062c3796",
           "bundle:51ab63bbeedacad78afa973d5c7bb8d50433d72a6adb7dcafc630901038db6ec",
+          "bundle:5523ab3791800ab6f800f4bc7f0f35f0a5b09895b97b0a9f3253b9a2fcfd2231",
           "bundle:621b3851e50707b44b32720ff4e1751aa61de2c1c9f2f453976ec32db838e984",
           "bundle:7cb2f47f1ab4a8237a01fefd520c55fd69a239513a72851ab3cd06eb1bbd5577",
           "bundle:86dc220c543a6dfcc835a76bf6fb14595957a6ef8be67d6b9c8db070a639fbbe",
+          "bundle:956de0fa6f48460a8d049f7b0b0310ee3a438ef7f300b5ec982ced683f6a372f",
           "bundle:a1525487050b51c8ef9be4cc3c7f7b1cb9dd1b0843f7f9d8f6e9ee6f12854a9f",
           "bundle:b0eb58ca4a1150c5737a10191d54ea244756af4a6f97e6f994263e80185ebfda",
           "bundle:bd5e51b007f1a1cea0c8bf41ee5071e59e03ae6d57590b5d884120ec2cfb44a2",
+          "bundle:bf7dd04aeee851511bf03f83defc5485dd08a25cbef838783c32ef4486f85912",
           "bundle:c70c4a75cd101b34e28bff1032e30ddc11716853029441c68a2aad2939f2264f",
           "bundle:cd43e6efec73f868f77aafe341faef9d92238a05a3ccc0518e8c0af0b725aee6",
           "bundle:d2117c3723b6784a32b3d1bb142814e055898463d6744ce0aced1d4ba65b2277",
           "bundle:d7cc53399ae8d694a93095c8fb37b358c35f200e1f66362bb049adda153462cf",
           "chat:0d71071807184140841045a34dacc3e7",
+          "chat:0deb321e65a14f33b9f77fba5acb173f",
           "chat:0e3af8a87676419991023b02aa596931",
           "chat:1908e7410354452d893a431d55a17f23",
           "chat:1a64b592c5d74abaae747bf8e57ccb7c",
@@ -23422,18 +26829,22 @@
           "chat:5ae11988b5914d0e8adfccae505091ea",
           "chat:73e698d3776e437282220a838e0f71b0",
           "chat:8318d59420b44a829ebe7d5c79f211d6",
+          "chat:837e20c37bbe41048b6ba7ab13cb47bd",
+          "chat:97f306fc19114cd999806f4ea8bdfdb5",
           "chat:9827ec13df214247ba495f20a1babc1c",
           "chat:ad6ea1695d13429ab392c0c2ffb265c7",
           "chat:d4ac3d635b9b40b494636f280f0f5839",
           "chat:dcd41b0d73f64d57a9ca623ba3c18863",
           "chat:e5a7c7b0f5e04fb28b2f33aba5dc941f",
           "chat:e90decd382974aea8859c5416f7c16a9",
+          "chat:e9108509c25d46fdbcc58107b34f71d6",
+          "chat:f6a8ecca34a745beaf7822f3fdd260e2",
           "chat:f85431a2d12e4f0c8a0e046f5109fc80"
         ],
-        "receipts_sha256": "4cc0cdf641c89778edc4b7f3e66f8c6733a38ae6551788ef9b1dc763a60b2f88",
+        "receipts_sha256": "9fddec3a9f21729a111e90cadb8081be73c5953724c413dee49f73edd6168c68",
         "seqs": [
           1,
-          22
+          27
         ],
         "strategy_sha256": "9f8f34426042cc19017d2149b47258d5f5d14e63e07aac122a9b26dfb2ddcd7b",
         "strategy_versions": 1,
@@ -26054,6 +29465,510 @@
           "event": "skip",
           "receipt_id": "DrBk5LMYdhoT4dpXkvEGe2TuuETNofg5QyeucyY41ASa",
           "tx": "G1L89C5K3ZcUKZ8gfjW9KAFcnZ2f7EYqfouFS3HH8WCg"
+        },
+        {
+          "block_height": 278061686,
+          "block_time_ms": 1794898152168,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "dd9bbfeea75464464312b874a7fe7d4f215cd2101ed35655af0b98f860440670",
+            "seq": 211
+          },
+          "event": "skip",
+          "receipt_id": "4sAuCF7Ch6AoJNszwV25dBc3Jfewy2oVdagW9bH3qmWd",
+          "tx": "2gCVNUbj8xnJEdAH7ceksX8pa7RV54r4fajHPwdNuSFU"
+        },
+        {
+          "block_height": 278072084,
+          "block_time_ms": 1794905519855,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "978b57cb67a138a9c0dba9bb27d3a89141306829c0967ea9525172dd628ee39e",
+            "seq": 212
+          },
+          "event": "skip",
+          "receipt_id": "4MLpZTZgZzXBS8Vtgpp1Cmtj7uPDNAikqi18go89vMh1",
+          "tx": "F73X4sKzfnDDSoMFjrwMWa7JhY3ZhM3TaBEcCgLenohf"
+        },
+        {
+          "block_height": 278084501,
+          "block_time_ms": 1794912879329,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "945c311e6efa6b01263ef4e2abca56db1698f3f4b52a7e766ad4f89ceef6f972",
+            "seq": 213
+          },
+          "event": "skip",
+          "receipt_id": "36TCxm3TS9caEAqRvWCuEZHASfwMa8VMcBYmnFXrwsNW",
+          "tx": "AGWvM2GQPGY2tcRKAUXAo6cuGr3Xp1DmGCRDfa2o6TLM"
+        },
+        {
+          "block_height": 278097123,
+          "block_time_ms": 1794920273904,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "28a833dfa77a4f255916a1523434c9ee9ce1a709b4e1e54016dea471a24e669e",
+            "seq": 214
+          },
+          "event": "skip",
+          "receipt_id": "C6qyNWWmFosr2czWKsR9EHehZD33Z3eaAGDsbvdx2njw",
+          "tx": "GzLYabuCcWYTL2yuZZzzt4UXYJrGJwiacTrDr9fY6jzd"
+        },
+        {
+          "block_height": 278109808,
+          "block_time_ms": 1794927735327,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "928fca78edc78c2506792fdd663a56fc06cae7a09e717c926a05cdb89fa7670a",
+            "seq": 215
+          },
+          "event": "skip",
+          "receipt_id": "7S8U7vYbjqbvYcwM5aJNkxXAHrBsa3H5Z8Q7K3BF9QPZ",
+          "tx": "HY2fwf9ACXV9t7CJ1YrpkXCBJ7pAo8zzVWAH1sY53ZhN"
+        },
+        {
+          "block_height": 278122416,
+          "block_time_ms": 1794935070938,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "818dbf37c329b0afcd5314b79a9231d8415e8bb8e49d3c88df4ebb059a1b2fd3",
+            "seq": 216
+          },
+          "event": "skip",
+          "receipt_id": "C8an7bEtzVEoh31vvsV95QvZjraDjwAoLK9z38GhJdFg",
+          "tx": "DJdPRSHB8QJZ9anNjhukmw3EHdgEz346V93BEBcNci6g"
+        },
+        {
+          "block_height": 278134852,
+          "block_time_ms": 1794942400719,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "f9e0a0f51619d4331895a977639b8448bb523fc14379e5723b62077dffea7df8",
+            "seq": 217
+          },
+          "event": "skip",
+          "receipt_id": "7PLYTYSQefgTbPhS312m8CJKQbQd5x9mBWpcdLBzSzJs",
+          "tx": "HfRyFQvienFPHTQKdfYaH68yNiDeqoL4XwcSSuCMfJpJ"
+        },
+        {
+          "block_height": 278147288,
+          "block_time_ms": 1794949745926,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "2b290d6e5319e099855648024be993bbb4a6262671ee79db48b9cf4cd76a7a83",
+            "seq": 218
+          },
+          "event": "skip",
+          "receipt_id": "AfLBXdi5wwjLcG96aDfbHC69TB4iEQL2WKtrVNpBJBzD",
+          "tx": "EjLDnpYdsfJgy7iA2Uz4amPv6PSUZLA1EjsSuHhpMRa1"
+        },
+        {
+          "block_height": 278159643,
+          "block_time_ms": 1794957076534,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "acd659cc3e0512a479a2fb555f618602253cb1ba10d633dbb44b13ec27da6942",
+            "seq": 219
+          },
+          "event": "skip",
+          "receipt_id": "Eh781rcVZGWnQsV8o9SP6rAqfyWih7uewuYuPw4KEjWG",
+          "tx": "4GPX3rdE3idJjgH9J7tCYt3PJMMVH7yrtwGZyZYZFt9X"
+        },
+        {
+          "block_height": 278172153,
+          "block_time_ms": 1794964438657,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "8eea5576a5a218edade8ea6290a4e2a99003ceaa47a419b6d596796d47af45c9",
+            "seq": 220
+          },
+          "event": "skip",
+          "receipt_id": "J6DtiGL25rmp58BzufeNSgLiPbvD4zGkWsZMbXKhvV6d",
+          "tx": "BZyF5tCRBX1rn8RBsbguGZcyYowtZKu7QHtR5KCjY421"
+        },
+        {
+          "block_height": 278184621,
+          "block_time_ms": 1794971804435,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "6707709feb4b5e230a89a2fe80cea855466d70138d4e8894367dc2eb35b5dac9",
+            "seq": 221
+          },
+          "event": "skip",
+          "receipt_id": "AtjeaMECzEoFBF6H4TJfMvgYzw3aHyi2Mr5EfSS4AaX1",
+          "tx": "GFepaZNTNeboB28s6riYdTs37DbycDwswpb8DEFbNWc4"
+        },
+        {
+          "block_height": 278197376,
+          "block_time_ms": 1794979196568,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "4aca53b33a31785e7c7d641ed79434ac792b651b87b61191c7b540cfe485b03a",
+            "seq": 222
+          },
+          "event": "skip",
+          "receipt_id": "FBn6UDZE5zQ8t6dDD5K3Jy3JRpaKLuGsa9CpwkNaqvbm",
+          "tx": "DxLVREu3ZHQBjTpBKQE5L3CxosiQe7N2ng4zMKBdpjBE"
+        },
+        {
+          "block_height": 278210040,
+          "block_time_ms": 1794986532134,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "9235ad41e9ffe50dd6978a806a737053e4df5ebd548ecbeb9bfb886a90316465",
+            "seq": 223
+          },
+          "event": "skip",
+          "receipt_id": "JA1BEPWKwsyDCa1bxw6yzDafXN7Us85nLTmVY37VCTyx",
+          "tx": "28ZhgEcWfTmJwB55c7Rvbh2jBEJY4Wj4riCtBsHhJSj5"
+        },
+        {
+          "block_height": 278222584,
+          "block_time_ms": 1794993891006,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "c93e0661d97516fb41aba8ad8fc0301884caacd4227fade72290b911edc0c8ad",
+            "seq": 224
+          },
+          "event": "skip",
+          "receipt_id": "22kxmuo3RKq3GqsoyTT61DHNb5yQRxBWhfghtLqNqkkR",
+          "tx": "4WEsvgevPAK5L4T753yvv1sjJi9Bbm1gBUen2UDJgiSD"
+        },
+        {
+          "block_height": 278235097,
+          "block_time_ms": 1795001228109,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "0869aafbbb692bd7a53cfd0f75d79ec7cb65b024bd14e1a4bfd03fc475d35a15",
+            "seq": 225
+          },
+          "event": "skip",
+          "receipt_id": "EMDavam7KxcXCqUPJhi1eXdCpNCL4khv2mpkiz77QTh6",
+          "tx": "GnXhgVV7JzHCTCssVxXG5TxcLCN12h5U1nS2KqeuhWvF"
+        },
+        {
+          "block_height": 278247691,
+          "block_time_ms": 1795008898149,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "ed67fe7e971c6ca234890e2b89cc9d6aecffe890c3d338dc74f4bc54a340fd54",
+            "seq": 226
+          },
+          "event": "skip",
+          "receipt_id": "EAr4Rj3VwnU6yQAGHU469VC1ELYrGpmMq7T964tK2gGx",
+          "tx": "C53djK67tGFg11GLCQxUfJSyAN1c7aievoX6Gf8TJNJw"
+        },
+        {
+          "block_height": 278260309,
+          "block_time_ms": 1795016286744,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "79239b6f6416ac06b35fc672f42687051cfb696cbbad018ce7e3141e7ba4c2ba",
+            "seq": 227
+          },
+          "event": "skip",
+          "receipt_id": "FdZ3MyoH1r6mM2G3DeCABCCxoTF44RGeBahrR62FLRmc",
+          "tx": "DHd5gdTPexsYvu12ntzWeaEudBeLTyZNWTn4rP2arnnk"
+        },
+        {
+          "block_height": 278272992,
+          "block_time_ms": 1795023731368,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "fb81852e21366e1526cf3b8e0303e2173a5e8101398ed61f60365febe631aa87",
+            "seq": 228
+          },
+          "event": "skip",
+          "receipt_id": "WdbwRyAztWFjqtAwqY88aCBvAqEAYMtjeHHfyc6gKDv",
+          "tx": "vWHBjDP1A7VHgT75KELkejMheysK9ApnV4Wr3UAtuvG"
+        },
+        {
+          "block_height": 278285297,
+          "block_time_ms": 1795031057362,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "24023c92b3ac347d996531fac81a87bfd012f19754e85c2a1adb865bcc1fbba6",
+            "seq": 229
+          },
+          "event": "skip",
+          "receipt_id": "2xnrPBJtUyB98WKF94C5cgyvSu1UrruocmVhjM7mVeVX",
+          "tx": "9Rxo95wuxiYNJGvwG9mCJjYRyhaNsTnTuA3bd9JXuCD6"
+        },
+        {
+          "block_height": 278297651,
+          "block_time_ms": 1795038391899,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "837b3e7f29f8bbc1c5f831fb5f669eaef9a782bd4931dcc1ee11bf6a16ac0231",
+            "seq": 230
+          },
+          "event": "skip",
+          "receipt_id": "HcQYYbjmD1A8JhjUN2wGCCKVYJZirN69KZjkcQtf52cG",
+          "tx": "8opnyuvCyJSd2TPvteikVqPzXkQAfQWphBD1R5eZ5aoN"
+        },
+        {
+          "block_height": 278309808,
+          "block_time_ms": 1795045719225,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "94260fdc7ddabe3e3cdf838a85f283ab68b01617a1de20cd0023a13f37362e7c",
+            "seq": 231
+          },
+          "event": "skip",
+          "receipt_id": "4X2edoCSnW6kk4yVNM5V57svSatqw9HDmZvUgPiMkpGs",
+          "tx": "8azfc7z56wvGmwsznEkff2wKpYJziVc36VP4X4dXcnSJ"
+        },
+        {
+          "block_height": 278322150,
+          "block_time_ms": 1795053087892,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "4db4f26b1497e4b4207800c26e067225d8c5fbedf82d1fe1db490e48c3e4c5f2",
+            "seq": 232
+          },
+          "event": "skip",
+          "receipt_id": "Gu6HFYgo1ty6oC47gi8Ar4K5nMkUQpsYwAZ2baVooqeH",
+          "tx": "ANme3PnAFPMkPJsCCAURB43uVuPUzmk4xRTtqAK3AufL"
+        },
+        {
+          "block_height": 278334467,
+          "block_time_ms": 1795060471754,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "bfae1da05e45c95cbe23f45b57f683c99014c0aa3dcf11ea579e7d8585d9037c",
+            "seq": 233
+          },
+          "event": "skip",
+          "receipt_id": "74X5zZsmUmPeGWYy3U3rRYMYGwEh5dLvr6F4MwbQZrZb",
+          "tx": "Bo2KS1M9AjDTkYErTJ1ivXa4DA7nBwLpJEPPrwsvT16P"
+        },
+        {
+          "block_height": 278347090,
+          "block_time_ms": 1795067933557,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "006103a8d5b772f404fa373a79beeb2824f2c4d7ec3769630604292d5fc8205c",
+            "seq": 234
+          },
+          "event": "skip",
+          "receipt_id": "9JjSkpwj1z4Uned4BqJmPoNNAbaktQUk8i6GJBzM3LX8",
+          "tx": "Dq7ebpFVSQTJhiEzzeNGHD8V9E81hi681C5NNrQ2nKoz"
+        },
+        {
+          "block_height": 278359486,
+          "block_time_ms": 1795075295376,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "f1322a8a11d72581eeb7af86f7194d8514dce96a38c0c95e73040145bc2d73b2",
+            "seq": 235
+          },
+          "event": "skip",
+          "receipt_id": "H4VoN6sbsPqd4nmiYo6r8eT4HHJ1SgkS9r3XiVQdWHh3",
+          "tx": "HMexFNCmWhJdoXFXiXSeh1Q7pRckEwwBqn3bu84vFyXa"
+        },
+        {
+          "block_height": 278540898,
+          "block_time_ms": 1795183091307,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "b8d6375de1a2d7977da5dd36c6abe472b259e0f96a91919d944d177fb477cdde",
+            "seq": 236
+          },
+          "event": "skip",
+          "receipt_id": "95tM5dQ45w58MCT7M5USuhb74Ewg1vYDrV4YBGTK3agd",
+          "tx": "F5n33WzrWgwwNp6Mgqs2YiKhQVWDSG1aGEP5UBZkrsFc"
+        },
+        {
+          "block_height": 278552232,
+          "block_time_ms": 1795190457264,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "c14f12360af6b77a33b427a790e8552eb8c7f7de8f0a589c649eaa7615b7115b",
+            "seq": 237
+          },
+          "event": "skip",
+          "receipt_id": "impWtSmeB2WmEn94SUeMroK7uyJaJrcwL3xfazXUid7",
+          "tx": "BwuqtENoKdUSPhKx4mX6wCcwNgkuGRkiHckvxcfWdqXz"
+        },
+        {
+          "block_height": 278564461,
+          "block_time_ms": 1795197767816,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "0b0106845d8777df43a16d78f775a06e3b12334485652fcf50ef25f441d47db1",
+            "seq": 238
+          },
+          "event": "skip",
+          "receipt_id": "9ZKFiF2XAmwnDNDRUCc1cdBQ5aMiw6BdjxzjcQJoPZeK",
+          "tx": "6aHQmatbUzk2gjzzpEZN8XCgWRSX4FDoGsHnoYQKBTQR"
+        },
+        {
+          "block_height": 278576699,
+          "block_time_ms": 1795205085944,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "ce053f14b48cc1997def10a67bb14acb0b4bb7475490c4c463e821c0744d9859",
+            "seq": 239
+          },
+          "event": "skip",
+          "receipt_id": "83U4HY9ZNmizwRBmob7Lp3iLwPtxfxNP5UWGuRgNXX95",
+          "tx": "32oSU4E8Uv7eR2QDdBEwYwg3dAmzg5HxeWbf7BX9JFc2"
+        },
+        {
+          "block_height": 278588929,
+          "block_time_ms": 1795212403818,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "7cfe17859f97fe8d212b981de4bf8b43a30f63017b785e3850b5320b93f75d52",
+            "seq": 240
+          },
+          "event": "skip",
+          "receipt_id": "9r3gY6L9nMKfXjXq6zcWaCiZvG5iEX2XrNNqtZbSy6kP",
+          "tx": "4jBuWKk2iF6Xf4pMx426xQ6N6LTPXgZs77NbDuY5YmvE"
+        },
+        {
+          "block_height": 278601389,
+          "block_time_ms": 1795219718664,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "ce97690d735ef7df6bc3e4a895dce3c7389a6bd81eaeea7530b93074a074203e",
+            "seq": 241
+          },
+          "event": "skip",
+          "receipt_id": "5w8iLw2EyKxnKpdZGbwK4omsJrwtDYu7rQJ4EnAayHsS",
+          "tx": "E11WMWgkRTLB84zM1rTN3CT1u6DApdp1q1yb1HboUqjy"
+        },
+        {
+          "block_height": 278613917,
+          "block_time_ms": 1795227030122,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "f7dd7d74b2c7458d37a1d393850b8a317d993cd8e01945e3af8d0de019d523e0",
+            "seq": 242
+          },
+          "event": "skip",
+          "receipt_id": "CeGjS2zg2Q4Jmhe6TWrXv1QVPQeMAforQ1XLinLDdapZ",
+          "tx": "H2rpe8cqCSUeFktutPQBEoRWeVAxZ4vNtEh8maS4G2cZ"
+        },
+        {
+          "block_height": 278626455,
+          "block_time_ms": 1795234355387,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "9f2afe9d665c77eb48af5026377f36e1f0d27c5f25a8c929206208cfa686066c",
+            "seq": 243
+          },
+          "event": "skip",
+          "receipt_id": "DisLjr55QgSMFrEKpR2xo4XXneH1jYqgCDCo2KJjYEFF",
+          "tx": "rzmoZD8eSWpCHrCjoP6xAB4XboWPEG86R8DyCF8QkPX"
+        },
+        {
+          "block_height": 278638817,
+          "block_time_ms": 1795241676568,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "26c7129cd7187069276f3b3d7024532a6898ece86ba7ec8b43f7f80a834743a9",
+            "seq": 244
+          },
+          "event": "skip",
+          "receipt_id": "7RhqByb43YgJCJJoKXqBnz319EtGAxcocx8W4xZF3exz",
+          "tx": "5J7HLVFtNCQhP6ursxKhCuoMJK9zg3ZdViyNBjFkzQfh"
+        },
+        {
+          "block_height": 278651013,
+          "block_time_ms": 1795249010968,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "b3544e3da8103a706b23bf0dad48ac7d7cf823fee9feaa029c88a04182e0c699",
+            "seq": 245
+          },
+          "event": "skip",
+          "receipt_id": "ECqXgeKoTuCgZBwCJEkqJUeFiC3twJ8JsDuDG1KD535N",
+          "tx": "G4UqJk8vTNThVzKY9HAzpvqPwzRi68eng5P9RxkCwsQi"
+        },
+        {
+          "block_height": 278663181,
+          "block_time_ms": 1795256364669,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "4a6f0642f7a88ff3ded9eb83beee5be757f969ef8d9eae150bf5f4b0d1e460f4",
+            "seq": 246
+          },
+          "event": "skip",
+          "receipt_id": "4fLcmDuMGmchBNH6HLxhr3qKi83eFPmjQHoA6UUefwbG",
+          "tx": "BUawFy53zva7yBcHHkHqkKNE9NfKscTebD8FcvrHHd66"
+        },
+        {
+          "block_height": 278675261,
+          "block_time_ms": 1795263724047,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "15309f4bbf2c58166c6ba6005038e3d9611f12532072df5099f9a0d061012c2c",
+            "seq": 247
+          },
+          "event": "skip",
+          "receipt_id": "GVVXip5zBio3uPPsbTF8rzBM9zsTcUMVWb67giVAz1Ke",
+          "tx": "B1SkH51Nc3uFjwyaMPjSvia1gZeLD9BMkpnTDGApTmkH"
+        },
+        {
+          "block_height": 278687069,
+          "block_time_ms": 1795271044809,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "9de1b1505f204d2210dd0feb3393a7c2d99aeffb91054b44d47ce04ba0d24ee6",
+            "seq": 248
+          },
+          "event": "skip",
+          "receipt_id": "DdjhYtZj4egiYYqYkdRLh9qtcMpZej8PAE1WKA8QZqCb",
+          "tx": "94cUnQswdutLVgqMg3Jm9ZWLdARXWMGFqQys8TikBKfP"
+        },
+        {
+          "block_height": 278699145,
+          "block_time_ms": 1795278390304,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "46c9d1709f3fb18409395e94bd50e4820d0e7d4cc9122c8982d539ea701d8c94",
+            "seq": 249
+          },
+          "event": "skip",
+          "receipt_id": "EUnnYq36PNYEUFJKFBSgXEnKYCL7rZ81pzQ3G7eK7K6g",
+          "tx": "2bRwJW7coyuFAZjWBrAHHrvpahqZYAcBNGjB6mMW1VNt"
+        },
+        {
+          "block_height": 278711288,
+          "block_time_ms": 1795285731896,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "306618238e51617249d031dfe5e46abd3b22f8b148535dfe9c7f24b1f0e9438e",
+            "seq": 250
+          },
+          "event": "skip",
+          "receipt_id": "Bw9ZJz15xtRTqcVkG9jzxuQS1pUqcfXGZGtoJ2GXNVVc",
+          "tx": "HiLXNrsQoKWwDjjnRakoe5dSwQABDScHqhWbtigguRxx"
+        },
+        {
+          "block_height": 278723753,
+          "block_time_ms": 1795293073058,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "841c4e37fd484716f0cdd68a8ad92bcc515bd1aec7767c039e233a96ad9244b6",
+            "seq": 251
+          },
+          "event": "skip",
+          "receipt_id": "C2KsW5u7uMYuRZAxka5uMAdbjJNQhocxxw84Zu8S98jy",
+          "tx": "HS8Ufz6HzbsjQEag4aWPMrowj5mxhLStV5yrF5Xrjqkz"
+        },
+        {
+          "block_height": 278736162,
+          "block_time_ms": 1795300388569,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "535d7820f2e3c08e8e70f626600142b5fc3a7d2cd3799fdf0ac8ea36caac6416",
+            "seq": 252
+          },
+          "event": "skip",
+          "receipt_id": "mHjD1RjKo35UVC9zzAisycktzFVbYZUACPyhX9d5k4A",
+          "tx": "AEvB4gUXyERAEFriSdfFnpq3hcrK2dFNQcG5RLUkGwiz"
         }
       ],
       "gas": [
@@ -27106,6 +31021,216 @@
           "block_time_ms": 1794890803378,
           "tokens_burnt": "198029573991600000000",
           "tx": "G1L89C5K3ZcUKZ8gfjW9KAFcnZ2f7EYqfouFS3HH8WCg"
+        },
+        {
+          "block_time_ms": 1794898152168,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "2gCVNUbj8xnJEdAH7ceksX8pa7RV54r4fajHPwdNuSFU"
+        },
+        {
+          "block_time_ms": 1794905519855,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "F73X4sKzfnDDSoMFjrwMWa7JhY3ZhM3TaBEcCgLenohf"
+        },
+        {
+          "block_time_ms": 1794912879329,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "AGWvM2GQPGY2tcRKAUXAo6cuGr3Xp1DmGCRDfa2o6TLM"
+        },
+        {
+          "block_time_ms": 1794920273904,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "GzLYabuCcWYTL2yuZZzzt4UXYJrGJwiacTrDr9fY6jzd"
+        },
+        {
+          "block_time_ms": 1794927735327,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "HY2fwf9ACXV9t7CJ1YrpkXCBJ7pAo8zzVWAH1sY53ZhN"
+        },
+        {
+          "block_time_ms": 1794935070938,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "DJdPRSHB8QJZ9anNjhukmw3EHdgEz346V93BEBcNci6g"
+        },
+        {
+          "block_time_ms": 1794942400719,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "HfRyFQvienFPHTQKdfYaH68yNiDeqoL4XwcSSuCMfJpJ"
+        },
+        {
+          "block_time_ms": 1794949745926,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "EjLDnpYdsfJgy7iA2Uz4amPv6PSUZLA1EjsSuHhpMRa1"
+        },
+        {
+          "block_time_ms": 1794957076534,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "4GPX3rdE3idJjgH9J7tCYt3PJMMVH7yrtwGZyZYZFt9X"
+        },
+        {
+          "block_time_ms": 1794964438657,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "BZyF5tCRBX1rn8RBsbguGZcyYowtZKu7QHtR5KCjY421"
+        },
+        {
+          "block_time_ms": 1794971804435,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "GFepaZNTNeboB28s6riYdTs37DbycDwswpb8DEFbNWc4"
+        },
+        {
+          "block_time_ms": 1794979196568,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "DxLVREu3ZHQBjTpBKQE5L3CxosiQe7N2ng4zMKBdpjBE"
+        },
+        {
+          "block_time_ms": 1794986532134,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "28ZhgEcWfTmJwB55c7Rvbh2jBEJY4Wj4riCtBsHhJSj5"
+        },
+        {
+          "block_time_ms": 1794993891006,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "4WEsvgevPAK5L4T753yvv1sjJi9Bbm1gBUen2UDJgiSD"
+        },
+        {
+          "block_time_ms": 1795001228109,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "GnXhgVV7JzHCTCssVxXG5TxcLCN12h5U1nS2KqeuhWvF"
+        },
+        {
+          "block_time_ms": 1795008898149,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "C53djK67tGFg11GLCQxUfJSyAN1c7aievoX6Gf8TJNJw"
+        },
+        {
+          "block_time_ms": 1795016286744,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "DHd5gdTPexsYvu12ntzWeaEudBeLTyZNWTn4rP2arnnk"
+        },
+        {
+          "block_time_ms": 1795023731368,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "vWHBjDP1A7VHgT75KELkejMheysK9ApnV4Wr3UAtuvG"
+        },
+        {
+          "block_time_ms": 1795031057362,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "9Rxo95wuxiYNJGvwG9mCJjYRyhaNsTnTuA3bd9JXuCD6"
+        },
+        {
+          "block_time_ms": 1795038391899,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "8opnyuvCyJSd2TPvteikVqPzXkQAfQWphBD1R5eZ5aoN"
+        },
+        {
+          "block_time_ms": 1795045719225,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "8azfc7z56wvGmwsznEkff2wKpYJziVc36VP4X4dXcnSJ"
+        },
+        {
+          "block_time_ms": 1795053087892,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "ANme3PnAFPMkPJsCCAURB43uVuPUzmk4xRTtqAK3AufL"
+        },
+        {
+          "block_time_ms": 1795060471754,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "Bo2KS1M9AjDTkYErTJ1ivXa4DA7nBwLpJEPPrwsvT16P"
+        },
+        {
+          "block_time_ms": 1795067933557,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "Dq7ebpFVSQTJhiEzzeNGHD8V9E81hi681C5NNrQ2nKoz"
+        },
+        {
+          "block_time_ms": 1795075295376,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "HMexFNCmWhJdoXFXiXSeh1Q7pRckEwwBqn3bu84vFyXa"
+        },
+        {
+          "block_time_ms": 1795183091307,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "F5n33WzrWgwwNp6Mgqs2YiKhQVWDSG1aGEP5UBZkrsFc"
+        },
+        {
+          "block_time_ms": 1795190457264,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "BwuqtENoKdUSPhKx4mX6wCcwNgkuGRkiHckvxcfWdqXz"
+        },
+        {
+          "block_time_ms": 1795197767816,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "6aHQmatbUzk2gjzzpEZN8XCgWRSX4FDoGsHnoYQKBTQR"
+        },
+        {
+          "block_time_ms": 1795205085944,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "32oSU4E8Uv7eR2QDdBEwYwg3dAmzg5HxeWbf7BX9JFc2"
+        },
+        {
+          "block_time_ms": 1795212403818,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "4jBuWKk2iF6Xf4pMx426xQ6N6LTPXgZs77NbDuY5YmvE"
+        },
+        {
+          "block_time_ms": 1795219718664,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "E11WMWgkRTLB84zM1rTN3CT1u6DApdp1q1yb1HboUqjy"
+        },
+        {
+          "block_time_ms": 1795227030122,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "H2rpe8cqCSUeFktutPQBEoRWeVAxZ4vNtEh8maS4G2cZ"
+        },
+        {
+          "block_time_ms": 1795234355387,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "rzmoZD8eSWpCHrCjoP6xAB4XboWPEG86R8DyCF8QkPX"
+        },
+        {
+          "block_time_ms": 1795241676568,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "5J7HLVFtNCQhP6ursxKhCuoMJK9zg3ZdViyNBjFkzQfh"
+        },
+        {
+          "block_time_ms": 1795249010968,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "G4UqJk8vTNThVzKY9HAzpvqPwzRi68eng5P9RxkCwsQi"
+        },
+        {
+          "block_time_ms": 1795256364669,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "BUawFy53zva7yBcHHkHqkKNE9NfKscTebD8FcvrHHd66"
+        },
+        {
+          "block_time_ms": 1795263724047,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "B1SkH51Nc3uFjwyaMPjSvia1gZeLD9BMkpnTDGApTmkH"
+        },
+        {
+          "block_time_ms": 1795271044809,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "94cUnQswdutLVgqMg3Jm9ZWLdARXWMGFqQys8TikBKfP"
+        },
+        {
+          "block_time_ms": 1795278390304,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "2bRwJW7coyuFAZjWBrAHHrvpahqZYAcBNGjB6mMW1VNt"
+        },
+        {
+          "block_time_ms": 1795285731896,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "HiLXNrsQoKWwDjjnRakoe5dSwQABDScHqhWbtigguRxx"
+        },
+        {
+          "block_time_ms": 1795293073058,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "HS8Ufz6HzbsjQEag4aWPMrowj5mxhLStV5yrF5Xrjqkz"
+        },
+        {
+          "block_time_ms": 1795300388569,
+          "tokens_burnt": "198029573991600000000",
+          "tx": "AEvB4gUXyERAEFriSdfFnpq3hcrK2dFNQcG5RLUkGwiz"
         }
       ],
       "observed": {
@@ -27131,7 +31256,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 210,
+          "seq": 253,
           "version": "0.1.0"
         },
         "intents": {
@@ -27174,11 +31299,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 213,
+          "events_replayed": 256,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498698",
           "spent": [],
           "trades": 0
         }
@@ -27186,10 +31311,10 @@
       "proof": {
         "detail": "self-reported: harness and model are the operator's word",
         "evidence_ids": [],
-        "receipts_sha256": "481227847d3cbcbb743149cd8331c1811b06803162b97026bb836f41c1fba8b8",
+        "receipts_sha256": "67350063456da20ee038831df070fa789f21560319a524bc2b7baa108804bda1",
         "seqs": [
           1,
-          210
+          252
         ],
         "strategy_sha256": "8ad6f472f89b29c8aa433bc1943575f737e2a0540df020cafec30af2b384d852",
         "strategy_versions": 2,
@@ -28079,7 +32204,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498698",
           "spent": [
             [
               "wrap.testnet",
@@ -28770,6 +32895,510 @@
           "event": "skip",
           "receipt_id": "5VrZaSRGLBBbk1mkdyv4PXDLr2U5c1cbBFUc4oe9bZBJ",
           "tx": "6wFTxVTqr6QvdMVgZi2fD3snJc87S6FTE4gkBrY9Hnp1"
+        },
+        {
+          "block_height": 278061869,
+          "block_time_ms": 1794898261365,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c118b8053fc5e084f05d69af327b877fbe8991736707c53cfc15989c8e2f115b",
+            "seq": 50
+          },
+          "event": "skip",
+          "receipt_id": "9rdV9vLDntzRVfkGKcCkfe13nGZr5TiwiUMMr5ZLL1qw",
+          "tx": "8iB7dU9Yg9xNsdcQCNonAHgCxhyipsAqX1rM61DpU5oo"
+        },
+        {
+          "block_height": 278072257,
+          "block_time_ms": 1794905622618,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b86bce2d2959e302cfebea610d4a0bf90be10c80cd9cda3dd08e76e2e2e01c4c",
+            "seq": 51
+          },
+          "event": "skip",
+          "receipt_id": "EncPamav5vgqgeb5H4LPXk2q78tvjR5N94y5nL2dXhGL",
+          "tx": "AGzUHLQdi8kCEfd8yEvSRAKDtHemn5GR42HccVvoRbmM"
+        },
+        {
+          "block_height": 278084728,
+          "block_time_ms": 1794913015838,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7458874901a070cee9498f9f2908df1fef13172ab5ea233f11c341758933ab7e",
+            "seq": 52
+          },
+          "event": "skip",
+          "receipt_id": "FpNv97kFm5NHgvnowpcxN78svVs5CUTPgttV3MP9zLq7",
+          "tx": "3Qwwm44yaDRrx4LbGPot6Be2z4jSfuoSkxnfvjMvWN14"
+        },
+        {
+          "block_height": 278097479,
+          "block_time_ms": 1794920483231,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7058150abce61f17ae0d7dd7d1141fb13cbfff0084de3966612bd98ee431e7be",
+            "seq": 53
+          },
+          "event": "skip",
+          "receipt_id": "AZyMhALT6fgVzYPuPGTWQde2urf4KRZACq1ngzfYSWKe",
+          "tx": "DVRZtWeTip3gDCofXRMqJwmRwFvy95HWzYGjWBnejsS1"
+        },
+        {
+          "block_height": 278109942,
+          "block_time_ms": 1794927816022,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "840fdc957afc79c3f272a2906190f3eb478fb34ca3c4244f0a8ca8d81e960c3d",
+            "seq": 54
+          },
+          "event": "skip",
+          "receipt_id": "CrZhTVYdh5bdNo1wvTzKQ4LgESQAMnqG2ya9Kc7yRAbL",
+          "tx": "EsyndREuSwo1iTVXrjPaDBhfJTGahA1NYKd2C3ZsBV8j"
+        },
+        {
+          "block_height": 278122552,
+          "block_time_ms": 1794935152397,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "cbb6c5c537ec9bcbc1a7bb4d713cc56638f619fd8a9c225d60aaa2cbbca497cd",
+            "seq": 55
+          },
+          "event": "skip",
+          "receipt_id": "7dtCcfNdpXQeUY99xPHscfcxsJm9TS6dPKQ5n2qYHatW",
+          "tx": "A6paihfr8zrtgjPLcTCTRKaYBEiPhcyjcT7YLipN1keL"
+        },
+        {
+          "block_height": 278135026,
+          "block_time_ms": 1794942498797,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "e3c0a3f72aaad3ccf96697f74345e3eb938bf776a442bd3a4ee1d093f4ad86d3",
+            "seq": 56
+          },
+          "event": "skip",
+          "receipt_id": "CvtZvSUkGVsVxwqb6tUGijV1berbHr8BaRSbw33EvHUq",
+          "tx": "H1XjxguZbNB8kc2kngFEZ4bQNnkiqZZbknbGFyHbCDsv"
+        },
+        {
+          "block_height": 278147413,
+          "block_time_ms": 1794949821336,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "395b23c2bcaf0859cf3ed6f7a09c1f69c6d60b88fc216376b6818f298bb43f41",
+            "seq": 57
+          },
+          "event": "skip",
+          "receipt_id": "GqpSZSSLfjaHDyYaKJrcijRiB4HZmYoT5Ky4GcHzCaAh",
+          "tx": "BwEf1nnzTm15XUv3uT1JurUcvUdb7v2ke2d3ifkrNUxb"
+        },
+        {
+          "block_height": 278159825,
+          "block_time_ms": 1794957187073,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b0de4c0d69e63291072d75450982f11bc74c81487186efeb6d79a6eea66788bc",
+            "seq": 58
+          },
+          "event": "skip",
+          "receipt_id": "He4W6hAWkJmMfvCi1nBqDJA8WjG4Jx2P7UwxQNhukpS2",
+          "tx": "GnReDRxjqQv41zx859mWMRfbcqCB25W9ajjUGRg5mJme"
+        },
+        {
+          "block_height": 278172327,
+          "block_time_ms": 1794964538023,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "4b7bd29c473619f166ac619a720f10b36dea171e75e4e168d45bbe590d1550fa",
+            "seq": 59
+          },
+          "event": "skip",
+          "receipt_id": "D1HVRckWfAMzKF7J1kwNbT5YTvSXQwY34XzD5DiX1yiZ",
+          "tx": "5zdUyiit1gwd2msyLRk6JPkXjQnxuj52ZsXVBsV6Apzq"
+        },
+        {
+          "block_height": 278184801,
+          "block_time_ms": 1794971912906,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "e774343010610068018e0db235b634f1d8c5429087fc496fd40512c16c7285bb",
+            "seq": 60
+          },
+          "event": "skip",
+          "receipt_id": "84YxEHZL8XMTfGjPdJwYQ7HXMQnGA9iSSAFp9uUrAY4r",
+          "tx": "D4Znztiui6LMVtD5YkCjAJDDPQyHxuxwzbC15y7cHrLH"
+        },
+        {
+          "block_height": 278197507,
+          "block_time_ms": 1794979276471,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "3e5029687a16de2b19dd0d2f982189928d8c84dfcec15749cac0d98e099e154a",
+            "seq": 61
+          },
+          "event": "skip",
+          "receipt_id": "CNRJuZSwmFgFm49fZN8wh6iWrPPHHuMdPKM6dXCNGgqa",
+          "tx": "FZWEemwaGBrCQforDGuzrX7YtAU3nUPtJ1EYBn5UvfJQ"
+        },
+        {
+          "block_height": 278210213,
+          "block_time_ms": 1794986636894,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f8cbcab10e7c033a01b9625fee9b305e3647d885afe830e44a680bff4b8982fc",
+            "seq": 62
+          },
+          "event": "skip",
+          "receipt_id": "CEKuqhRDujatCqsckh3RznZqxzATQEPHM3gx1AU1me5A",
+          "tx": "CCmd9a7jRMoJeKXjkipRaCfHikZhVMUZFQonV6bwpUMu"
+        },
+        {
+          "block_height": 278222732,
+          "block_time_ms": 1794993979371,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "31699185b07ef856bb746725ef57f793a6c4ec29c95b0fc0f52a535f8987a22e",
+            "seq": 63
+          },
+          "event": "skip",
+          "receipt_id": "HcCVh5CdL2MZNQ6CKXkM2KJ3d9vCyfycpQqLKaoxPXuv",
+          "tx": "7vSqYzfJ52an95g6LoagmytSpyGEkyJTcksRTzT6nM3P"
+        },
+        {
+          "block_height": 278235269,
+          "block_time_ms": 1795001327770,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "87639aada106409a06be89730a3306de0eb0ef60d239fb5caec2905684fe8d13",
+            "seq": 64
+          },
+          "event": "skip",
+          "receipt_id": "Boe57MzFvLpxmnLNJhfw9subGK1WaXG8HTa2BFLckaB",
+          "tx": "HX19dZ2LX4EAx1j9B7HBQYutkyAtLyvZAaLhFnDmAH6C"
+        },
+        {
+          "block_height": 278247908,
+          "block_time_ms": 1795009024726,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "6b6be0dbb1e21e249eecf8d31d00a3f09a16d1008c2cdcf041d721f11f115ea2",
+            "seq": 65
+          },
+          "event": "skip",
+          "receipt_id": "J2ZMET5UA8QhW8uBuMCScSdNT9JfR5NopQHpb5BehPKC",
+          "tx": "CEmKjszSY4cwiszCo3zsTyySVDMDe6i2nc6iMtiWNLKZ"
+        },
+        {
+          "block_height": 278260658,
+          "block_time_ms": 1795016482803,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "eeb817c0e7a32f79d89c4fecf033eae13277c29dc1b9dc47e31f9762db8566d2",
+            "seq": 66
+          },
+          "event": "skip",
+          "receipt_id": "DRqFtdAZP4TohRnw2DV2VzEfWx85JK6Rjr4jnEUBksgE",
+          "tx": "Ho9TK92dkWXpJk3qVeWp8QG5mCaySSm2eNZ7VEfT52BF"
+        },
+        {
+          "block_height": 278273121,
+          "block_time_ms": 1795023807409,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "f103ff52ae9a693eff107086809debb03885d98671bdc56c721745a46ba8da76",
+            "seq": 67
+          },
+          "event": "skip",
+          "receipt_id": "EXtMt3eYKDzYTcto7YujhharDW56d9wrqnyTPfCb3eLC",
+          "tx": "8NBdPJNaBPpZ3UzRrqJmgmKgaJJfMnVn6Z7BLcw1jxWv"
+        },
+        {
+          "block_height": 278285438,
+          "block_time_ms": 1795031142664,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "b3033ed11a3a87c343fec5f345b6351cbf548e34533194ae7ca38a23a79010fb",
+            "seq": 68
+          },
+          "event": "skip",
+          "receipt_id": "3HfNrTEoTdS3Tb5DpZYssjtd8iqRBwcZYF1EtiUV38VC",
+          "tx": "3j1p7L3vYpriHMcyoxw3P1Lh71bWR1fdZ7EvwoXKMz1b"
+        },
+        {
+          "block_height": 278297776,
+          "block_time_ms": 1795038466412,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5e97bb64f2382b263424d931cefdf3cd39dea1ab953a01ddc60d11d95877da95",
+            "seq": 69
+          },
+          "event": "skip",
+          "receipt_id": "4eKfhPtmxMhFEkU31py6w6m8HEBuz4Qe1ecBnGqivsSP",
+          "tx": "947V7xnm8JkMAxWcpUd4Gosp2s8iLuFSk8Wfd78yNdgE"
+        },
+        {
+          "block_height": 278309986,
+          "block_time_ms": 1795045826577,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7f96de974da8edb50211fd77fd627517ecf437028351d5cb02870ed00d66d63f",
+            "seq": 70
+          },
+          "event": "skip",
+          "receipt_id": "G1nnTMATJVURrfHEwqsyeCiC5Kstq8uJXFutpkM7W7bZ",
+          "tx": "B7Bhi8GSvHg4vqocTaxNpjuPYoWGYbRLyx352vT8H7FB"
+        },
+        {
+          "block_height": 278322301,
+          "block_time_ms": 1795053179613,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "7ba5313dabe97c50a66bc34fac016f628b7a7d81a8425e78d71bc48f99289d47",
+            "seq": 71
+          },
+          "event": "skip",
+          "receipt_id": "APAhNDXeDKGEwu8tZWQr3P6qNyW5Rx8EoqcbZioHnd9L",
+          "tx": "22rNLPYEjNmhpjeQzG3ji2TtpJSSCan2NT4TFfuMpDwf"
+        },
+        {
+          "block_height": 278334798,
+          "block_time_ms": 1795060670966,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5d57d583a043c348fea2b67e6f47149cd6d4a69923ba53fa314febf3a0cfeea2",
+            "seq": 72
+          },
+          "event": "skip",
+          "receipt_id": "7y1YwjtEksA8zTDqippf1n1hMUitVN4GzENqqA3FboaG",
+          "tx": "FdBafLw1rHonoUPAX1VQrJwHiPRCRDP9X8KXmojueNW"
+        },
+        {
+          "block_height": 278347270,
+          "block_time_ms": 1795068041072,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "82743f755575f3518a9d0ae25d436c823f83c86b55df84eac4b53c072408261d",
+            "seq": 73
+          },
+          "event": "skip",
+          "receipt_id": "4Y5YAcfENFks7nbBZsPshMfpygs8t1HJhdr5twrVPGr9",
+          "tx": "2yJTeiipJG9osvxLj1YgNWgY1rJLDnj1vPcPML42cWkc"
+        },
+        {
+          "block_height": 278359618,
+          "block_time_ms": 1795075370834,
+          "data": {
+            "note": "model_error",
+            "receipt_hash": "dbc2b4f5b3387642868e2199a30c5cd60847d4c18f0faac6ecd5c05f133b5881",
+            "seq": 74
+          },
+          "event": "skip",
+          "receipt_id": "2FEHFvgtWX8KshAMD4w9yZMYXCyz7xuvod3ryYbrThc7",
+          "tx": "4d5D4r1ejuknPp3MB1D9t7AJCCRN5ZhyHCWw83shQoqk"
+        },
+        {
+          "block_height": 278541089,
+          "block_time_ms": 1795183211475,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "68c654daa0ffe70b3e1784d3aa570cb71c39369e802b325db714f2e76bb61945",
+            "seq": 75
+          },
+          "event": "skip",
+          "receipt_id": "NcRQNw6Zn3Q1uGk5cZwRc2Hze1LQcS92g2GYBLDkCv7",
+          "tx": "GcFvm5Q552CC1Si5i6kYAztYyRa5ZL7JE6in3mk3tCVK"
+        },
+        {
+          "block_height": 278552338,
+          "block_time_ms": 1795190521453,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "baf7470f804e6493ca8b1bb766aed7958ae7fcd6413f9032f631f12251086260",
+            "seq": 76
+          },
+          "event": "skip",
+          "receipt_id": "39ExmjkJ5nhpugcWEePiKnAERo1Uy7EXcjgkhYCVraRv",
+          "tx": "BT8E8Fq4ZVK2LPzGSGpaWZKTBEVu7zgK7g6oiWN3W7iS"
+        },
+        {
+          "block_height": 278564580,
+          "block_time_ms": 1795197839828,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "de11c1e2b9ef19dbf126d3ad6f352299c4b55ca394f2e93594cfa83720e4d34a",
+            "seq": 77
+          },
+          "event": "skip",
+          "receipt_id": "9CRWY9T3oRgdbTktZRr692B6R8aWp6jgVnccfwxSCdng",
+          "tx": "97jdxnYRdm8jXAFdC4njT3UVmPt5CjXMpRE53Hj5Zgu2"
+        },
+        {
+          "block_height": 278576811,
+          "block_time_ms": 1795205157915,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "952467b9eb89a776f6e9373bf562d00af066e5278a93cb08c7589a697c073e77",
+            "seq": 78
+          },
+          "event": "skip",
+          "receipt_id": "6kHx48Dn7EcUUcmZJt5qrXQm2vasYytqrB8ALjjymz29",
+          "tx": "J6T6j5XWw5De1pk8PVMpM9DuzCXE6eGGxEre6kYwd7uu"
+        },
+        {
+          "block_height": 278589035,
+          "block_time_ms": 1795212466269,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "840396f99e5bf8c32e9e87d58945a59c86f655d177197c56de20f56363d62764",
+            "seq": 79
+          },
+          "event": "skip",
+          "receipt_id": "6VCjh2ZQGovsyWKvwFfeAfPtosXCkdhBJ4nwsNDQaaPz",
+          "tx": "SvTbgxtEJJeWo8yJocuv4nY2zh2RFhKjdPerxr6CHrt"
+        },
+        {
+          "block_height": 278601498,
+          "block_time_ms": 1795219781415,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c59adf2572129efdaae7aa7c26a6df2cab716dcdfb4c833c4327ea1422b3bd38",
+            "seq": 80
+          },
+          "event": "skip",
+          "receipt_id": "3m7vLUQSULaWQy8zCsvsiU1Mkf2vzCk1gnFPpgCFGZFs",
+          "tx": "C4cWAHqWcqir7cPj1FciKarYkMFyYXmYVASKkqUXK5YU"
+        },
+        {
+          "block_height": 278614054,
+          "block_time_ms": 1795227107601,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "57f35bff9a574fb2fa7579e825de21e29cd994e522f3bed18dd69bf6f2784920",
+            "seq": 81
+          },
+          "event": "skip",
+          "receipt_id": "5y1Y3u2pLgK8auUwWemXnSoizgxVTxZHmYuZpwn6yS5L",
+          "tx": "5MRF9W8G8etmtAMRUuKeUTtu7PFbHJTcgswXxkGGHUNq"
+        },
+        {
+          "block_height": 278626566,
+          "block_time_ms": 1795234422033,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "a9ff7ee69b2293f0b22c3d64313d517a475f51995dc07c2eef32f0c60a7813ac",
+            "seq": 82
+          },
+          "event": "skip",
+          "receipt_id": "8qBcDCv7KCwDBtCwoPAebivYwT7o4MgFo9ZAorgHNSZR",
+          "tx": "6aAgKiJcTDEaxrbCgGJnwXvhVnirSSdKHdDWaxUcxu5i"
+        },
+        {
+          "block_height": 278638941,
+          "block_time_ms": 1795241751736,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "93f4f8261393372bcb42a9556a47c0ec496ffdcd0b3fcfe634dca880d22767d2",
+            "seq": 83
+          },
+          "event": "skip",
+          "receipt_id": "3LNBGK3tWp2bAndq1SXjYMJ2UQnFEGuuRFfVvSNiAauM",
+          "tx": "6PFEoCN7ptzpr1gnbz7vyqSUJnTsBRQn8YiiJ33YsyLv"
+        },
+        {
+          "block_height": 278651167,
+          "block_time_ms": 1795249104207,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "193116aa5a45da8fc07d9a84306c2a77c7a007170be35949713ba7fb21632ec7",
+            "seq": 84
+          },
+          "event": "skip",
+          "receipt_id": "7Awrb8v9e4T5fiGZ6wWgr3xvFynmAfdZzdUMSjdb7PYj",
+          "tx": "AoZTbpLSLS1cjb8iBufPFY8t6tfwet52TB8TQ7khv4RU"
+        },
+        {
+          "block_height": 278663357,
+          "block_time_ms": 1795256471120,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "8e7e048554cf19fe02d954de3cc89dd75513718252f3805b0fee816282efc1a9",
+            "seq": 85
+          },
+          "event": "skip",
+          "receipt_id": "4dKzhYTqN2MFAgJGj3WgsBkSH7YeiA1irjJ348TuF8nQ",
+          "tx": "6gY5mgFVEtQYooqxMK3o6C54fuyWwLd6oNi7zwjre2cX"
+        },
+        {
+          "block_height": 278675367,
+          "block_time_ms": 1795263788261,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "a413285d6c04127af753bdbe4b0c5823f2e2811cd06bc2c91796fc3e5a028098",
+            "seq": 86
+          },
+          "event": "skip",
+          "receipt_id": "wQDKT8dPtMxbQiVbMwuNdRkHYmJnzfBSvWEzGyXCPNw",
+          "tx": "banHK3XkbtvLzdRUxjCg4xqSwmDrGXZjXGEHQY28Gkm"
+        },
+        {
+          "block_height": 278687217,
+          "block_time_ms": 1795271134590,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "6d618f8766ef7ee6f9bea1474db1654760bf2e162dfefcba86601bd8f6b5fc17",
+            "seq": 87
+          },
+          "event": "skip",
+          "receipt_id": "8N6oWcwK8EtUshEPG9vNskGfgCSBKG9MY987mhNG2AU8",
+          "tx": "D17YH8gM5nzethZGX65Atcwyixk9YAXboLmz1hXgTyDc"
+        },
+        {
+          "block_height": 278699306,
+          "block_time_ms": 1795278480291,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "5824002d79278ab3108e13127f58eaeff24f2c53f534dfd05850af61a3f2ce3e",
+            "seq": 88
+          },
+          "event": "skip",
+          "receipt_id": "7mS9B9DidmVVnS8ppxTZGDWXRKxDbx7VQ8qXpntukfNL",
+          "tx": "HUukAE7Jbkbs3vfLnfogbiQYxYwc93KsvvBJBVLCaCR4"
+        },
+        {
+          "block_height": 278711450,
+          "block_time_ms": 1795285819723,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "c08bc7013a6b0c727f855cc53d0cadc7eff615d8ba7102d2ccde0788f614d2cd",
+            "seq": 89
+          },
+          "event": "skip",
+          "receipt_id": "8ezM5DK6i2XSjjSdMymNUCrTtkC125wnzKgW7pD8Eu6B",
+          "tx": "32dKX4sBG4GyBv83c8tWEy32kCRXV5thEB15Mjtd7ECR"
+        },
+        {
+          "block_height": 278723862,
+          "block_time_ms": 1795293137943,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "4d552b51edba55055cce050396cdd55376892f2e68413190f1181bfff3febc21",
+            "seq": 90
+          },
+          "event": "skip",
+          "receipt_id": "eSzA8phqgnSvNfnNZYuSWrVRdhDtCa8fzKqQGbiUFfC",
+          "tx": "GVX2HcQzM4twpJk9AZhzMtqJtSVigeiVcT6RNzirwpGr"
+        },
+        {
+          "block_height": 278736318,
+          "block_time_ms": 1795300478965,
+          "data": {
+            "note": "hold",
+            "receipt_hash": "dd14c2c0bda9ade9b452b573e1435f4764ca2de3cc62616301a5ae75e96feeaa",
+            "seq": 91
+          },
+          "event": "skip",
+          "receipt_id": "Bt82M5xWtiwvAJH3D9pGRRCCxgxbrY2LS9nAq3qW6GRJ",
+          "tx": "AcQdatWWdw4ZkUQPypDw9FeBYbWMnY2SnoM3F9rNQY8C"
         }
       ],
       "gas": [
@@ -29017,6 +33646,216 @@
           "block_time_ms": 1794890897967,
           "tokens_burnt": "197719955582700000000",
           "tx": "6wFTxVTqr6QvdMVgZi2fD3snJc87S6FTE4gkBrY9Hnp1"
+        },
+        {
+          "block_time_ms": 1794898261365,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "8iB7dU9Yg9xNsdcQCNonAHgCxhyipsAqX1rM61DpU5oo"
+        },
+        {
+          "block_time_ms": 1794905622618,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "AGzUHLQdi8kCEfd8yEvSRAKDtHemn5GR42HccVvoRbmM"
+        },
+        {
+          "block_time_ms": 1794913015838,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "3Qwwm44yaDRrx4LbGPot6Be2z4jSfuoSkxnfvjMvWN14"
+        },
+        {
+          "block_time_ms": 1794920483231,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "DVRZtWeTip3gDCofXRMqJwmRwFvy95HWzYGjWBnejsS1"
+        },
+        {
+          "block_time_ms": 1794927816022,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "EsyndREuSwo1iTVXrjPaDBhfJTGahA1NYKd2C3ZsBV8j"
+        },
+        {
+          "block_time_ms": 1794935152397,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "A6paihfr8zrtgjPLcTCTRKaYBEiPhcyjcT7YLipN1keL"
+        },
+        {
+          "block_time_ms": 1794942498797,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "H1XjxguZbNB8kc2kngFEZ4bQNnkiqZZbknbGFyHbCDsv"
+        },
+        {
+          "block_time_ms": 1794949821336,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "BwEf1nnzTm15XUv3uT1JurUcvUdb7v2ke2d3ifkrNUxb"
+        },
+        {
+          "block_time_ms": 1794957187073,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "GnReDRxjqQv41zx859mWMRfbcqCB25W9ajjUGRg5mJme"
+        },
+        {
+          "block_time_ms": 1794964538023,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "5zdUyiit1gwd2msyLRk6JPkXjQnxuj52ZsXVBsV6Apzq"
+        },
+        {
+          "block_time_ms": 1794971912906,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "D4Znztiui6LMVtD5YkCjAJDDPQyHxuxwzbC15y7cHrLH"
+        },
+        {
+          "block_time_ms": 1794979276471,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "FZWEemwaGBrCQforDGuzrX7YtAU3nUPtJ1EYBn5UvfJQ"
+        },
+        {
+          "block_time_ms": 1794986636894,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "CCmd9a7jRMoJeKXjkipRaCfHikZhVMUZFQonV6bwpUMu"
+        },
+        {
+          "block_time_ms": 1794993979371,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "7vSqYzfJ52an95g6LoagmytSpyGEkyJTcksRTzT6nM3P"
+        },
+        {
+          "block_time_ms": 1795001327770,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "HX19dZ2LX4EAx1j9B7HBQYutkyAtLyvZAaLhFnDmAH6C"
+        },
+        {
+          "block_time_ms": 1795009024726,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "CEmKjszSY4cwiszCo3zsTyySVDMDe6i2nc6iMtiWNLKZ"
+        },
+        {
+          "block_time_ms": 1795016482803,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "Ho9TK92dkWXpJk3qVeWp8QG5mCaySSm2eNZ7VEfT52BF"
+        },
+        {
+          "block_time_ms": 1795023807409,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "8NBdPJNaBPpZ3UzRrqJmgmKgaJJfMnVn6Z7BLcw1jxWv"
+        },
+        {
+          "block_time_ms": 1795031142664,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "3j1p7L3vYpriHMcyoxw3P1Lh71bWR1fdZ7EvwoXKMz1b"
+        },
+        {
+          "block_time_ms": 1795038466412,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "947V7xnm8JkMAxWcpUd4Gosp2s8iLuFSk8Wfd78yNdgE"
+        },
+        {
+          "block_time_ms": 1795045826577,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "B7Bhi8GSvHg4vqocTaxNpjuPYoWGYbRLyx352vT8H7FB"
+        },
+        {
+          "block_time_ms": 1795053179613,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "22rNLPYEjNmhpjeQzG3ji2TtpJSSCan2NT4TFfuMpDwf"
+        },
+        {
+          "block_time_ms": 1795060670966,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "FdBafLw1rHonoUPAX1VQrJwHiPRCRDP9X8KXmojueNW"
+        },
+        {
+          "block_time_ms": 1795068041072,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "2yJTeiipJG9osvxLj1YgNWgY1rJLDnj1vPcPML42cWkc"
+        },
+        {
+          "block_time_ms": 1795075370834,
+          "tokens_burnt": "197997317246100000000",
+          "tx": "4d5D4r1ejuknPp3MB1D9t7AJCCRN5ZhyHCWw83shQoqk"
+        },
+        {
+          "block_time_ms": 1795183211475,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "GcFvm5Q552CC1Si5i6kYAztYyRa5ZL7JE6in3mk3tCVK"
+        },
+        {
+          "block_time_ms": 1795190521453,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "BT8E8Fq4ZVK2LPzGSGpaWZKTBEVu7zgK7g6oiWN3W7iS"
+        },
+        {
+          "block_time_ms": 1795197839828,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "97jdxnYRdm8jXAFdC4njT3UVmPt5CjXMpRE53Hj5Zgu2"
+        },
+        {
+          "block_time_ms": 1795205157915,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "J6T6j5XWw5De1pk8PVMpM9DuzCXE6eGGxEre6kYwd7uu"
+        },
+        {
+          "block_time_ms": 1795212466269,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "SvTbgxtEJJeWo8yJocuv4nY2zh2RFhKjdPerxr6CHrt"
+        },
+        {
+          "block_time_ms": 1795219781415,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "C4cWAHqWcqir7cPj1FciKarYkMFyYXmYVASKkqUXK5YU"
+        },
+        {
+          "block_time_ms": 1795227107601,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "5MRF9W8G8etmtAMRUuKeUTtu7PFbHJTcgswXxkGGHUNq"
+        },
+        {
+          "block_time_ms": 1795234422033,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "6aAgKiJcTDEaxrbCgGJnwXvhVnirSSdKHdDWaxUcxu5i"
+        },
+        {
+          "block_time_ms": 1795241751736,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "6PFEoCN7ptzpr1gnbz7vyqSUJnTsBRQn8YiiJ33YsyLv"
+        },
+        {
+          "block_time_ms": 1795249104207,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "AoZTbpLSLS1cjb8iBufPFY8t6tfwet52TB8TQ7khv4RU"
+        },
+        {
+          "block_time_ms": 1795256471120,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "6gY5mgFVEtQYooqxMK3o6C54fuyWwLd6oNi7zwjre2cX"
+        },
+        {
+          "block_time_ms": 1795263788261,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "banHK3XkbtvLzdRUxjCg4xqSwmDrGXZjXGEHQY28Gkm"
+        },
+        {
+          "block_time_ms": 1795271134590,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "D17YH8gM5nzethZGX65Atcwyixk9YAXboLmz1hXgTyDc"
+        },
+        {
+          "block_time_ms": 1795278480291,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "HUukAE7Jbkbs3vfLnfogbiQYxYwc93KsvvBJBVLCaCR4"
+        },
+        {
+          "block_time_ms": 1795285819723,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "32dKX4sBG4GyBv83c8tWEy32kCRXV5thEB15Mjtd7ECR"
+        },
+        {
+          "block_time_ms": 1795293137943,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "GVX2HcQzM4twpJk9AZhzMtqJtSVigeiVcT6RNzirwpGr"
+        },
+        {
+          "block_time_ms": 1795300478965,
+          "tokens_burnt": "197719955582700000000",
+          "tx": "AcQdatWWdw4ZkUQPypDw9FeBYbWMnY2SnoM3F9rNQY8C"
         }
       ],
       "observed": {
@@ -29042,7 +33881,7 @@
           "mpc_id": "v1.signer-prod.testnet",
           "owner_id": "it1793205219-owner.testnet",
           "proposed_owner": null,
-          "seq": 49,
+          "seq": 92,
           "version": "0.1.0"
         },
         "intents": {
@@ -29085,11 +33924,11 @@
           ]
         },
         "reconciliation": {
-          "events_replayed": 51,
+          "events_replayed": 94,
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498698",
           "spent": [],
           "trades": 0
         }
@@ -29097,10 +33936,10 @@
       "proof": {
         "detail": "self-reported: harness and model are the operator's word",
         "evidence_ids": [],
-        "receipts_sha256": "8b1e015279e4bfbb779286d66b21c164d98bc688affc8e1f02ac9e616ca0ac36",
+        "receipts_sha256": "bb8db8b75f324c23da297f972cd473eae71b04ab8a78021295849872de5f10b3",
         "seqs": [
           1,
-          49
+          91
         ],
         "strategy_sha256": "8ad6f472f89b29c8aa433bc1943575f737e2a0540df020cafec30af2b384d852",
         "strategy_versions": 2,
@@ -29322,7 +34161,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498698",
           "spent": [
             [
               "wrap.testnet",
@@ -30395,7 +35234,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498698",
           "spent": [
             [
               "wrap.testnet",
@@ -32053,7 +36892,7 @@
           "status": "ok"
         },
         "usage": {
-          "hour": "498581",
+          "hour": "498698",
           "spent": [
             [
               "wrap.testnet",

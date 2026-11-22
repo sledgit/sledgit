@@ -1,6 +1,6 @@
 {
-  "as_of_ms": 1794891960000,
-  "derived_sha256": "95a802dbc537167249f900ab4bbd3762d169b67426d8f5857b3049ce67e9c8d3",
+  "as_of_ms": 1795307400000,
+  "derived_sha256": "7675a4b8953ed886d302c3778b0bf5c36a4c83f610ecb271a66d35efd2f3a325",
   "entry": {
     "account": "qwen36-tee.arena2.irontrade.testnet",
     "beyond_noise": false,
@@ -8,24 +8,140 @@
       "benchmark_cost_rate": 0.003,
       "benchmark_cost_rate_source": "fixed published rate: the Rhea wNEAR/USDC pool fee, 0.30% (mainnet pool 4512); on testnet an assumption",
       "benchmark_rebalance_usd": 0.00332925,
-      "fill_vs_reference_pct": 0.14704447,
-      "fill_vs_reference_usd": 0.20497264,
-      "gas_near": 0.04977857,
-      "gas_usd": 0.19114898,
-      "neutralised_usd": 0.30789117,
-      "traded_ref_usd": 1.39395
+      "fill_vs_reference_pct": 0.12770221,
+      "fill_vs_reference_usd": 0.18299088,
+      "gas_near": 0.06315777,
+      "gas_usd": 0.23507013,
+      "neutralised_usd": 0.32909294,
+      "traded_ref_usd": 1.43295
     },
     "counts": {
-      "decisions": 22,
+      "decisions": 27,
       "failed": 0,
       "missed_slots": 0,
       "off_schedule": 0,
       "refusals": 0,
-      "skips": 11,
-      "trades": 11
+      "skips": 13,
+      "trades": 14
     },
-    "days": 18.75948324,
+    "days": 23.56781657,
     "decisions": [
+      {
+        "block_time_ms": 1795306839904,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "5f737c64360b2b7235a28e0786b64dca8d399fc905fc03bca63559e1252bcf90",
+        "seq": 27,
+        "tx": "BjE2yFUEtzbCNEazQjtpuw3GRzWdsLsJJg1qwhYMgGLm"
+      },
+      {
+        "block_time_ms": 1795220423577,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "1f7c85bff7f21b394bac6faa55686b8f14df607e22b9dd3242246d52ef85c4e8",
+        "seq": 26,
+        "tx": "F1Sy7idhfXCFW86EuGL1McPiRFhiWBN2iqjgukzSh6EE"
+      },
+      {
+        "amount_in": "10000000000000000000000",
+        "amount_out": "4732557533564634163072",
+        "block_time_ms": 1795134028277,
+        "cost_usd": -0.00521991,
+        "event": "trade",
+        "fill_price": 2.11302238,
+        "in_season": true,
+        "on_schedule": null,
+        "pool_id": 1103,
+        "receipt_hash": "fbf26e893acd128cfc8c0847bc9128e07cb0b1a13d692a53773d602357e82ac2",
+        "ref_price": 3.216,
+        "seq": 25,
+        "side": "buy",
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD",
+        "venue": "rhea"
+      },
+      {
+        "amount_in": "10000000000000000000000",
+        "block_time_ms": 1795134019754,
+        "event": "request",
+        "in_season": true,
+        "on_schedule": null,
+        "receipt_hash": "fbf26e893acd128cfc8c0847bc9128e07cb0b1a13d692a53773d602357e82ac2",
+        "seq": 25,
+        "side": "buy",
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD"
+      },
+      {
+        "amount_in": "14000000000000000000000",
+        "amount_out": "6625583298294062191170",
+        "block_time_ms": 1795047660093,
+        "cost_usd": -0.00772529,
+        "event": "trade",
+        "fill_price": 2.11302151,
+        "in_season": true,
+        "on_schedule": null,
+        "pool_id": 1103,
+        "receipt_hash": "024db4f7d3f8f544227ba2752eff21900161d02efa7951a8e01b10cbf50b10cb",
+        "ref_price": 3.279,
+        "seq": 24,
+        "side": "buy",
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop",
+        "venue": "rhea"
+      },
+      {
+        "amount_in": "14000000000000000000000",
+        "block_time_ms": 1795047651435,
+        "event": "request",
+        "in_season": true,
+        "on_schedule": null,
+        "receipt_hash": "024db4f7d3f8f544227ba2752eff21900161d02efa7951a8e01b10cbf50b10cb",
+        "seq": 24,
+        "side": "buy",
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop"
+      },
+      {
+        "amount_in": "15000000000000000000000",
+        "amount_out": "7098809701161964405814",
+        "block_time_ms": 1794961250396,
+        "cost_usd": -0.00903657,
+        "event": "trade",
+        "fill_price": 2.1130303,
+        "in_season": true,
+        "on_schedule": null,
+        "pool_id": 1103,
+        "receipt_hash": "ae5fcd4f946e8f26c12e5c27f2c5bc0ee5ba703f21292abde99eef7f3051205c",
+        "ref_price": 3.386,
+        "seq": 23,
+        "side": "buy",
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj",
+        "venue": "rhea"
+      },
+      {
+        "amount_in": "15000000000000000000000",
+        "block_time_ms": 1794961241911,
+        "event": "request",
+        "in_season": true,
+        "on_schedule": null,
+        "receipt_hash": "ae5fcd4f946e8f26c12e5c27f2c5bc0ee5ba703f21292abde99eef7f3051205c",
+        "seq": 23,
+        "side": "buy",
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj"
+      },
       {
         "block_time_ms": 1794874836641,
         "event": "skip",
@@ -491,13 +607,13 @@
     ],
     "description": "Decisions from Qwen3.6 on NEAR AI Cloud, each with TEE evidence bound to this vault and the moment.",
     "end": {
-      "price": 3.271,
-      "value_usd": 1.59133296
+      "price": 2.897,
+      "value_usd": 1.43220926
     },
-    "events_sha256": "3ff25db8b817fafc213d5b0e0a97d86a336c9ad58e11176c5ca86c95b6ffd573",
-    "funded_twr": -0.26312232,
+    "events_sha256": "30e37f130158e79803d0928953dd9ef50bf3b21a9bd060ba024dfa2de68a1a38",
+    "funded_twr": -0.34737554,
     "harness": "sledgit-runner/0.1.0",
-    "hold_twr": -0.13286382,
+    "hold_twr": -0.17492724,
     "id": "tn-qwen36-tee",
     "inactive": false,
     "kind": "arena",
@@ -505,7 +621,7 @@
     "name": "Qwen3.6 via NEAR AI",
     "proof": {
       "claimed": "tee",
-      "detail": "TEE season check failed: 14 of 22 decision(s) attested",
+      "detail": "TEE season check failed: 16 of 27 decision(s) attested",
       "tier": "self"
     },
     "provenance": {
@@ -513,15 +629,15 @@
       "status": "genuine"
     },
     "range95": {
-      "hi": -0.1460049,
-      "lo": -0.43980593,
-      "n": 441
+      "hi": -0.15746571,
+      "lo": -0.50510878,
+      "n": 553
     },
     "ranked": true,
     "refusals_by_code": {},
     "season_seqs": [
       1,
-      22
+      27
     ],
     "series": [
       {
@@ -3231,25 +3347,715 @@
         "value": 1.33817698
       },
       {
-        "hold": 1.92460875,
-        "stake": 1.92649928,
-        "t": 1794891960000,
-        "value": 1.33118802
+        "hold": 1.91861775,
+        "stake": 1.92049817,
+        "t": 1794895200000,
+        "value": 1.3218694
+      },
+      {
+        "hold": 1.91387488,
+        "stake": 1.91574844,
+        "t": 1794898800000,
+        "value": 1.31449217
+      },
+      {
+        "hold": 1.9221125,
+        "stake": 1.92400941,
+        "t": 1794902400000,
+        "value": 1.32730526
+      },
+      {
+        "hold": 1.91587188,
+        "stake": 1.9177584,
+        "t": 1794906000000,
+        "value": 1.31759837
+      },
+      {
+        "hold": 1.9141245,
+        "stake": 1.9160111,
+        "t": 1794909600000,
+        "value": 1.31488044
+      },
+      {
+        "hold": 1.9061365,
+        "stake": 1.90800851,
+        "t": 1794913200000,
+        "value": 1.30245562
+      },
+      {
+        "hold": 1.92860275,
+        "stake": 1.93053168,
+        "t": 1794916800000,
+        "value": 1.33740043
+      },
+      {
+        "hold": 1.92660575,
+        "stake": 1.9285342,
+        "t": 1794920400000,
+        "value": 1.33429423
+      },
+      {
+        "hold": 1.921114,
+        "stake": 1.9230337,
+        "t": 1794924000000,
+        "value": 1.32575216
+      },
+      {
+        "hold": 1.91587188,
+        "stake": 1.91778336,
+        "t": 1794927600000,
+        "value": 1.31759837
+      },
+      {
+        "hold": 1.9001455,
+        "stake": 1.90202384,
+        "t": 1794931200000,
+        "value": 1.29313701
+      },
+      {
+        "hold": 1.895153,
+        "stake": 1.89702356,
+        "t": 1794934800000,
+        "value": 1.28537149
+      },
+      {
+        "hold": 1.89989588,
+        "stake": 1.90178178,
+        "t": 1794938400000,
+        "value": 1.29274873
+      },
+      {
+        "hold": 1.89715,
+        "stake": 1.89903343,
+        "t": 1794942000000,
+        "value": 1.2884777
+      },
+      {
+        "hold": 1.90563725,
+        "stake": 1.90754504,
+        "t": 1794945600000,
+        "value": 1.30167907
+      },
+      {
+        "hold": 1.9201155,
+        "stake": 1.92206211,
+        "t": 1794949200000,
+        "value": 1.32419906
+      },
+      {
+        "hold": 1.92835313,
+        "stake": 1.9303237,
+        "t": 1794952800000,
+        "value": 1.33701216
+      },
+      {
+        "hold": 1.93758925,
+        "stake": 1.93958629,
+        "t": 1794956400000,
+        "value": 1.35137835
+      },
+      {
+        "hold": 1.95581187,
+        "stake": 1.95785715,
+        "t": 1794960000000,
+        "value": 1.37972248
+      },
+      {
+        "hold": 1.95581187,
+        "stake": 1.95786152,
+        "t": 1794963600000,
+        "value": 1.38001199
+      },
+      {
+        "hold": 1.94557725,
+        "stake": 1.94760646,
+        "t": 1794967200000,
+        "value": 1.36393461
+      },
+      {
+        "hold": 1.94782388,
+        "stake": 1.94986285,
+        "t": 1794970800000,
+        "value": 1.36746379
+      },
+      {
+        "hold": 1.95356525,
+        "stake": 1.95562252,
+        "t": 1794974400000,
+        "value": 1.37648281
+      },
+      {
+        "hold": 1.95032013,
+        "stake": 1.95237383,
+        "t": 1794978000000,
+        "value": 1.3713851
+      },
+      {
+        "hold": 1.95755925,
+        "stake": 1.95963499,
+        "t": 1794981600000,
+        "value": 1.38275691
+      },
+      {
+        "hold": 1.95131863,
+        "stake": 1.95338345,
+        "t": 1794985200000,
+        "value": 1.37295363
+      },
+      {
+        "hold": 1.94957125,
+        "stake": 1.95163613,
+        "t": 1794988800000,
+        "value": 1.37020871
+      },
+      {
+        "hold": 1.94333062,
+        "stake": 1.94538449,
+        "t": 1794992400000,
+        "value": 1.36040542
+      },
+      {
+        "hold": 1.9440795,
+        "stake": 1.94613952,
+        "t": 1794996000000,
+        "value": 1.36158182
+      },
+      {
+        "hold": 1.94183287,
+        "stake": 1.94389165,
+        "t": 1794999600000,
+        "value": 1.35805263
+      },
+      {
+        "hold": 1.94432913,
+        "stake": 1.94639837,
+        "t": 1795003200000,
+        "value": 1.36197395
+      },
+      {
+        "hold": 1.93983588,
+        "stake": 1.94189828,
+        "t": 1795006800000,
+        "value": 1.35491558
+      },
+      {
+        "hold": 1.94083438,
+        "stake": 1.94290355,
+        "t": 1795010400000,
+        "value": 1.35648411
+      },
+      {
+        "hold": 1.935093,
+        "stake": 1.93715216,
+        "t": 1795014000000,
+        "value": 1.34746509
+      },
+      {
+        "hold": 1.90963125,
+        "stake": 1.91163115,
+        "t": 1795017600000,
+        "value": 1.30746768
+      },
+      {
+        "hold": 1.91087938,
+        "stake": 1.91288652,
+        "t": 1795021200000,
+        "value": 1.30942834
+      },
+      {
+        "hold": 1.9201155,
+        "stake": 1.92214992,
+        "t": 1795024800000,
+        "value": 1.3239372
+      },
+      {
+        "hold": 1.92361025,
+        "stake": 1.92565762,
+        "t": 1795028400000,
+        "value": 1.32942704
+      },
+      {
+        "hold": 1.9161215,
+        "stake": 1.91815423,
+        "t": 1795032000000,
+        "value": 1.3176631
+      },
+      {
+        "hold": 1.925108,
+        "stake": 1.92716755,
+        "t": 1795035600000,
+        "value": 1.33177983
+      },
+      {
+        "hold": 1.91986587,
+        "stake": 1.92191639,
+        "t": 1795039200000,
+        "value": 1.32354507
+      },
+      {
+        "hold": 1.91462375,
+        "stake": 1.91666518,
+        "t": 1795042800000,
+        "value": 1.31531031
+      },
+      {
+        "hold": 1.93259675,
+        "stake": 1.93468791,
+        "t": 1795046400000,
+        "value": 1.34354377
+      },
+      {
+        "hold": 1.93883738,
+        "stake": 1.94094864,
+        "t": 1795050000000,
+        "value": 1.35376015
+      },
+      {
+        "hold": 1.93334562,
+        "stake": 1.93544719,
+        "t": 1795053600000,
+        "value": 1.34505239
+      },
+      {
+        "hold": 1.93958625,
+        "stake": 1.94170799,
+        "t": 1795057200000,
+        "value": 1.35494757
+      },
+      {
+        "hold": 1.95331563,
+        "stake": 1.95547675,
+        "t": 1795060800000,
+        "value": 1.37671695
+      },
+      {
+        "hold": 1.96255175,
+        "stake": 1.96474089,
+        "t": 1795064400000,
+        "value": 1.3913618
+      },
+      {
+        "hold": 1.95256675,
+        "stake": 1.95473465,
+        "t": 1795068000000,
+        "value": 1.37552953
+      },
+      {
+        "hold": 1.96180287,
+        "stake": 1.96399889,
+        "t": 1795071600000,
+        "value": 1.39017438
+      },
+      {
+        "hold": 1.96429913,
+        "stake": 1.96650597,
+        "t": 1795075200000,
+        "value": 1.39413245
+      },
+      {
+        "hold": 1.9680435,
+        "stake": 1.97026442,
+        "t": 1795078800000,
+        "value": 1.40006955
+      },
+      {
+        "hold": 1.95880738,
+        "stake": 1.96100882,
+        "t": 1795082400000,
+        "value": 1.3854247
+      },
+      {
+        "hold": 1.95481338,
+        "stake": 1.95700885,
+        "t": 1795086000000,
+        "value": 1.37909179
+      },
+      {
+        "hold": 1.95830812,
+        "stake": 1.96051704,
+        "t": 1795089600000,
+        "value": 1.38463308
+      },
+      {
+        "hold": 1.95780888,
+        "stake": 1.96002087,
+        "t": 1795093200000,
+        "value": 1.38384147
+      },
+      {
+        "hold": 1.95656075,
+        "stake": 1.95877386,
+        "t": 1795096800000,
+        "value": 1.38186244
+      },
+      {
+        "hold": 1.9460765,
+        "stake": 1.94826658,
+        "t": 1795100400000,
+        "value": 1.36523855
+      },
+      {
+        "hold": 1.92535762,
+        "stake": 1.92749777,
+        "t": 1795104000000,
+        "value": 1.33238657
+      },
+      {
+        "hold": 1.9241095,
+        "stake": 1.92625058,
+        "t": 1795107600000,
+        "value": 1.33040754
+      },
+      {
+        "hold": 1.925108,
+        "stake": 1.92725591,
+        "t": 1795111200000,
+        "value": 1.33199077
+      },
+      {
+        "hold": 1.92585687,
+        "stake": 1.92801096,
+        "t": 1795114800000,
+        "value": 1.33317819
+      },
+      {
+        "hold": 1.92760425,
+        "stake": 1.92976716,
+        "t": 1795118400000,
+        "value": 1.33594884
+      },
+      {
+        "hold": 1.91736963,
+        "stake": 1.91950969,
+        "t": 1795122000000,
+        "value": 1.31972075
+      },
+      {
+        "hold": 1.9001455,
+        "stake": 1.9022441,
+        "t": 1795125600000,
+        "value": 1.29241008
+      },
+      {
+        "hold": 1.90738462,
+        "stake": 1.90950652,
+        "t": 1795129200000,
+        "value": 1.30388848
+      },
+      {
+        "hold": 1.909132,
+        "stake": 1.91126266,
+        "t": 1795132800000,
+        "value": 1.30665913
+      },
+      {
+        "hold": 1.907135,
+        "stake": 1.90926446,
+        "t": 1795136400000,
+        "value": 1.3036185
+      },
+      {
+        "hold": 1.87792887,
+        "stake": 1.87998447,
+        "t": 1795140000000,
+        "value": 1.25699849
+      },
+      {
+        "hold": 1.87593188,
+        "stake": 1.87798609,
+        "t": 1795143600000,
+        "value": 1.2538108
+      },
+      {
+        "hold": 1.86944163,
+        "stake": 1.8714824,
+        "t": 1795147200000,
+        "value": 1.2434508
+      },
+      {
+        "hold": 1.86045513,
+        "stake": 1.86247569,
+        "t": 1795150800000,
+        "value": 1.22910618
+      },
+      {
+        "hold": 1.8701905,
+        "stake": 1.87224113,
+        "t": 1795154400000,
+        "value": 1.24464618
+      },
+      {
+        "hold": 1.871189,
+        "stake": 1.87324625,
+        "t": 1795158000000,
+        "value": 1.24624003
+      },
+      {
+        "hold": 1.86769425,
+        "stake": 1.86974599,
+        "t": 1795161600000,
+        "value": 1.24066156
+      },
+      {
+        "hold": 1.859207,
+        "stake": 1.86123968,
+        "t": 1795165200000,
+        "value": 1.22711387
+      },
+      {
+        "hold": 1.85696038,
+        "stake": 1.85899084,
+        "t": 1795168800000,
+        "value": 1.22352771
+      },
+      {
+        "hold": 1.86070475,
+        "stake": 1.86274924,
+        "t": 1795172400000,
+        "value": 1.22950464
+      },
+      {
+        "hold": 1.85047013,
+        "stake": 1.85249064,
+        "t": 1795176000000,
+        "value": 1.21316771
+      },
+      {
+        "hold": 1.84497837,
+        "stake": 1.84698774,
+        "t": 1795179600000,
+        "value": 1.20440156
+      },
+      {
+        "hold": 1.8502205,
+        "stake": 1.85224798,
+        "t": 1795183200000,
+        "value": 1.21276925
+      },
+      {
+        "hold": 1.853216,
+        "stake": 1.8552555,
+        "t": 1795186800000,
+        "value": 1.21755079
+      },
+      {
+        "hold": 1.81901737,
+        "stake": 1.82096693,
+        "t": 1795190400000,
+        "value": 1.16296155
+      },
+      {
+        "hold": 1.81901737,
+        "stake": 1.82097059,
+        "t": 1795194000000,
+        "value": 1.16296155
+      },
+      {
+        "hold": 1.80878275,
+        "stake": 1.81071146,
+        "t": 1795197600000,
+        "value": 1.14662462
+      },
+      {
+        "hold": 1.82051513,
+        "stake": 1.8224798,
+        "t": 1795201200000,
+        "value": 1.16535232
+      },
+      {
+        "hold": 1.81602188,
+        "stake": 1.8179778,
+        "t": 1795204800000,
+        "value": 1.15818001
+      },
+      {
+        "hold": 1.8022925,
+        "stake": 1.80421407,
+        "t": 1795208400000,
+        "value": 1.13626462
+      },
+      {
+        "hold": 1.81677075,
+        "stake": 1.81873605,
+        "t": 1795212000000,
+        "value": 1.15937539
+      },
+      {
+        "hold": 1.825258,
+        "stake": 1.82725053,
+        "t": 1795215600000,
+        "value": 1.17292309
+      },
+      {
+        "hold": 1.81976625,
+        "stake": 1.82174719,
+        "t": 1795219200000,
+        "value": 1.16415693
+      },
+      {
+        "hold": 1.811279,
+        "stake": 1.81323993,
+        "t": 1795222800000,
+        "value": 1.15060924
+      },
+      {
+        "hold": 1.80753463,
+        "stake": 1.80948872,
+        "t": 1795226400000,
+        "value": 1.14463231
+      },
+      {
+        "hold": 1.791309,
+        "stake": 1.79322128,
+        "t": 1795230000000,
+        "value": 1.11873231
+      },
+      {
+        "hold": 1.77208788,
+        "stake": 1.77394978,
+        "t": 1795233600000,
+        "value": 1.08805076
+      },
+      {
+        "hold": 1.76010587,
+        "stake": 1.76193754,
+        "t": 1795237200000,
+        "value": 1.0689246
+      },
+      {
+        "hold": 1.753366,
+        "stake": 1.75518206,
+        "t": 1795240800000,
+        "value": 1.05816614
+      },
+      {
+        "hold": 1.78606688,
+        "stake": 1.78797846,
+        "t": 1795244400000,
+        "value": 1.11036461
+      },
+      {
+        "hold": 1.77733,
+        "stake": 1.77922039,
+        "t": 1795248000000,
+        "value": 1.09641846
+      },
+      {
+        "hold": 1.78057513,
+        "stake": 1.78247815,
+        "t": 1795251600000,
+        "value": 1.10159846
+      },
+      {
+        "hold": 1.78956163,
+        "stake": 1.79149359,
+        "t": 1795255200000,
+        "value": 1.11594308
+      },
+      {
+        "hold": 1.79555263,
+        "stake": 1.79750512,
+        "t": 1795258800000,
+        "value": 1.12550616
+      },
+      {
+        "hold": 1.805288,
+        "stake": 1.80727173,
+        "t": 1795262400000,
+        "value": 1.14104616
+      },
+      {
+        "hold": 1.80653613,
+        "stake": 1.80852701,
+        "t": 1795266000000,
+        "value": 1.14303847
+      },
+      {
+        "hold": 1.83674075,
+        "stake": 1.83882148,
+        "t": 1795269600000,
+        "value": 1.19125232
+      },
+      {
+        "hold": 1.83374525,
+        "stake": 1.83582117,
+        "t": 1795273200000,
+        "value": 1.18647078
+      },
+      {
+        "hold": 1.82076475,
+        "stake": 1.8228072,
+        "t": 1795276800000,
+        "value": 1.16575078
+      },
+      {
+        "hold": 1.82151363,
+        "stake": 1.8235619,
+        "t": 1795280400000,
+        "value": 1.16694616
+      },
+      {
+        "hold": 1.81677075,
+        "stake": 1.81880906,
+        "t": 1795284000000,
+        "value": 1.15937539
+      },
+      {
+        "hold": 1.81951663,
+        "stake": 1.8215665,
+        "t": 1795287600000,
+        "value": 1.16375847
+      },
+      {
+        "hold": 1.82600687,
+        "stake": 1.82807914,
+        "t": 1795291200000,
+        "value": 1.17411847
+      },
+      {
+        "hold": 1.83274675,
+        "stake": 1.83484221,
+        "t": 1795294800000,
+        "value": 1.18487694
+      },
+      {
+        "hold": 1.83149863,
+        "stake": 1.8335942,
+        "t": 1795298400000,
+        "value": 1.18288463
+      },
+      {
+        "hold": 1.82850313,
+        "stake": 1.83059373,
+        "t": 1795302000000,
+        "value": 1.17810309
+      },
+      {
+        "hold": 1.8302505,
+        "stake": 1.8323499,
+        "t": 1795305600000,
+        "value": 1.18089232
+      },
+      {
+        "hold": 1.831249,
+        "stake": 1.83335317,
+        "t": 1795307400000,
+        "value": 1.18248617
       }
     ],
-    "stake_twr": -0.13201204,
+    "stake_twr": -0.1739792,
     "start": {
       "price": 4.439,
       "time_ms": 1793271140648,
       "value_usd": 2.2195
     },
     "strategy_sha256": "9f8f34426042cc19017d2149b47258d5f5d14e63e07aac122a9b26dfb2ddcd7b",
-    "twr": -0.40023067,
+    "twr": -0.46722858,
     "unranked_reason": null,
-    "vs_funded": -0.18606663,
-    "vs_hold": -0.30833318,
-    "vs_hold_after_gas": -0.38004919,
-    "vs_stake": -0.30901193
+    "vs_funded": -0.1836478,
+    "vs_hold": -0.35427341,
+    "vs_hold_after_gas": -0.43691602,
+    "vs_stake": -0.35501452
   },
   "events": [
     {
@@ -3858,6 +4664,144 @@
       "event": "skip",
       "receipt_id": "2Nbqpz3GhDQphC9eYeqjs1r4KAGmn8bvAeMRAHtE6iAY",
       "tx": "GREMKxTbejNQMdnvshiAY1YQx6eZAZ4VKdNeiouwbVFr"
+    },
+    {
+      "block_height": 278166692,
+      "block_time_ms": 1794961241911,
+      "data": {
+        "amount_in": "15000000000000000000000",
+        "min_amount_out": "4950000000000000000000",
+        "pool_id": 1103,
+        "receipt_hash": "ae5fcd4f946e8f26c12e5c27f2c5bc0ee5ba703f21292abde99eef7f3051205c",
+        "seq": 23,
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "venue": "rhea"
+      },
+      "event": "request",
+      "receipt_id": "219XWmmyXXABHpTseUyWU2jz2rd8DpdwuBigy6gTzi7d",
+      "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj"
+    },
+    {
+      "block_height": 278166706,
+      "block_time_ms": 1794961250396,
+      "data": {
+        "amount_in": "15000000000000000000000",
+        "amount_out": "7098809701161964405814",
+        "min_amount_out": "7027821604150344761755",
+        "note": "",
+        "pool_id": 1103,
+        "quote": "7098809701161964405814",
+        "receipt_hash": "ae5fcd4f946e8f26c12e5c27f2c5bc0ee5ba703f21292abde99eef7f3051205c",
+        "returned": true,
+        "seq": 23,
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "venue": "rhea"
+      },
+      "event": "trade",
+      "receipt_id": "FM7Ecer3AZ1rgL96D4xkD22vunse6qSGTWAs7Wt91XgC",
+      "tx": "EmgqTS1xP4HDMt1NaatiWYgnb9jMrHw4K8qgPbypCjoj"
+    },
+    {
+      "block_height": 278313065,
+      "block_time_ms": 1795047651435,
+      "data": {
+        "amount_in": "14000000000000000000000",
+        "min_amount_out": "4620000000000000000000",
+        "pool_id": 1103,
+        "receipt_hash": "024db4f7d3f8f544227ba2752eff21900161d02efa7951a8e01b10cbf50b10cb",
+        "seq": 24,
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "venue": "rhea"
+      },
+      "event": "request",
+      "receipt_id": "GDJFTbBc4HQoD7UyA85HggnTVYTcQpj13rNYrEHuRWdN",
+      "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop"
+    },
+    {
+      "block_height": 278313079,
+      "block_time_ms": 1795047660093,
+      "data": {
+        "amount_in": "14000000000000000000000",
+        "amount_out": "6625583298294062191170",
+        "min_amount_out": "6559327465311121569258",
+        "note": "",
+        "pool_id": 1103,
+        "quote": "6625583298294062191170",
+        "receipt_hash": "024db4f7d3f8f544227ba2752eff21900161d02efa7951a8e01b10cbf50b10cb",
+        "returned": true,
+        "seq": 24,
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "venue": "rhea"
+      },
+      "event": "trade",
+      "receipt_id": "rKCwZJCSXxjeiwzFUbb23RFzhM8znLUiNw7LbBpYN75",
+      "tx": "7FfoNvYZcXu3BoEQP1mHwTn6srM7HTRBYZyzMkBK5nop"
+    },
+    {
+      "block_height": 278458448,
+      "block_time_ms": 1795134019754,
+      "data": {
+        "amount_in": "10000000000000000000000",
+        "min_amount_out": "3300000000000000000000",
+        "pool_id": 1103,
+        "receipt_hash": "fbf26e893acd128cfc8c0847bc9128e07cb0b1a13d692a53773d602357e82ac2",
+        "seq": 25,
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "venue": "rhea"
+      },
+      "event": "request",
+      "receipt_id": "4hrWvtUg8WyEZSQhzMm9eGp2QPXQoBxYhvstCB9n7r6j",
+      "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD"
+    },
+    {
+      "block_height": 278458462,
+      "block_time_ms": 1795134028277,
+      "data": {
+        "amount_in": "10000000000000000000000",
+        "amount_out": "4732557533564634163072",
+        "min_amount_out": "4685231958228987821441",
+        "note": "",
+        "pool_id": 1103,
+        "quote": "4732557533564634163072",
+        "receipt_hash": "fbf26e893acd128cfc8c0847bc9128e07cb0b1a13d692a53773d602357e82ac2",
+        "returned": true,
+        "seq": 25,
+        "token_in": "usdc.itachicara.testnet",
+        "token_out": "wrap.testnet",
+        "venue": "rhea"
+      },
+      "event": "trade",
+      "receipt_id": "9XcG24SKqbsjrKF8YU9Aj12jBkbzhUB1RiBSgtgENbDu",
+      "tx": "Gti3P1oeHa4FdUda6UomKTM1tHxMVJFD19bEP5Y34dCD"
+    },
+    {
+      "block_height": 278602602,
+      "block_time_ms": 1795220423577,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "1f7c85bff7f21b394bac6faa55686b8f14df607e22b9dd3242246d52ef85c4e8",
+        "seq": 26
+      },
+      "event": "skip",
+      "receipt_id": "Gu9678r827GHYEfwjad5ZM3zCAjsbarBM59qeg49wgEX",
+      "tx": "F1Sy7idhfXCFW86EuGL1McPiRFhiWBN2iqjgukzSh6EE"
+    },
+    {
+      "block_height": 278746048,
+      "block_time_ms": 1795306839904,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "5f737c64360b2b7235a28e0786b64dca8d399fc905fc03bca63559e1252bcf90",
+        "seq": 27
+      },
+      "event": "skip",
+      "receipt_id": "AmAhZ895jUaEzUNr5bL2VtLFHxZD4m7jj3MrLdZeh1EF",
+      "tx": "BjE2yFUEtzbCNEazQjtpuw3GRzWdsLsJJg1qwhYMgGLm"
     }
   ],
   "network": "testnet",
@@ -3867,13 +4811,13 @@
         "exchange": "0",
         "intents": "0",
         "token": "wrap.testnet",
-        "wallet": "464153708005202465281433"
+        "wallet": "482610658538223126041489"
       },
       {
         "exchange": "0",
         "intents": "0",
         "token": "usdc.itachicara.testnet",
-        "wallet": "73086183794488897360440"
+        "wallet": "34086183794488897360440"
       }
     ],
     "config": {
@@ -3884,7 +4828,7 @@
       "mpc_id": "v1.signer-prod.testnet",
       "owner_id": "it1793205219-owner.testnet",
       "proposed_owner": null,
-      "seq": 22,
+      "seq": 27,
       "version": "0.1.0"
     },
     "intents": {
@@ -3927,11 +4871,11 @@
       ]
     },
     "reconciliation": {
-      "events_replayed": 35,
+      "events_replayed": 43,
       "status": "ok"
     },
     "usage": {
-      "hour": "498581",
+      "hour": "498697",
       "spent": [
         [
           "wrap.testnet",

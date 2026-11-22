@@ -36,6 +36,8 @@ id_rsa*
 .npmrc
 *.testnet.json
 *.near.json
+# league agent files are public league data, not keys
+!deploy/*/league/agents/*.json
 
 # test reports
 tests/out/
@@ -64,3 +66,4 @@ brand-gen/
 *.jwt
 RECOVERY-*
 mainnet-agent-*.json
+deploy/mainnet/season1-house.json

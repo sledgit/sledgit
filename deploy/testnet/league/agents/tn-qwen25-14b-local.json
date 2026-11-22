@@ -1,6 +1,6 @@
 {
-  "as_of_ms": 1794891960000,
-  "derived_sha256": "95a802dbc537167249f900ab4bbd3762d169b67426d8f5857b3049ce67e9c8d3",
+  "as_of_ms": 1795307400000,
+  "derived_sha256": "7675a4b8953ed886d302c3778b0bf5c36a4c83f610ecb271a66d35efd2f3a325",
   "entry": {
     "account": "qwen25-14b-local.arena2.irontrade.testnet",
     "beyond_noise": false,
@@ -10,22 +10,442 @@
       "benchmark_rebalance_usd": 0.0033165,
       "fill_vs_reference_pct": 0.02209308,
       "fill_vs_reference_usd": 0.18898789,
-      "gas_near": 0.07158557,
-      "gas_usd": 0.27871136,
+      "gas_near": 0.08027382,
+      "gas_usd": 0.30568963,
       "neutralised_usd": 2.61280863,
       "traded_ref_usd": 8.55416749
     },
     "counts": {
-      "decisions": 207,
+      "decisions": 249,
       "failed": 0,
       "missed_slots": 0,
       "off_schedule": 0,
       "refusals": 0,
-      "skips": 200,
+      "skips": 242,
       "trades": 7
     },
-    "days": 18.71760674,
+    "days": 23.52594007,
     "decisions": [
+      {
+        "block_time_ms": 1795300380439,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "359590310a36de937cdf36b10200281b80c69b75f4fbfcf5c15d6f052391c8b5",
+        "seq": 249,
+        "tx": "CURHEKVofPhyXpqjVz2bYxsRbdnFBWeBJuSzVtvQ5KJs"
+      },
+      {
+        "block_time_ms": 1795293063515,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "c391f5d529412d5e4bbfb3deaf36387d348fe9db32804a523b352e2dc2df0d3b",
+        "seq": 248,
+        "tx": "2MyELBkfUUYU2s1Hc9SxHHcPtAsL3r2EH1v8xY3ohPwc"
+      },
+      {
+        "block_time_ms": 1795285723590,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "df135f1e7def66a2e79f7eb4d2991f983ae2968592f84eded92c4df2fb9ad42b",
+        "seq": 247,
+        "tx": "GC7AfzPbk7gnvRy3UrwRaskNTem17LVmTvPhoWKeHJL9"
+      },
+      {
+        "block_time_ms": 1795278381732,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "fc40a8e6561da626cbdf35cb7c228fab2ef835f7175ead29917079a04edf81f8",
+        "seq": 246,
+        "tx": "EBQygrHLut2cJKvLzbftWk7FuB6sRLyK5BKwXqXRjs8i"
+      },
+      {
+        "block_time_ms": 1795271035390,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "9dca35ceb17e508e90f1e09854db0a202dca407275f18911ffa372d8ece307f2",
+        "seq": 245,
+        "tx": "CxbZgaDTNmtgyLYMvqFbSJADBayjH2UyAwdoarUnPWKX"
+      },
+      {
+        "block_time_ms": 1795263715611,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "509979bc9c4e908a93835f33a5a59bc6ff0839577334727e35cb8730bf1a961e",
+        "seq": 244,
+        "tx": "F7DXU12fpLFVSnCpq6Wrm8GDgwfnBv4Sri4nLUubYUnv"
+      },
+      {
+        "block_time_ms": 1795256355538,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "a4715215dfddad160cd51213a05f8e1a5b498dc51fcb1afdc6d96bc69ea96010",
+        "seq": 243,
+        "tx": "BHLUkAwS8RZoqjiY44awnYHtmvq9Pk58MsQK2xaAZFEG"
+      },
+      {
+        "block_time_ms": 1795249001279,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "bbb9a43ffe501f0fedc6e4e5c802a7e8cc47297125e896fa301eca5c788a60d9",
+        "seq": 242,
+        "tx": "6uWzv1H9kG1FKgDtN8a3FCZFPQaihGCdaRAhake5ezRp"
+      },
+      {
+        "block_time_ms": 1795241668069,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "1bcbfbf494e31a8da0c2da8fb088bd51601da068a2fa86c7a3a4bcc1979bd056",
+        "seq": 241,
+        "tx": "4Ww4koRNbzJHve9vM3G6F4L2AmFopCWyZL9JQ9yxM1hU"
+      },
+      {
+        "block_time_ms": 1795234348783,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "faadd3b25921a22c7287b5c564af212f6658dfa13533d66012d649cbe743ca61",
+        "seq": 240,
+        "tx": "AQgr99DvLbQ2c6CCNs23rqobcbWsC9hDhizLnpPs3Zjh"
+      },
+      {
+        "block_time_ms": 1795227022924,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "fd715cb6c43d4035ca25c7632b4cc0e130163f4a3b49bb98e5b850c6b313fc50",
+        "seq": 239,
+        "tx": "4muXCm3vR17CGzzS9MbZMy2TVKNyq7bSUEifgu2Q4Y93"
+      },
+      {
+        "block_time_ms": 1795219711312,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "358549e9fa45adb899d267ae67e4dbd1f50c18efcc0729d64cb6728ff32f0b35",
+        "seq": 238,
+        "tx": "4KMBP9DKpEAKVp6hbYsMUVkLAboVpP9FyGLBjzdQgai1"
+      },
+      {
+        "block_time_ms": 1795212396598,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "e320fc191877ccb6c36a83a73fea7cbb5d9721a3de7cf25c32523e782d40806b",
+        "seq": 237,
+        "tx": "6gCaMBTXzsZ5Wsr1dw796pkTQaCTqjVqQjecPtNC6TuS"
+      },
+      {
+        "block_time_ms": 1795205078721,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "a52e31222f84f1145d3da489e98376f871f6143c503e5f6827f911bfce976e72",
+        "seq": 236,
+        "tx": "6bbKUPqHVqdcUVStN8w7UhYMZDkbf8SmWdcBuzu4uPga"
+      },
+      {
+        "block_time_ms": 1795197760592,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "ba134e44816b508f98cb61eed85ae3955d389f830f20d6f95c96e7714b7bf2aa",
+        "seq": 235,
+        "tx": "FgMUfDNurGAkwRBsea45K8XUafCUno5un8Cy51rGRxXU"
+      },
+      {
+        "block_time_ms": 1795190449982,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "0945f37f5d0ed9fd9a6cbd6871432f9120a9f76dfc55faf5abcc120382414c60",
+        "seq": 234,
+        "tx": "J5HxAJngZoDQEbH12mUKEYx9sGK1CeWAADn4t6jPUn6M"
+      },
+      {
+        "block_time_ms": 1795183083772,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "489925b6aa1ae09aefc5640fe40425812c5370f51e5c1909c0855e17bc05976f",
+        "seq": 233,
+        "tx": "JCYhZgEN8YoppnFHREAhpAL5wKAkpo1nPu6unaZ2jNdy"
+      },
+      {
+        "block_time_ms": 1795075286279,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "92ba771e6dd5d3e77845ae96878e7209bcb85c77f0f85e975392a73491127440",
+        "seq": 232,
+        "tx": "GoHQaZSf26wCU7VKbY3T3YwUGzU6EYysE9TtxNHYXieK"
+      },
+      {
+        "block_time_ms": 1795067918988,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "e1c35a63f33b0b563b03b4634042540ebc141c6a67e7a0fe93ea82326006717a",
+        "seq": 231,
+        "tx": "HJvq9mtYUwtaHchGVSMBvDiik1H8wovTdZAXqmf8m9NR"
+      },
+      {
+        "block_time_ms": 1795060442708,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "14b422d890f23a77fcfd63440295a581bc20fd12cda2433dcbc3a8cf2f20a947",
+        "seq": 230,
+        "tx": "4k6WkfcQzgXgoRiLaihTijG4ZZB5eFEvJDEMAQ4JLXDx"
+      },
+      {
+        "block_time_ms": 1795053076482,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "f2c4208936d4731890ef63141a5763a96b538d7e043caf42e797324f6da43027",
+        "seq": 229,
+        "tx": "FxHmQW4uo4c1fN9HBFTqCC9iQnPTSDzQAq3XCSdgDXCU"
+      },
+      {
+        "block_time_ms": 1795045710222,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "66c8971831a0d7725b33ff539290141ead1d4ac1f0c6427f4ec0586d687a1142",
+        "seq": 228,
+        "tx": "Hkq67LsAazkjFw9aY9ghV71CKfq3nSqqSJyW9ByXdrTL"
+      },
+      {
+        "block_time_ms": 1795038383830,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "25af3ad5469e8bc2ac91520188dae3ce1c9664ac9f21bc41e975265ee8180d15",
+        "seq": 227,
+        "tx": "fxsy1bG6sgopf6xEaXUvUoSDQ3XwkuG4k4DpjfVSQKA"
+      },
+      {
+        "block_time_ms": 1795031048349,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "56ff4efe314ffd1ab99fa99a35ea3c7ba47ac18ee031ba81eb29b328b49ed81c",
+        "seq": 226,
+        "tx": "DtYgEMXjKH4ULKD7qZ9pPkJSspXV5R9cDNQzBNwqvVqB"
+      },
+      {
+        "block_time_ms": 1795023723569,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "0a099f5e3a478245a7beaab7808168c8cd8253116693dc7fc7cde5844f56336d",
+        "seq": 225,
+        "tx": "4jrVHtW6b2qn4awPcdY6ZBiH6jjJJR3wGJzKkmAUpdJV"
+      },
+      {
+        "block_time_ms": 1795016278985,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "d4d597766f4221c7dcfa89385ae2a127aba75d59f2d8220c11aab8d5d326b402",
+        "seq": 224,
+        "tx": "JBHwtPSxGDCrXyy8zT1HbyU4yMs72uyb73j19p5PXoak"
+      },
+      {
+        "block_time_ms": 1795008756909,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "d7085e254918e73b312c0d6416ce9f8bbad7d4cc2ad9a303507822b27133501f",
+        "seq": 223,
+        "tx": "FuABbc2QiGgKSoJK9Mg2jKcZtaMLvWkfK59y8eWjYD1w"
+      },
+      {
+        "block_time_ms": 1795001220290,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "dcdb8a183cd11952b60753ac7afb1a5863e8891df36933b0131f091acde67dee",
+        "seq": 222,
+        "tx": "ENqD3uaWVckyNucbfRZgdUDvQ8BDPCxmjRfEAw5Xx54B"
+      },
+      {
+        "block_time_ms": 1794993883734,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "bf421f3085d0fab18813ac033960ed414eef18231e787701cf04b5b6701b6aac",
+        "seq": 221,
+        "tx": "HkZEXvWyxvRTaNcFXVq6iHaEqMenR3BomkvzgV29ChgK"
+      },
+      {
+        "block_time_ms": 1794986523525,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "a21d72a4c67bce2782e2b2593177336b56bc8d85386ae4a0e74f7579350be84f",
+        "seq": 220,
+        "tx": "G6SJd3G3qmr57nBtS4mnNMarUV1audS4YNoT8SdyTLWz"
+      },
+      {
+        "block_time_ms": 1794979178388,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "6ea5ffb9fccb6ec946a7ea6a1b064e46c847820cf5c62b14da60dabbe10b0346",
+        "seq": 219,
+        "tx": "ErepeUY19KWRzdxsJaQcS1KyJyrMkiqKEdW3Fb8m5yUx"
+      },
+      {
+        "block_time_ms": 1794971792337,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "20eed7c3667bff5058cb856aa0362cb93b4eb965f4cb43901d5cf2ae927bd020",
+        "seq": 218,
+        "tx": "ANrduUo2ZaU7uGJzbNphPvLEqacVTwsgnnWum9tQSQQP"
+      },
+      {
+        "block_time_ms": 1794964430070,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "d1cc8528a12111569be7b1f1a580b8fa89892c43ab2c79180626a5e976163b4d",
+        "seq": 217,
+        "tx": "H2xstnJfKaEVn5JQZfafwxvk4uKQp5Zx7AKGQ6rts4Nu"
+      },
+      {
+        "block_time_ms": 1794957069336,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "c0919a612910d94c2c0ac532b2db1b20a9934acdff27d2328ecf448c97e42e28",
+        "seq": 216,
+        "tx": "FjjX3NFpKKgM2EKC9rVbGsdonPp4EAFef4AVH9igfPY5"
+      },
+      {
+        "block_time_ms": 1794949739317,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "40612ffcb4c01bc7fde2be33ae01904b44adb924055536c94953e6becc7c3a6e",
+        "seq": 215,
+        "tx": "kgdo8PbJFk9RYPVhPf6AGVKRh8HVegZJrGeZ32Ko31b"
+      },
+      {
+        "block_time_ms": 1794942392250,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "4f1f0633735041291354b0035491237f1590906fa80a4427b7a29e2ec2c16d3c",
+        "seq": 214,
+        "tx": "92n9Z1AfvP4bQZ9utUxNDHzCs58nKCquekkqjocRqhJJ"
+      },
+      {
+        "block_time_ms": 1794935062181,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "950aa29f8f1ef424f978d9e67f282b5007dd63d34dbbed81743871027be37cd1",
+        "seq": 213,
+        "tx": "HomDMCzhGhBKtwfAcCQJv8KoSeBY4tEt4beSCUp6bByq"
+      },
+      {
+        "block_time_ms": 1794927726838,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "b3c9481d30f023c99cd546171ad3d3d92325054783178f931e08f89eb39464f8",
+        "seq": 212,
+        "tx": "892t51hdC66gWhQ8y6orEKyqBqpXAwawfWqCS3rm9xtZ"
+      },
+      {
+        "block_time_ms": 1794920264986,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "a57c1f781fef8da68f975392f2236dcf9f9961734bd39c674f9ac9839ae8dd73",
+        "seq": 211,
+        "tx": "2mcfdE3yGFmFyjeQF9vQ39q9eu1po7jvHJNV1XVj6oGd"
+      },
+      {
+        "block_time_ms": 1794912868478,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "2c707cbce24dcefef9404604d1b0923924712dbaa6697fe51c983293a08ad25c",
+        "seq": 210,
+        "tx": "Urxh8nAy8dKJZ36qJ26g9Vz9gnWUyaTYGUBnT4h68yt"
+      },
+      {
+        "block_time_ms": 1794905512074,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "158d2ed134c72511260ff14650af79bf66005d554bd1cef81eecfd7f24b32f3a",
+        "seq": 209,
+        "tx": "CGoH7Zeabo1MQ5vf6QtTjoX9BCEoXtjdMuYWHzwSwdyv"
+      },
+      {
+        "block_time_ms": 1794898144885,
+        "event": "skip",
+        "in_season": true,
+        "note": "hold",
+        "on_schedule": null,
+        "receipt_hash": "e9da1e0388a943a66bb90b4b510661ddc4ac86cc0dc1f310bcadefeef91f286f",
+        "seq": 208,
+        "tx": "8qHSG1Sr8MTiTLnVLejVoTCQLjiDi5f3fHcT24KrTBJc"
+      },
       {
         "block_time_ms": 1794890796107,
         "event": "skip",
@@ -2253,13 +2673,13 @@
     ],
     "description": "A self-hosted model with no attestation: harness and model are the operator's word.",
     "end": {
-      "price": 3.271,
-      "value_usd": 2.40037996
+      "price": 2.897,
+      "value_usd": 2.25139636
     },
-    "events_sha256": "1d0b5b1a65bbce46d066aed5fb2cbfe2d597216c21cc9bc4ff6945cb69ae8baa",
-    "funded_twr": -0.26028946,
+    "events_sha256": "1af54e1db231e3ae66a48386ac419ab11caccb58a6a4e84b3e40a4e22b5e4dc7",
+    "funded_twr": -0.34486658,
     "harness": "Sledgit runner",
-    "hold_twr": -0.13144951,
+    "hold_twr": -0.17367464,
     "id": "tn-qwen25-14b-local",
     "inactive": false,
     "kind": "arena",
@@ -2275,15 +2695,15 @@
       "status": "genuine"
     },
     "range95": {
-      "hi": -0.68451727,
-      "lo": -0.76104034,
-      "n": 443
+      "hi": -0.68777307,
+      "lo": -0.76532775,
+      "n": 558
     },
     "ranked": true,
     "refusals_by_code": {},
     "season_seqs": [
       1,
-      207
+      249
     ],
     "series": [
       {
@@ -4987,25 +5407,715 @@
         "value": 0.52884606
       },
       {
-        "hold": 1.92036513,
-        "stake": 1.92225143,
-        "t": 1794891960000,
-        "value": 0.52727102
+        "hold": 1.91437413,
+        "stake": 1.91625035,
+        "t": 1794895200000,
+        "value": 0.52517096
+      },
+      {
+        "hold": 1.90963125,
+        "stake": 1.91150064,
+        "t": 1794898800000,
+        "value": 0.52350841
+      },
+      {
+        "hold": 1.91786888,
+        "stake": 1.91976157,
+        "t": 1794902400000,
+        "value": 0.52639599
+      },
+      {
+        "hold": 1.91162825,
+        "stake": 1.9135106,
+        "t": 1794906000000,
+        "value": 0.52420843
+      },
+      {
+        "hold": 1.90988088,
+        "stake": 1.9117633,
+        "t": 1794909600000,
+        "value": 0.52359591
+      },
+      {
+        "hold": 1.90189288,
+        "stake": 1.90376075,
+        "t": 1794913200000,
+        "value": 0.52079583
+      },
+      {
+        "hold": 1.92435913,
+        "stake": 1.92628381,
+        "t": 1794916800000,
+        "value": 0.52867106
+      },
+      {
+        "hold": 1.92236213,
+        "stake": 1.92428634,
+        "t": 1794920400000,
+        "value": 0.52797104
+      },
+      {
+        "hold": 1.91687038,
+        "stake": 1.91878587,
+        "t": 1794924000000,
+        "value": 0.52604598
+      },
+      {
+        "hold": 1.91162825,
+        "stake": 1.91353555,
+        "t": 1794927600000,
+        "value": 0.52420843
+      },
+      {
+        "hold": 1.89590187,
+        "stake": 1.89777612,
+        "t": 1794931200000,
+        "value": 0.51869577
+      },
+      {
+        "hold": 1.89090938,
+        "stake": 1.89277586,
+        "t": 1794934800000,
+        "value": 0.51694572
+      },
+      {
+        "hold": 1.89565225,
+        "stake": 1.89753406,
+        "t": 1794938400000,
+        "value": 0.51860826
+      },
+      {
+        "hold": 1.89290638,
+        "stake": 1.89478572,
+        "t": 1794942000000,
+        "value": 0.51764574
+      },
+      {
+        "hold": 1.90139363,
+        "stake": 1.90329729,
+        "t": 1794945600000,
+        "value": 0.52062082
+      },
+      {
+        "hold": 1.91587188,
+        "stake": 1.91781428,
+        "t": 1794949200000,
+        "value": 0.52569597
+      },
+      {
+        "hold": 1.9241095,
+        "stake": 1.92607583,
+        "t": 1794952800000,
+        "value": 0.52858356
+      },
+      {
+        "hold": 1.93334562,
+        "stake": 1.93533837,
+        "t": 1794956400000,
+        "value": 0.53182115
+      },
+      {
+        "hold": 1.95156825,
+        "stake": 1.95360914,
+        "t": 1794960000000,
+        "value": 0.53820884
+      },
+      {
+        "hold": 1.95156825,
+        "stake": 1.9536135,
+        "t": 1794963600000,
+        "value": 0.53820884
+      },
+      {
+        "hold": 1.94133363,
+        "stake": 1.9433585,
+        "t": 1794967200000,
+        "value": 0.53462123
+      },
+      {
+        "hold": 1.94358025,
+        "stake": 1.94561488,
+        "t": 1794970800000,
+        "value": 0.53540876
+      },
+      {
+        "hold": 1.94932163,
+        "stake": 1.95137452,
+        "t": 1794974400000,
+        "value": 0.53742132
+      },
+      {
+        "hold": 1.9460765,
+        "stake": 1.94812585,
+        "t": 1794978000000,
+        "value": 0.53628378
+      },
+      {
+        "hold": 1.95331563,
+        "stake": 1.95538696,
+        "t": 1794981600000,
+        "value": 0.53882136
+      },
+      {
+        "hold": 1.947075,
+        "stake": 1.94913546,
+        "t": 1794985200000,
+        "value": 0.53663379
+      },
+      {
+        "hold": 1.94532763,
+        "stake": 1.94738815,
+        "t": 1794988800000,
+        "value": 0.53602127
+      },
+      {
+        "hold": 1.939087,
+        "stake": 1.94113655,
+        "t": 1794992400000,
+        "value": 0.53383371
+      },
+      {
+        "hold": 1.93983588,
+        "stake": 1.94189156,
+        "t": 1794996000000,
+        "value": 0.53409622
+      },
+      {
+        "hold": 1.93758925,
+        "stake": 1.93964371,
+        "t": 1794999600000,
+        "value": 0.53330869
+      },
+      {
+        "hold": 1.9400855,
+        "stake": 1.94215042,
+        "t": 1795003200000,
+        "value": 0.53418372
+      },
+      {
+        "hold": 1.93559225,
+        "stake": 1.93765035,
+        "t": 1795006800000,
+        "value": 0.53260867
+      },
+      {
+        "hold": 1.93659075,
+        "stake": 1.93865561,
+        "t": 1795010400000,
+        "value": 0.53295868
+      },
+      {
+        "hold": 1.93084938,
+        "stake": 1.93290426,
+        "t": 1795014000000,
+        "value": 0.53094613
+      },
+      {
+        "hold": 1.90538763,
+        "stake": 1.90738337,
+        "t": 1795017600000,
+        "value": 0.52202086
+      },
+      {
+        "hold": 1.90663575,
+        "stake": 1.90863874,
+        "t": 1795021200000,
+        "value": 0.52245838
+      },
+      {
+        "hold": 1.91587188,
+        "stake": 1.91790209,
+        "t": 1795024800000,
+        "value": 0.52569597
+      },
+      {
+        "hold": 1.91936663,
+        "stake": 1.92140978,
+        "t": 1795028400000,
+        "value": 0.52692101
+      },
+      {
+        "hold": 1.91187788,
+        "stake": 1.91390643,
+        "t": 1795032000000,
+        "value": 0.52429593
+      },
+      {
+        "hold": 1.92086438,
+        "stake": 1.92291969,
+        "t": 1795035600000,
+        "value": 0.52744602
+      },
+      {
+        "hold": 1.91562225,
+        "stake": 1.91766856,
+        "t": 1795039200000,
+        "value": 0.52560847
+      },
+      {
+        "hold": 1.91038013,
+        "stake": 1.91241738,
+        "t": 1795042800000,
+        "value": 0.52377092
+      },
+      {
+        "hold": 1.92835313,
+        "stake": 1.93044002,
+        "t": 1795046400000,
+        "value": 0.5300711
+      },
+      {
+        "hold": 1.93459375,
+        "stake": 1.93670072,
+        "t": 1795050000000,
+        "value": 0.53225866
+      },
+      {
+        "hold": 1.929102,
+        "stake": 1.93119929,
+        "t": 1795053600000,
+        "value": 0.53033361
+      },
+      {
+        "hold": 1.93534263,
+        "stake": 1.93746006,
+        "t": 1795057200000,
+        "value": 0.53252117
+      },
+      {
+        "hold": 1.949072,
+        "stake": 1.95122875,
+        "t": 1795060800000,
+        "value": 0.53733381
+      },
+      {
+        "hold": 1.95830813,
+        "stake": 1.96049284,
+        "t": 1795064400000,
+        "value": 0.54057141
+      },
+      {
+        "hold": 1.94832313,
+        "stake": 1.95048666,
+        "t": 1795068000000,
+        "value": 0.5370713
+      },
+      {
+        "hold": 1.95755925,
+        "stake": 1.95975084,
+        "t": 1795071600000,
+        "value": 0.5403089
+      },
+      {
+        "hold": 1.9600555,
+        "stake": 1.96225791,
+        "t": 1795075200000,
+        "value": 0.54118393
+      },
+      {
+        "hold": 1.96379988,
+        "stake": 1.96601635,
+        "t": 1795078800000,
+        "value": 0.54249646
+      },
+      {
+        "hold": 1.95456375,
+        "stake": 1.9567608,
+        "t": 1795082400000,
+        "value": 0.53925887
+      },
+      {
+        "hold": 1.95056975,
+        "stake": 1.95276084,
+        "t": 1795086000000,
+        "value": 0.53785883
+      },
+      {
+        "hold": 1.9540645,
+        "stake": 1.95626901,
+        "t": 1795089600000,
+        "value": 0.53908386
+      },
+      {
+        "hold": 1.95356525,
+        "stake": 1.95577285,
+        "t": 1795093200000,
+        "value": 0.53890886
+      },
+      {
+        "hold": 1.95231713,
+        "stake": 1.95452585,
+        "t": 1795096800000,
+        "value": 0.53847135
+      },
+      {
+        "hold": 1.94183288,
+        "stake": 1.94401862,
+        "t": 1795100400000,
+        "value": 0.53479624
+      },
+      {
+        "hold": 1.921114,
+        "stake": 1.92324991,
+        "t": 1795104000000,
+        "value": 0.52753353
+      },
+      {
+        "hold": 1.91986588,
+        "stake": 1.92200273,
+        "t": 1795107600000,
+        "value": 0.52709601
+      },
+      {
+        "hold": 1.92086438,
+        "stake": 1.92300805,
+        "t": 1795111200000,
+        "value": 0.52744602
+      },
+      {
+        "hold": 1.92161325,
+        "stake": 1.9237631,
+        "t": 1795114800000,
+        "value": 0.52770853
+      },
+      {
+        "hold": 1.92336063,
+        "stake": 1.92551929,
+        "t": 1795118400000,
+        "value": 0.52832105
+      },
+      {
+        "hold": 1.913126,
+        "stake": 1.91526188,
+        "t": 1795122000000,
+        "value": 0.52473344
+      },
+      {
+        "hold": 1.89590187,
+        "stake": 1.89799637,
+        "t": 1795125600000,
+        "value": 0.51869577
+      },
+      {
+        "hold": 1.903141,
+        "stake": 1.90525876,
+        "t": 1795129200000,
+        "value": 0.52123334
+      },
+      {
+        "hold": 1.90488838,
+        "stake": 1.90701489,
+        "t": 1795132800000,
+        "value": 0.52184586
+      },
+      {
+        "hold": 1.90289138,
+        "stake": 1.9050167,
+        "t": 1795136400000,
+        "value": 0.52114584
+      },
+      {
+        "hold": 1.87368525,
+        "stake": 1.87573686,
+        "t": 1795140000000,
+        "value": 0.51090804
+      },
+      {
+        "hold": 1.87168825,
+        "stake": 1.87373849,
+        "t": 1795143600000,
+        "value": 0.51020802
+      },
+      {
+        "hold": 1.865198,
+        "stake": 1.86723483,
+        "t": 1795147200000,
+        "value": 0.50793295
+      },
+      {
+        "hold": 1.8562115,
+        "stake": 1.85822817,
+        "t": 1795150800000,
+        "value": 0.50478286
+      },
+      {
+        "hold": 1.86594688,
+        "stake": 1.86799356,
+        "t": 1795154400000,
+        "value": 0.50819546
+      },
+      {
+        "hold": 1.86694538,
+        "stake": 1.86899867,
+        "t": 1795158000000,
+        "value": 0.50854547
+      },
+      {
+        "hold": 1.86345063,
+        "stake": 1.86549843,
+        "t": 1795161600000,
+        "value": 0.50732043
+      },
+      {
+        "hold": 1.85496338,
+        "stake": 1.85699217,
+        "t": 1795165200000,
+        "value": 0.50434535
+      },
+      {
+        "hold": 1.85271675,
+        "stake": 1.85474334,
+        "t": 1795168800000,
+        "value": 0.50355782
+      },
+      {
+        "hold": 1.85646113,
+        "stake": 1.85850172,
+        "t": 1795172400000,
+        "value": 0.50487036
+      },
+      {
+        "hold": 1.8462265,
+        "stake": 1.84824317,
+        "t": 1795176000000,
+        "value": 0.50128276
+      },
+      {
+        "hold": 1.84073475,
+        "stake": 1.8427403,
+        "t": 1795179600000,
+        "value": 0.4993577
+      },
+      {
+        "hold": 1.84597687,
+        "stake": 1.84800051,
+        "t": 1795183200000,
+        "value": 0.50119525
+      },
+      {
+        "hold": 1.84897238,
+        "stake": 1.85100802,
+        "t": 1795186800000,
+        "value": 0.50224528
+      },
+      {
+        "hold": 1.81477375,
+        "stake": 1.81671963,
+        "t": 1795190400000,
+        "value": 0.49025743
+      },
+      {
+        "hold": 1.81477375,
+        "stake": 1.81672329,
+        "t": 1795194000000,
+        "value": 0.49025743
+      },
+      {
+        "hold": 1.80453913,
+        "stake": 1.80646421,
+        "t": 1795197600000,
+        "value": 0.48666983
+      },
+      {
+        "hold": 1.8162715,
+        "stake": 1.81823248,
+        "t": 1795201200000,
+        "value": 0.49078245
+      },
+      {
+        "hold": 1.81177825,
+        "stake": 1.81373051,
+        "t": 1795204800000,
+        "value": 0.4892074
+      },
+      {
+        "hold": 1.79804888,
+        "stake": 1.79996685,
+        "t": 1795208400000,
+        "value": 0.48439476
+      },
+      {
+        "hold": 1.81252713,
+        "stake": 1.81448875,
+        "t": 1795212000000,
+        "value": 0.48946991
+      },
+      {
+        "hold": 1.82101438,
+        "stake": 1.82300319,
+        "t": 1795215600000,
+        "value": 0.492445
+      },
+      {
+        "hold": 1.81552262,
+        "stake": 1.81749988,
+        "t": 1795219200000,
+        "value": 0.49051994
+      },
+      {
+        "hold": 1.80703538,
+        "stake": 1.80899267,
+        "t": 1795222800000,
+        "value": 0.48754485
+      },
+      {
+        "hold": 1.803291,
+        "stake": 1.80524147,
+        "t": 1795226400000,
+        "value": 0.48623232
+      },
+      {
+        "hold": 1.78706538,
+        "stake": 1.78897412,
+        "t": 1795230000000,
+        "value": 0.48054465
+      },
+      {
+        "hold": 1.76784425,
+        "stake": 1.76970272,
+        "t": 1795233600000,
+        "value": 0.47380695
+      },
+      {
+        "hold": 1.75586225,
+        "stake": 1.75769054,
+        "t": 1795237200000,
+        "value": 0.46960683
+      },
+      {
+        "hold": 1.74912238,
+        "stake": 1.75093509,
+        "t": 1795240800000,
+        "value": 0.46724426
+      },
+      {
+        "hold": 1.78182325,
+        "stake": 1.78373132,
+        "t": 1795244400000,
+        "value": 0.4787071
+      },
+      {
+        "hold": 1.77308638,
+        "stake": 1.7749733,
+        "t": 1795248000000,
+        "value": 0.47564451
+      },
+      {
+        "hold": 1.7763315,
+        "stake": 1.77823104,
+        "t": 1795251600000,
+        "value": 0.47678204
+      },
+      {
+        "hold": 1.785318,
+        "stake": 1.78724644,
+        "t": 1795255200000,
+        "value": 0.47993213
+      },
+      {
+        "hold": 1.791309,
+        "stake": 1.79325793,
+        "t": 1795258800000,
+        "value": 0.48203219
+      },
+      {
+        "hold": 1.80104438,
+        "stake": 1.8030245,
+        "t": 1795262400000,
+        "value": 0.48544479
+      },
+      {
+        "hold": 1.8022925,
+        "stake": 1.80427977,
+        "t": 1795266000000,
+        "value": 0.48588231
+      },
+      {
+        "hold": 1.83249713,
+        "stake": 1.83457408,
+        "t": 1795269600000,
+        "value": 0.49647012
+      },
+      {
+        "hold": 1.82950163,
+        "stake": 1.83157378,
+        "t": 1795273200000,
+        "value": 0.49542008
+      },
+      {
+        "hold": 1.81652113,
+        "stake": 1.81855989,
+        "t": 1795276800000,
+        "value": 0.49086995
+      },
+      {
+        "hold": 1.81727,
+        "stake": 1.81931458,
+        "t": 1795280400000,
+        "value": 0.49113246
+      },
+      {
+        "hold": 1.81252713,
+        "stake": 1.81456176,
+        "t": 1795284000000,
+        "value": 0.48946991
+      },
+      {
+        "hold": 1.815273,
+        "stake": 1.81731919,
+        "t": 1795287600000,
+        "value": 0.49043244
+      },
+      {
+        "hold": 1.82176325,
+        "stake": 1.8238318,
+        "t": 1795291200000,
+        "value": 0.49270751
+      },
+      {
+        "hold": 1.82850313,
+        "stake": 1.83059483,
+        "t": 1795294800000,
+        "value": 0.49507007
+      },
+      {
+        "hold": 1.827255,
+        "stake": 1.82934683,
+        "t": 1795298400000,
+        "value": 0.49463256
+      },
+      {
+        "hold": 1.8242595,
+        "stake": 1.82634638,
+        "t": 1795302000000,
+        "value": 0.49358253
+      },
+      {
+        "hold": 1.82600688,
+        "stake": 1.82810254,
+        "t": 1795305600000,
+        "value": 0.49419505
+      },
+      {
+        "hold": 1.82700538,
+        "stake": 1.8291058,
+        "t": 1795307400000,
+        "value": 0.49454506
       }
     ],
-    "stake_twr": -0.13059637,
+    "stake_twr": -0.17272465,
     "start": {
       "price": 4.422,
       "time_ms": 1793274758778,
       "value_usd": 2.211
     },
     "strategy_sha256": "8ad6f472f89b29c8aa433bc1943575f737e2a0540df020cafec30af2b384d852",
-    "twr": -0.76152374,
+    "twr": -0.77632517,
     "unranked_reason": null,
-    "vs_funded": -0.67760867,
-    "vs_hold": -0.72543189,
-    "vs_hold_after_gas": -0.7519743,
-    "vs_stake": -0.72570133
+    "vs_funded": -0.65858125,
+    "vs_hold": -0.72931385,
+    "vs_hold_after_gas": -0.7582862,
+    "vs_stake": -0.72962468
   },
   "events": [
     {
@@ -7741,6 +8851,510 @@
       "event": "skip",
       "receipt_id": "Hws1yWPA7kGmTvxvmXvJ7aG6YF4YT4vdLS4PAeturQzA",
       "tx": "5yJASrQE6KMGTg5LwUmdZrg9ccgDAzfBw2dgZq1pQG97"
+    },
+    {
+      "block_height": 278061674,
+      "block_time_ms": 1794898144885,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "e9da1e0388a943a66bb90b4b510661ddc4ac86cc0dc1f310bcadefeef91f286f",
+        "seq": 208
+      },
+      "event": "skip",
+      "receipt_id": "H97BSccWHa3N7YcgzzrozR3MihtR7P5FbapnMUcK8TAA",
+      "tx": "8qHSG1Sr8MTiTLnVLejVoTCQLjiDi5f3fHcT24KrTBJc"
+    },
+    {
+      "block_height": 278072071,
+      "block_time_ms": 1794905512074,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "158d2ed134c72511260ff14650af79bf66005d554bd1cef81eecfd7f24b32f3a",
+        "seq": 209
+      },
+      "event": "skip",
+      "receipt_id": "GFXaVpx5ZnNHxtvaMjB97N3iFkTqpZrTpLZQzW6R3ktP",
+      "tx": "CGoH7Zeabo1MQ5vf6QtTjoX9BCEoXtjdMuYWHzwSwdyv"
+    },
+    {
+      "block_height": 278084483,
+      "block_time_ms": 1794912868478,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "2c707cbce24dcefef9404604d1b0923924712dbaa6697fe51c983293a08ad25c",
+        "seq": 210
+      },
+      "event": "skip",
+      "receipt_id": "4ffcEtjppfgNiSHK75asE3kxGBmzdYWbAUsx4JJ18HSr",
+      "tx": "Urxh8nAy8dKJZ36qJ26g9Vz9gnWUyaTYGUBnT4h68yt"
+    },
+    {
+      "block_height": 278097108,
+      "block_time_ms": 1794920264986,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "a57c1f781fef8da68f975392f2236dcf9f9961734bd39c674f9ac9839ae8dd73",
+        "seq": 211
+      },
+      "event": "skip",
+      "receipt_id": "EYWYWmbXb6vn1iZDWMvWfjUMDHRyZe9xn9YznTd7v34m",
+      "tx": "2mcfdE3yGFmFyjeQF9vQ39q9eu1po7jvHJNV1XVj6oGd"
+    },
+    {
+      "block_height": 278109794,
+      "block_time_ms": 1794927726838,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "b3c9481d30f023c99cd546171ad3d3d92325054783178f931e08f89eb39464f8",
+        "seq": 212
+      },
+      "event": "skip",
+      "receipt_id": "5jjfTGV5bWgjyqpyMwPVH4rqej97fE8BbyNcSZksD41w",
+      "tx": "892t51hdC66gWhQ8y6orEKyqBqpXAwawfWqCS3rm9xtZ"
+    },
+    {
+      "block_height": 278122402,
+      "block_time_ms": 1794935062181,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "950aa29f8f1ef424f978d9e67f282b5007dd63d34dbbed81743871027be37cd1",
+        "seq": 213
+      },
+      "event": "skip",
+      "receipt_id": "7CViWjaCjVBoMBt67qWhU2ZmESAJNxZVMUqkxedu3Po9",
+      "tx": "HomDMCzhGhBKtwfAcCQJv8KoSeBY4tEt4beSCUp6bByq"
+    },
+    {
+      "block_height": 278134838,
+      "block_time_ms": 1794942392250,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "4f1f0633735041291354b0035491237f1590906fa80a4427b7a29e2ec2c16d3c",
+        "seq": 214
+      },
+      "event": "skip",
+      "receipt_id": "HCTMbVr3hJoi6ZmoByz2Vc5QrkKaAFS66HrEPHEbj7Ai",
+      "tx": "92n9Z1AfvP4bQZ9utUxNDHzCs58nKCquekkqjocRqhJJ"
+    },
+    {
+      "block_height": 278147275,
+      "block_time_ms": 1794949739317,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "40612ffcb4c01bc7fde2be33ae01904b44adb924055536c94953e6becc7c3a6e",
+        "seq": 215
+      },
+      "event": "skip",
+      "receipt_id": "AZqNXQmxNr6hF9f6ZasLWA5MxsvcMU7aiFKH5xLKmNAH",
+      "tx": "kgdo8PbJFk9RYPVhPf6AGVKRh8HVegZJrGeZ32Ko31b"
+    },
+    {
+      "block_height": 278159631,
+      "block_time_ms": 1794957069336,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "c0919a612910d94c2c0ac532b2db1b20a9934acdff27d2328ecf448c97e42e28",
+        "seq": 216
+      },
+      "event": "skip",
+      "receipt_id": "7rRcyDVim6Rra7YhyE9LPN3UU1d2xhkkYPTZ73MQkkpc",
+      "tx": "FjjX3NFpKKgM2EKC9rVbGsdonPp4EAFef4AVH9igfPY5"
+    },
+    {
+      "block_height": 278172138,
+      "block_time_ms": 1794964430070,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "d1cc8528a12111569be7b1f1a580b8fa89892c43ab2c79180626a5e976163b4d",
+        "seq": 217
+      },
+      "event": "skip",
+      "receipt_id": "95b7QtfYBFNBHgWu2FpCQGskBpq5Y8qndwRThPyibfgt",
+      "tx": "H2xstnJfKaEVn5JQZfafwxvk4uKQp5Zx7AKGQ6rts4Nu"
+    },
+    {
+      "block_height": 278184601,
+      "block_time_ms": 1794971792337,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "20eed7c3667bff5058cb856aa0362cb93b4eb965f4cb43901d5cf2ae927bd020",
+        "seq": 218
+      },
+      "event": "skip",
+      "receipt_id": "ASXEqRBfRdyX3Z5MFcizS41gNHeVikxkKsd5vJ8XdNET",
+      "tx": "ANrduUo2ZaU7uGJzbNphPvLEqacVTwsgnnWum9tQSQQP"
+    },
+    {
+      "block_height": 278197346,
+      "block_time_ms": 1794979178388,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "6ea5ffb9fccb6ec946a7ea6a1b064e46c847820cf5c62b14da60dabbe10b0346",
+        "seq": 219
+      },
+      "event": "skip",
+      "receipt_id": "B8KJFhEbEfpTFpy6FyzAZHXA57ENcREKxU4nsDV4MNZr",
+      "tx": "ErepeUY19KWRzdxsJaQcS1KyJyrMkiqKEdW3Fb8m5yUx"
+    },
+    {
+      "block_height": 278210026,
+      "block_time_ms": 1794986523525,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "a21d72a4c67bce2782e2b2593177336b56bc8d85386ae4a0e74f7579350be84f",
+        "seq": 220
+      },
+      "event": "skip",
+      "receipt_id": "S5wgMk5UoKHm1oG5V7TPt7pgCFWM1ewNgfGo8rDvYEB",
+      "tx": "G6SJd3G3qmr57nBtS4mnNMarUV1audS4YNoT8SdyTLWz"
+    },
+    {
+      "block_height": 278222572,
+      "block_time_ms": 1794993883734,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "bf421f3085d0fab18813ac033960ed414eef18231e787701cf04b5b6701b6aac",
+        "seq": 221
+      },
+      "event": "skip",
+      "receipt_id": "HiyLcmnrMnsYS89nbYZJAAA1eEKmDbUNbwumAdUNLm5m",
+      "tx": "HkZEXvWyxvRTaNcFXVq6iHaEqMenR3BomkvzgV29ChgK"
+    },
+    {
+      "block_height": 278235084,
+      "block_time_ms": 1795001220290,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "dcdb8a183cd11952b60753ac7afb1a5863e8891df36933b0131f091acde67dee",
+        "seq": 222
+      },
+      "event": "skip",
+      "receipt_id": "DZGZAJvKXw3WSCA76v9UgfP1qywop8uc2ebFK9Gb1a1d",
+      "tx": "ENqD3uaWVckyNucbfRZgdUDvQ8BDPCxmjRfEAw5Xx54B"
+    },
+    {
+      "block_height": 278247560,
+      "block_time_ms": 1795008756909,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "d7085e254918e73b312c0d6416ce9f8bbad7d4cc2ad9a303507822b27133501f",
+        "seq": 223
+      },
+      "event": "skip",
+      "receipt_id": "2aUMUAEAW4f884gzs7zdPooHjBXKVHsAfFf2vCMbouXd",
+      "tx": "FuABbc2QiGgKSoJK9Mg2jKcZtaMLvWkfK59y8eWjYD1w"
+    },
+    {
+      "block_height": 278260294,
+      "block_time_ms": 1795016278985,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "d4d597766f4221c7dcfa89385ae2a127aba75d59f2d8220c11aab8d5d326b402",
+        "seq": 224
+      },
+      "event": "skip",
+      "receipt_id": "EjgJ9P4jG5YSt6v76unPUT3Pj8jWe8iZrfGWh62s31Za",
+      "tx": "JBHwtPSxGDCrXyy8zT1HbyU4yMs72uyb73j19p5PXoak"
+    },
+    {
+      "block_height": 278272979,
+      "block_time_ms": 1795023723569,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "0a099f5e3a478245a7beaab7808168c8cd8253116693dc7fc7cde5844f56336d",
+        "seq": 225
+      },
+      "event": "skip",
+      "receipt_id": "7fR8szyxJsE5CNnjjwe2eXLhc6QhnkomeLMP9W7ji8Wh",
+      "tx": "4jrVHtW6b2qn4awPcdY6ZBiH6jjJJR3wGJzKkmAUpdJV"
+    },
+    {
+      "block_height": 278285282,
+      "block_time_ms": 1795031048349,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "56ff4efe314ffd1ab99fa99a35ea3c7ba47ac18ee031ba81eb29b328b49ed81c",
+        "seq": 226
+      },
+      "event": "skip",
+      "receipt_id": "C3JLk6BTbukgCfDFTmr2wXa71ZJ4fLZGSwzjtzh5S6XK",
+      "tx": "DtYgEMXjKH4ULKD7qZ9pPkJSspXV5R9cDNQzBNwqvVqB"
+    },
+    {
+      "block_height": 278297637,
+      "block_time_ms": 1795038383830,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "25af3ad5469e8bc2ac91520188dae3ce1c9664ac9f21bc41e975265ee8180d15",
+        "seq": 227
+      },
+      "event": "skip",
+      "receipt_id": "gKv8CT8aNd2sAkzLoMLR9eLLrKL42JABJXyE2Dq81De",
+      "tx": "fxsy1bG6sgopf6xEaXUvUoSDQ3XwkuG4k4DpjfVSQKA"
+    },
+    {
+      "block_height": 278309793,
+      "block_time_ms": 1795045710222,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "66c8971831a0d7725b33ff539290141ead1d4ac1f0c6427f4ec0586d687a1142",
+        "seq": 228
+      },
+      "event": "skip",
+      "receipt_id": "QwFGWJvdkCKqhrNp7DebmA4wykzRonNeAkBKLdLVvpP",
+      "tx": "Hkq67LsAazkjFw9aY9ghV71CKfq3nSqqSJyW9ByXdrTL"
+    },
+    {
+      "block_height": 278322131,
+      "block_time_ms": 1795053076482,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "f2c4208936d4731890ef63141a5763a96b538d7e043caf42e797324f6da43027",
+        "seq": 229
+      },
+      "event": "skip",
+      "receipt_id": "3FmyGFAMZ8HjXBar8ZnHhZmSBnfCDops5vKWdM3uZ75k",
+      "tx": "FxHmQW4uo4c1fN9HBFTqCC9iQnPTSDzQAq3XCSdgDXCU"
+    },
+    {
+      "block_height": 278334419,
+      "block_time_ms": 1795060442708,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "14b422d890f23a77fcfd63440295a581bc20fd12cda2433dcbc3a8cf2f20a947",
+        "seq": 230
+      },
+      "event": "skip",
+      "receipt_id": "CoVcmeC92kQ4WShWzcjXcAZcZBVTPGoebwZkx5szwe5b",
+      "tx": "4k6WkfcQzgXgoRiLaihTijG4ZZB5eFEvJDEMAQ4JLXDx"
+    },
+    {
+      "block_height": 278347062,
+      "block_time_ms": 1795067918988,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "e1c35a63f33b0b563b03b4634042540ebc141c6a67e7a0fe93ea82326006717a",
+        "seq": 231
+      },
+      "event": "skip",
+      "receipt_id": "4mGdw6YFTSNzBSTwdusSqxASLrZ9JmNBMAUYkHqehvHN",
+      "tx": "HJvq9mtYUwtaHchGVSMBvDiik1H8wovTdZAXqmf8m9NR"
+    },
+    {
+      "block_height": 278359471,
+      "block_time_ms": 1795075286279,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "92ba771e6dd5d3e77845ae96878e7209bcb85c77f0f85e975392a73491127440",
+        "seq": 232
+      },
+      "event": "skip",
+      "receipt_id": "GtRUJAu4cY9aGka5TuzyQ4yNpKnxsXE7D6g9NPf9NuSd",
+      "tx": "GoHQaZSf26wCU7VKbY3T3YwUGzU6EYysE9TtxNHYXieK"
+    },
+    {
+      "block_height": 278540886,
+      "block_time_ms": 1795183083772,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "489925b6aa1ae09aefc5640fe40425812c5370f51e5c1909c0855e17bc05976f",
+        "seq": 233
+      },
+      "event": "skip",
+      "receipt_id": "5cdcsd7uTwN7DAEyFWgWWj5tP8D2tjx2bbE5uLFkLNSt",
+      "tx": "JCYhZgEN8YoppnFHREAhpAL5wKAkpo1nPu6unaZ2jNdy"
+    },
+    {
+      "block_height": 278552220,
+      "block_time_ms": 1795190449982,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "0945f37f5d0ed9fd9a6cbd6871432f9120a9f76dfc55faf5abcc120382414c60",
+        "seq": 234
+      },
+      "event": "skip",
+      "receipt_id": "J6JXJ89WTFQerWGXCtFFHpF51HgFSKok1BjiohHvmVLQ",
+      "tx": "J5HxAJngZoDQEbH12mUKEYx9sGK1CeWAADn4t6jPUn6M"
+    },
+    {
+      "block_height": 278564449,
+      "block_time_ms": 1795197760592,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "ba134e44816b508f98cb61eed85ae3955d389f830f20d6f95c96e7714b7bf2aa",
+        "seq": 235
+      },
+      "event": "skip",
+      "receipt_id": "CEaPNrJcgdW1ZsqcQWGNTuY48cgk4eN5G612K3zDhJnr",
+      "tx": "FgMUfDNurGAkwRBsea45K8XUafCUno5un8Cy51rGRxXU"
+    },
+    {
+      "block_height": 278576687,
+      "block_time_ms": 1795205078721,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "a52e31222f84f1145d3da489e98376f871f6143c503e5f6827f911bfce976e72",
+        "seq": 236
+      },
+      "event": "skip",
+      "receipt_id": "HnzutNgPinh6Gho9g3yxwPTqDMWFhaDsuhRe3pAyFgA5",
+      "tx": "6bbKUPqHVqdcUVStN8w7UhYMZDkbf8SmWdcBuzu4uPga"
+    },
+    {
+      "block_height": 278588917,
+      "block_time_ms": 1795212396598,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "e320fc191877ccb6c36a83a73fea7cbb5d9721a3de7cf25c32523e782d40806b",
+        "seq": 237
+      },
+      "event": "skip",
+      "receipt_id": "A86F8yce7zGJuju8fMVPCfx5oXBfsQwW3mdj9gskctJv",
+      "tx": "6gCaMBTXzsZ5Wsr1dw796pkTQaCTqjVqQjecPtNC6TuS"
+    },
+    {
+      "block_height": 278601377,
+      "block_time_ms": 1795219711312,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "358549e9fa45adb899d267ae67e4dbd1f50c18efcc0729d64cb6728ff32f0b35",
+        "seq": 238
+      },
+      "event": "skip",
+      "receipt_id": "FsApwkRTzcW6wnk7VLFDKyxqHCU9YMENn6qke16hYeht",
+      "tx": "4KMBP9DKpEAKVp6hbYsMUVkLAboVpP9FyGLBjzdQgai1"
+    },
+    {
+      "block_height": 278613905,
+      "block_time_ms": 1795227022924,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "fd715cb6c43d4035ca25c7632b4cc0e130163f4a3b49bb98e5b850c6b313fc50",
+        "seq": 239
+      },
+      "event": "skip",
+      "receipt_id": "4WLvuJiyWre6yVd8n7m5z17KoZdiyGotcdW6xaLz57jv",
+      "tx": "4muXCm3vR17CGzzS9MbZMy2TVKNyq7bSUEifgu2Q4Y93"
+    },
+    {
+      "block_height": 278626444,
+      "block_time_ms": 1795234348783,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "faadd3b25921a22c7287b5c564af212f6658dfa13533d66012d649cbe743ca61",
+        "seq": 240
+      },
+      "event": "skip",
+      "receipt_id": "7Qt1MpV3mSDZnFEAPzGfoD66shymX7zFDbvjZvtYCruM",
+      "tx": "AQgr99DvLbQ2c6CCNs23rqobcbWsC9hDhizLnpPs3Zjh"
+    },
+    {
+      "block_height": 278638803,
+      "block_time_ms": 1795241668069,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "1bcbfbf494e31a8da0c2da8fb088bd51601da068a2fa86c7a3a4bcc1979bd056",
+        "seq": 241
+      },
+      "event": "skip",
+      "receipt_id": "FWZReuQU1EMUZj65pKR7UjqfdRFnbEyid7dMtcDFqGr8",
+      "tx": "4Ww4koRNbzJHve9vM3G6F4L2AmFopCWyZL9JQ9yxM1hU"
+    },
+    {
+      "block_height": 278650997,
+      "block_time_ms": 1795249001279,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "bbb9a43ffe501f0fedc6e4e5c802a7e8cc47297125e896fa301eca5c788a60d9",
+        "seq": 242
+      },
+      "event": "skip",
+      "receipt_id": "5teT5m9Z8MbMu28XvmRKDB5YraUjZqQQJqDjPwfQwLnc",
+      "tx": "6uWzv1H9kG1FKgDtN8a3FCZFPQaihGCdaRAhake5ezRp"
+    },
+    {
+      "block_height": 278663166,
+      "block_time_ms": 1795256355538,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "a4715215dfddad160cd51213a05f8e1a5b498dc51fcb1afdc6d96bc69ea96010",
+        "seq": 243
+      },
+      "event": "skip",
+      "receipt_id": "8YphngEs8kDJbyQsAGfFCLdR8JzugMWJKwPgcH6niiam",
+      "tx": "BHLUkAwS8RZoqjiY44awnYHtmvq9Pk58MsQK2xaAZFEG"
+    },
+    {
+      "block_height": 278675247,
+      "block_time_ms": 1795263715611,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "509979bc9c4e908a93835f33a5a59bc6ff0839577334727e35cb8730bf1a961e",
+        "seq": 244
+      },
+      "event": "skip",
+      "receipt_id": "BtwsbAwHNqCdY994ZkbRpR58savbu48ot8vx42xkhoPH",
+      "tx": "F7DXU12fpLFVSnCpq6Wrm8GDgwfnBv4Sri4nLUubYUnv"
+    },
+    {
+      "block_height": 278687054,
+      "block_time_ms": 1795271035390,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "9dca35ceb17e508e90f1e09854db0a202dca407275f18911ffa372d8ece307f2",
+        "seq": 245
+      },
+      "event": "skip",
+      "receipt_id": "BTcEi7R8o1js93pDu2ijNseEEm8QdZSWCZRTAVjmNgRc",
+      "tx": "CxbZgaDTNmtgyLYMvqFbSJADBayjH2UyAwdoarUnPWKX"
+    },
+    {
+      "block_height": 278699130,
+      "block_time_ms": 1795278381732,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "fc40a8e6561da626cbdf35cb7c228fab2ef835f7175ead29917079a04edf81f8",
+        "seq": 246
+      },
+      "event": "skip",
+      "receipt_id": "94UUkteqrqgaAuwh2oJPdYhvxHgCtbqrtnPx8ftvzx5F",
+      "tx": "EBQygrHLut2cJKvLzbftWk7FuB6sRLyK5BKwXqXRjs8i"
+    },
+    {
+      "block_height": 278711272,
+      "block_time_ms": 1795285723590,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "df135f1e7def66a2e79f7eb4d2991f983ae2968592f84eded92c4df2fb9ad42b",
+        "seq": 247
+      },
+      "event": "skip",
+      "receipt_id": "EnqZbjLkpTQLGeyFDiB6WXmGiiNpTZes5geFpeqRUjF2",
+      "tx": "GC7AfzPbk7gnvRy3UrwRaskNTem17LVmTvPhoWKeHJL9"
+    },
+    {
+      "block_height": 278723737,
+      "block_time_ms": 1795293063515,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "c391f5d529412d5e4bbfb3deaf36387d348fe9db32804a523b352e2dc2df0d3b",
+        "seq": 248
+      },
+      "event": "skip",
+      "receipt_id": "Fw6JGv7V8M4SWeHx2iyjfBv486KkVsm8hUTQD66stQug",
+      "tx": "2MyELBkfUUYU2s1Hc9SxHHcPtAsL3r2EH1v8xY3ohPwc"
+    },
+    {
+      "block_height": 278736148,
+      "block_time_ms": 1795300380439,
+      "data": {
+        "note": "hold",
+        "receipt_hash": "359590310a36de937cdf36b10200281b80c69b75f4fbfcf5c15d6f052391c8b5",
+        "seq": 249
+      },
+      "event": "skip",
+      "receipt_id": "D9fAvHpKFNmLWJyC7zzVC2ST7KrQKqeRvN7E3mEWr47j",
+      "tx": "CURHEKVofPhyXpqjVz2bYxsRbdnFBWeBJuSzVtvQ5KJs"
     }
   ],
   "network": "testnet",
@@ -7767,7 +9381,7 @@
       "mpc_id": "v1.signer-prod.testnet",
       "owner_id": "it1793205219-owner.testnet",
       "proposed_owner": null,
-      "seq": 207,
+      "seq": 250,
       "version": "0.1.0"
     },
     "intents": {
@@ -7810,11 +9424,11 @@
       ]
     },
     "reconciliation": {
-      "events_replayed": 217,
+      "events_replayed": 260,
       "status": "ok"
     },
     "usage": {
-      "hour": "498581",
+      "hour": "498697",
       "spent": [
         [
           "wrap.testnet",

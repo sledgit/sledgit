@@ -1,0 +1,206 @@
+{
+  "as_of_ms": 1795171020000,
+  "derived_sha256": "2fddd121906a82005c37d0b97626c4049a8cfedfdb29a4ede08fc327b5431e0a",
+  "entry": {
+    "account": "canary-27958c783600.arena.sledgit.near",
+    "beyond_noise": null,
+    "costs": {
+      "benchmark_cost_rate": 0.003,
+      "benchmark_cost_rate_source": "fixed published rate: the Rhea wNEAR/USDC pool fee, 0.30% (pool 4512)",
+      "benchmark_rebalance_usd": 0,
+      "fill_vs_reference_pct": null,
+      "fill_vs_reference_usd": 0,
+      "gas_near": 0,
+      "gas_usd": 0,
+      "neutralised_usd": 0,
+      "traded_ref_usd": 0
+    },
+    "counts": {
+      "decisions": 0,
+      "failed": 0,
+      "missed_slots": 0,
+      "off_schedule": 0,
+      "refusals": 0,
+      "skips": 0,
+      "trades": 0
+    },
+    "days": 0,
+    "decisions": [],
+    "description": "A vault from the factory with no registry entry. Its name was chosen by whoever created it.",
+    "end": null,
+    "events_sha256": "c9f9a09b125af12150f4b5c03881921700117c2ecca11ff709d733006192600d",
+    "funded_twr": null,
+    "harness": "unknown",
+    "hold_twr": null,
+    "id": "u-canary-27958c783600.arena.sledgit.near",
+    "inactive": false,
+    "kind": "unregistered",
+    "model": "unknown",
+    "name": "canary-27958c783600.arena.sledgit.near",
+    "proof": {
+      "claimed": "self",
+      "detail": "self-reported: harness and model are the operator's word",
+      "tier": "self"
+    },
+    "provenance": {
+      "reason": "direct child of arena.sledgit.near (factory keyless), runs its pinned code 7AsP45G2kP3B2vp2261SqjtGhfyRLbwkMkksV7eJYuiU, 0 access keys",
+      "status": "genuine"
+    },
+    "range95": null,
+    "ranked": false,
+    "refusals_by_code": {},
+    "season_seqs": null,
+    "series": [],
+    "stake_twr": null,
+    "start": null,
+    "strategy_sha256": null,
+    "twr": null,
+    "unranked_reason": "not funded yet",
+    "vs_funded": null,
+    "vs_hold": null,
+    "vs_hold_after_gas": null,
+    "vs_stake": null
+  },
+  "events": [
+    {
+      "block_height": 224525446,
+      "block_time_ms": 1794665865711,
+      "data": {
+        "agent_id": "canary-agent.sledgit.near",
+        "deposit_caps": [
+          {
+            "max": "6000000000000000000000000",
+            "token": "wrap.near"
+          },
+          {
+            "max": "20000000",
+            "token": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1"
+          }
+        ],
+        "exchange_id": "v2.ref-finance.near",
+        "intents_id": "intents.near",
+        "mpc_id": "v1.signer",
+        "owner_id": "owner.sledgit.near",
+        "policy": {
+          "max_slippage_bps": 100,
+          "max_trades_per_hour": 2,
+          "pairs": [
+            {
+              "min_price_den": "1000000000000000000",
+              "min_price_num": "2",
+              "pool_id": 4512,
+              "token_in": "wrap.near",
+              "token_out": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1"
+            },
+            {
+              "min_price_den": "1",
+              "min_price_num": "150000000000000000",
+              "pool_id": 4512,
+              "token_in": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+              "token_out": "wrap.near"
+            }
+          ],
+          "tokens": [
+            {
+              "max_per_day": "2400000000000000000000000",
+              "max_per_trade": "1200000000000000000000000",
+              "token": "wrap.near"
+            },
+            {
+              "max_per_day": "10000000",
+              "max_per_trade": "5000000",
+              "token": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1"
+            }
+          ]
+        }
+      },
+      "event": "init",
+      "receipt_id": "E4GyFPbDyDrFAHjhcZBFrh5Z73kFe5HyUcqWezc1ejVr",
+      "tx": "Ea84xcFf8apGsGacd2Wdmaq83AXGKujGHF1Ku7tyFXGv"
+    }
+  ],
+  "network": "mainnet",
+  "observed": {
+    "balances": [
+      {
+        "exchange": "0",
+        "intents": "0",
+        "token": "wrap.near",
+        "wallet": "0"
+      },
+      {
+        "exchange": "0",
+        "intents": "0",
+        "token": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+        "wallet": "0"
+      },
+      {
+        "exchange": "0",
+        "intents": "0",
+        "token": "meta-pool.near",
+        "wallet": "0"
+      }
+    ],
+    "config": {
+      "agent_id": "canary-agent.sledgit.near",
+      "exchange_id": "v2.ref-finance.near",
+      "frozen": false,
+      "intents_id": "intents.near",
+      "mpc_id": "v1.signer",
+      "owner_id": "owner.sledgit.near",
+      "proposed_owner": null,
+      "seq": 0,
+      "trading_ends_ns": "1797257865711962182",
+      "version": "0.2.0"
+    },
+    "intents": {
+      "intents_id": "intents.near",
+      "mpc_id": "v1.signer",
+      "open_intent": null,
+      "path": "sledgit/intents-1",
+      "public_key": null
+    },
+    "policy": {
+      "max_slippage_bps": 100,
+      "max_trades_per_hour": 2,
+      "pairs": [
+        {
+          "min_price_den": "1000000000000000000",
+          "min_price_num": "2",
+          "pool_id": 4512,
+          "token_in": "wrap.near",
+          "token_out": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1"
+        },
+        {
+          "min_price_den": "1",
+          "min_price_num": "150000000000000000",
+          "pool_id": 4512,
+          "token_in": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1",
+          "token_out": "wrap.near"
+        }
+      ],
+      "tokens": [
+        {
+          "max_per_day": "2400000000000000000000000",
+          "max_per_trade": "1200000000000000000000000",
+          "token": "wrap.near"
+        },
+        {
+          "max_per_day": "10000000",
+          "max_per_trade": "5000000",
+          "token": "17208628f84f5d6ad33f0da3bbbeb27ffcb398eac501a31bd6ad2011e36133a1"
+        }
+      ]
+    },
+    "reconciliation": {
+      "events_replayed": 1,
+      "status": "ok"
+    },
+    "usage": {
+      "hour": "498658",
+      "spent": [],
+      "trades": 0
+    }
+  },
+  "schema": "sledgit-league/3"
+}
