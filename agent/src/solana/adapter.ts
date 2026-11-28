@@ -27,8 +27,12 @@ export class SolanaVault implements TickVault {
   /** ES-private, so JSON.stringify/inspect of the vault can never reach the agent's key. */
   #agent?: Keypair;
 
-  constructor(readonly net: SolanaNet, readonly id: string, readonly pool: Pubkey, agent?: Keypair, opts: { timeoutMs?: number } = {}) {
+  /** How far under the pool's live quote a fill may land; the program's band floor applies on top. */
+  readonly slippageBps: number;
+
+  constructor(readonly net: SolanaNet, readonly id: string, readonly pool: Pubkey, agent?: Keypair, opts: { timeoutMs?: number; slippageBps?: number } = {}) {
     this.rpc = new Rpc(net.rpc, opts.timeoutMs);
+    this.slippageBps = opts.slippageBps ?? 100;
     this.vault = new Pubkey(id);
     this.#agent = agent;
   }
@@ -122,9 +126,12 @@ export class SolanaVault implements TickVault {
   async requestSwap(tokenIn: string, tokenOut: string, amountIn: bigint, minOut: bigint, receiptHash: string): Promise<TxResult> {
     const poolAcc = await this.rpc.account(this.pool);
     if (!poolAcc) throw new Error(`no pool ${this.pool}`);
+    const poolState = V.parsePool(poolAcc.data);
+    const mintIn = new Pubkey(tokenIn);
+    const guard = V.guardMinOut(poolState, poolState.mintA.equals(mintIn), amountIn, this.slippageBps);
     const r = await this.send(V.requestSwap({
-      agent: this.key().publicKey, vault: this.vault, pool: this.pool, poolState: V.parsePool(poolAcc.data),
-      mintIn: new Pubkey(tokenIn), mintOut: new Pubkey(tokenOut), amountIn, minOut, receiptHash: hashBytes(receiptHash),
+      agent: this.key().publicKey, vault: this.vault, pool: this.pool, poolState,
+      mintIn, mintOut: new Pubkey(tokenOut), amountIn, minOut: guard > minOut ? guard : minOut, receiptHash: hashBytes(receiptHash),
     }));
     if (r.ok || r.tx) return r;
     const rec = await this.send(V.logSkip(this.key().publicKey, this.vault, hashBytes(receiptHash), "failed:swap"));

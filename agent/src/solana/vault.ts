@@ -90,6 +90,23 @@ export function poolPrice(p: PoolState, decimalsA: number, decimalsB: number): n
   return s * s * 10 ** (decimalsA - decimalsB);
 }
 
+/**
+ * Output at the pool's current price after its fee, before price impact: amountIn * P for A->B, amountIn / P for B->A,
+ * with P = (sqrtPrice / 2^64)^2 in raw units. feeRate is in millionths.
+ */
+export function spotOut(p: PoolState, aToB: boolean, amountIn: bigint): bigint {
+  const afterFee = amountIn * (1_000_000n - BigInt(p.feeRate)) / 1_000_000n;
+  const sq = p.sqrtPrice * p.sqrtPrice;
+  if (sq === 0n) throw new Error("pool has no price");
+  return aToB ? (afterFee * sq) >> 128n : (afterFee << 128n) / sq;
+}
+
+/** The least the vault should accept: `slippageBps` under the pool's own quote right now (sandwich guard). */
+export function guardMinOut(p: PoolState, aToB: boolean, amountIn: bigint, slippageBps: number): bigint {
+  if (!Number.isInteger(slippageBps) || slippageBps < 0 || slippageBps > 1_000) throw new Error("slippage must be 0..1000 bps");
+  return spotOut(p, aToB, amountIn) * BigInt(10_000 - slippageBps) / 10_000n;
+}
+
 const TICKS_PER_ARRAY = 88;
 
 /** The three tick arrays a swap walks through, starting at the current one, in the swap's direction. */

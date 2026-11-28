@@ -5,7 +5,7 @@ import { b58decode, b58encode, compileMessage, findProgramAddress, Keypair, Pubk
 import {
   encodePolicy, eventsFromLogs, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
 } from "../src/solana/vault.js";
-import { checkRequest, rolledUsage, type VaultState } from "../src/solana/vault.js";
+import { checkRequest, guardMinOut, rolledUsage, spotOut, type VaultState } from "../src/solana/vault.js";
 import { toRaw } from "../src/solana/collect.js";
 
 const POOL = new Pubkey("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE");
@@ -173,4 +173,15 @@ test("league events: a Solana trade is a request and its fill; refusals keep NEA
   const r = toRaw({ event: "refused", seq: 3n, receiptHash: "ab".repeat(32), reason: "day_cap", mintIn: "a", mintOut: "b", amountIn: 5n, minOut: 0n }, at);
   assert.equal(r[0].event, "refuse");
   assert.equal(r[0].data.code, "daily_cap");
+});
+
+test("sandwich guard: the pool's own quote less the slippage, in both directions", () => {
+  const p = parsePool(poolData());
+  const px = poolPrice(p, 9, 6);
+  const sell = Number(spotOut(p, true, 10n ** 9n)) / 1e6;
+  assert.ok(Math.abs(sell - px * (1 - 0.0004)) < 0.01, `1 SOL -> ${sell} USDC at ${px}`);
+  const buy = Number(spotOut(p, false, 70_000_000n)) / 1e9;
+  assert.ok(Math.abs(buy - 70 / px * (1 - 0.0004)) < 1e-6, `70 USDC -> ${buy} SOL`);
+  assert.equal(guardMinOut(p, true, 10n ** 9n, 100), spotOut(p, true, 10n ** 9n) * 9_900n / 10_000n);
+  assert.throws(() => guardMinOut(p, true, 1n, 1_001), /slippage/);
 });
