@@ -1,0 +1,114 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+import { b58decode, b58encode, compileMessage, findProgramAddress, Keypair, Pubkey, signTransaction } from "../src/solana/tx.js";
+import {
+  encodePolicy, eventsFromLogs, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
+} from "../src/solana/vault.js";
+
+const POOL = new Pubkey("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE");
+const USDC = new Pubkey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
+const fixture = (n: string) => new URL(`./fixtures/${n}`, import.meta.url);
+const poolData = () => Uint8Array.from(Buffer.from(JSON.parse(readFileSync(fixture("solana-orca-sol-usdc-pool.json"), "utf8")).account.data[0], "base64"));
+
+test("base58 round-trips, keeps leading zeros and rejects bad characters", () => {
+  for (const s of ["11111111111111111111111111111111", PROGRAM_ID.toString(), "So11111111111111111111111111111111111111112"]) {
+    assert.equal(b58encode(b58decode(s)), s);
+  }
+  assert.deepEqual([...b58decode("11")], [0, 0]);
+  assert.throws(() => b58decode("0OIl"), /invalid base58/);
+  assert.throws(() => new Pubkey("abc"), /32 bytes/);
+});
+
+test("program addresses match the Solana CLI", () => {
+  // `solana find-program-derived-address whirL... string:tick_array pubkey:<pool> string:-26752`
+  const [ta] = findProgramAddress([new TextEncoder().encode("tick_array"), POOL.bytes, new TextEncoder().encode("-26752")], WHIRLPOOL_PROGRAM);
+  assert.equal(ta.toString(), "4W47R82p72U1Nc2NvisATodthbCi4BFnT9cgDK8npfZF");
+  assert.equal(oracleAddress(POOL).toString(), "FoKYKtRpD25TKzBMndysKpgPqbj8AdLXjfpYHXn9PGTX");
+});
+
+test("pool account parses: mints, vaults, fee, price", () => {
+  const p = parsePool(poolData());
+  assert.equal(p.mintA.toString(), WSOL.toString());
+  assert.equal(p.mintB.toString(), USDC.toString());
+  assert.equal(p.vaultA.toString(), "EUuUbDcafPrmVTD5M6qoJAoyyNbihBhugADAxRMn5he9");
+  assert.equal(p.vaultB.toString(), "2WLWEuKDgkDUccTpbwYp1GToYktiSB1cXvreHUwiSUVP");
+  assert.equal(p.tickSpacing, 4);
+  assert.equal(p.feeRate, 400, "4 bps, in hundredths of a bp");
+  const px = poolPrice(p, 9, 6);
+  assert.ok(px > 50 && px < 100, `price ${px}`);
+  assert.throws(() => parsePool(new Uint8Array(300)), /not a Whirlpool/);
+});
+
+test("tick arrays: the current one first, then in the swap's direction", () => {
+  const p = parsePool(poolData());
+  const down = tickArrays(POOL, p, true).map(String);
+  const up = tickArrays(POOL, p, false).map(String);
+  assert.equal(down[0], up[0]);
+  assert.notEqual(down[1], up[1]);
+  const span = 88 * p.tickSpacing;
+  const start = Math.floor(p.tickCurrent / span) * span;
+  assert.ok(p.tickCurrent >= start && p.tickCurrent < start + span);
+});
+
+test("request_swap lists the accounts in the program's order", () => {
+  const agent = Keypair.generate().publicKey;
+  const creator = Keypair.generate().publicKey;
+  const vault = vaultAddress(creator, 1n);
+  const p = parsePool(poolData());
+  const ix = requestSwap({ agent, vault, pool: POOL, poolState: p, mintIn: WSOL, mintOut: USDC, amountIn: 10n ** 9n, minOut: 60_000_000n, receiptHash: new Uint8Array(32).fill(7) });
+  assert.equal(ix.keys.length, 13);
+  assert.ok(ix.keys[0].isSigner && !ix.keys[0].isWritable);
+  assert.equal(ix.keys[2].pubkey.toString(), vaultTokenAddress(vault, WSOL).toString());
+  assert.equal(ix.keys[4].pubkey.toString(), POOL.toString());
+  assert.equal(ix.data.length, 8 + 8 + 8 + 32);
+  assert.throws(() => requestSwap({ agent, vault, pool: POOL, poolState: p, mintIn: PROGRAM_ID, mintOut: USDC, amountIn: 1n, minOut: 0n, receiptHash: new Uint8Array(32) }), /input mint/);
+  assert.throws(() => requestSwap({ agent, vault, pool: POOL, poolState: p, mintIn: WSOL, mintOut: USDC, amountIn: 1n, minOut: 0n, receiptHash: new Uint8Array(31) }), /32 bytes/);
+});
+
+test("policy encodes as borsh", () => {
+  const b = encodePolicy({ tokens: [{ mint: WSOL, maxPerTrade: 1n, maxPerDay: 2n, depositCap: 3n }], pairs: [], maxTradesPerHour: 2 });
+  assert.equal(b.length, 4 + (32 + 24) + 4 + 1);
+  assert.deepEqual([...b.slice(0, 4)], [1, 0, 0, 0]);
+  assert.equal(b.at(-1), 2);
+});
+
+test("events come only from the vault program's own log lines", () => {
+  const logs: string[] = JSON.parse(readFileSync(fixture("solana-swap-logs.json"), "utf8"));
+  const ev = eventsFromLogs(logs);
+  assert.equal(ev.length, 1, "Orca's own events in the same log are ignored");
+  const t = ev[0];
+  assert.equal(t.event, "trade");
+  if (t.event !== "trade") return;
+  assert.equal(t.seq, 1n);
+  assert.equal(t.receiptHash, "07".repeat(32));
+  assert.equal(t.amountIn, 10n ** 9n);
+  assert.equal(t.bandFloor, 60_000_000n);
+  assert.ok(t.amountOut > 60_000_000n && t.amountOut < 90_000_000n);
+  assert.equal(eventsFromLogs(logs, WHIRLPOOL_PROGRAM).length, 0);
+});
+
+test("messages put the payer first, then signers, then writable accounts", () => {
+  const payer = Keypair.generate();
+  const other = Keypair.generate();
+  const ro = Keypair.generate().publicKey;
+  const wr = Keypair.generate().publicKey;
+  const ixs = [{ programId: PROGRAM_ID, keys: [{ pubkey: ro, isSigner: false, isWritable: false }, { pubkey: other.publicKey, isSigner: true, isWritable: false }, { pubkey: wr, isSigner: false, isWritable: true }], data: Uint8Array.of(1, 2) }];
+  const bh = "11111111111111111111111111111111";
+  const { message, signers } = compileMessage(ixs, payer.publicKey, bh);
+  assert.deepEqual([...message.slice(0, 3)], [2, 1, 2], "2 signers, 1 read-only signer, 2 read-only non-signers (ro + program)");
+  assert.equal(message[3], 5, "5 accounts");
+  const keys = [0, 1, 2, 3, 4].map((i) => new Pubkey(message.slice(4 + 32 * i, 36 + 32 * i)).toString());
+  assert.deepEqual(keys, [payer.publicKey, other.publicKey, wr, ro, PROGRAM_ID].map(String));
+  assert.deepEqual(signers.map(String), [payer.publicKey, other.publicKey].map(String));
+  const tx = signTransaction(ixs, payer, [other], bh);
+  assert.equal(tx[0], 2);
+  assert.equal(tx.length, 1 + 64 * 2 + message.length);
+  assert.throws(() => signTransaction(ixs, payer, [], bh), /missing signer/);
+});
+
+test("keypair files must hold the matching public key", () => {
+  const sk = new Uint8Array(64);
+  assert.throws(() => Keypair.fromSecretKey(sk), /does not match/);
+  assert.throws(() => Keypair.fromSecretKey(new Uint8Array(10)), /64 bytes/);
+});

@@ -279,6 +279,7 @@ fn sells_and_buys_on_the_real_pool() {
     let cu: u64 = logs.iter().filter(|l| l.starts_with(&format!("Program {PROGRAM} consumed"))).filter_map(|l| l.split_whitespace().nth(3)?.parse().ok()).next().unwrap();
     assert!(cu < 200_000, "request_swap fits the default compute budget ({cu})");
     println!("sold 1 SOL for {px} USDC, {cu} compute units");
+    if let Ok(path) = std::env::var("SLEDGIT_WRITE_LOGS") { fs::write(path, serde_json::to_string_pretty(&logs).unwrap()).unwrap(); }
 
     set_time(&mut e.svm, T0 + 10);
     let logs = swap(&mut e, false, 50 * USD, 0, [8; 32]).expect("buy with 50 USDC");
