@@ -22,6 +22,8 @@ so the suite can run from cron or CI.
 | contracts-build | Vault and test token build with cargo-near; prints the vault WASM sha256 |
 | contracts-sandbox | 28 tests: the real vault WASM against the real mainnet binaries of Rhea (v1.9.21) and NEAR Intents (`intents.near` v0.4.5), pinned with hashes in `contracts/vault/tests/res/`, in a local NEAR sandbox running **mainnet's nearcore (2.13.4)**. Rhea: a full swap, a stake and unstake through a rated pool priced at a liquid-staking redemption rate (and a quote under the band failing with nothing moved), refusals, access control, private callbacks, stranger deposits refunded, freeze, payout failure detection and recovery, keyless (immutable) vault. NEAR Intents: a swap signed by the vault and settled against a solver, replay, underpayment and tampering rejected, cancel, one open intent, owner-only fund moves, a foreign key can't sign for the vault. Signing uses `contracts/mock-mpc`, a test stand-in for Chain Signatures with the same API |
 | contracts-sandbox-next | The same 28 tests on the **next nearcore release (2.14.0)**, which testnet runs first, so a protocol upgrade can't surprise us. Override versions with `NEAR_MAINNET` / `NEAR_NEXT` |
+| solana-unit | The Solana vault's policy rules (caps, rolling 24 h window, rate limit, band rounding, policy validation) |
+| solana-litesvm | 13 tests: the built Solana program in LiteSVM against a **mainnet snapshot of the Orca SOL/USDC Whirlpool** and Orca's real program: sells and buys on the real pool math, refusals recorded as events with nothing moved, the rolling caps, a fill below the band reverting everything, only the agent trades and only on the policy's pool, another account can't stand in for the vault's token account, owner-only withdrawals to itself, deposit cap, freeze/unfreeze, the 24 h policy timelock, holds with capped notes, two-step ownership, compute under 200k units |
 | agent-unit | The agent runner: receipts, decisions, refusal handling, receipt verification (only children of a locked factory with its pinned code verify; dry runs fail), the TEE verifier on real recorded NEAR AI evidence, and the pinned NEAR AI measurement policy (other software gets no badge) |
 | mcp-unit | The read-only MCP server: every tool on a mocked chain, vault provenance, forged-event, failed-receipt, oversized-body and HTTP-gate cases, the real TEE bundle, and the packaged skill matching agent/SKILL.md |
 | site-typecheck, site-build | The website compiles and exports |
@@ -35,7 +37,7 @@ so the suite can run from cron or CI.
 ## Requirements
 
 Rust (the toolchain in `contracts/rust-toolchain.toml` installs automatically), `cargo install cargo-near --locked`,
-Node 20+, `shasum`, `rsync`; `gitleaks` is required for the secret scan (set `IT_SKIP_SECRET_SCAN=1` to skip it knowingly). The sandbox suite downloads
+Node 20+, `shasum`, `rsync`, the Solana CLI and Anchor 0.32.1 for the Solana checks (set `IT_SKIP_SOLANA=1` to skip them knowingly); `gitleaks` is required for the secret scan (set `IT_SKIP_SECRET_SCAN=1` to skip it knowingly). The sandbox suite downloads
 the NEAR sandbox binary on first run.
 
 ## Version pins

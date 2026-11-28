@@ -75,6 +75,12 @@ agent_unit()        { cd agent && { [ -d node_modules ] || npm ci --silent; } &&
 # The MCP server imports agent/src, so the agent's dependencies are installed first.
 mcp_unit()          { { [ -d agent/node_modules ] || (cd agent && npm ci --silent); } && cd mcp && { [ -d node_modules ] || npm ci --silent; } && npm run --silent typecheck && npm test; }
 site_build()        { cd site && npm run --silent build; }
+# Solana: the program's unit tests, its SBF build, then LiteSVM against a mainnet snapshot of the Orca SOL/USDC pool
+# (fixtures fetched once from public mainnet RPC; solana/tests/fetch-fixtures.sh).
+solana_unit()       { cd solana && cargo test -p sledgit-vault --lib; }
+solana_litesvm()    {
+  cd solana && anchor build && { [ -f tests/fixtures/whirlpool.so ] || bash tests/fetch-fixtures.sh; } && (cd tests && cargo test)
+}
 site_no_private_paths() {
   # The built site must not carry local paths or key-shaped strings. No build means nothing was checked: fail.
   [ -f site/out/index.html ] || { echo "site/out/index.html missing: build the site first"; return 1; }
@@ -133,6 +139,10 @@ run contracts-clippy contracts_clippy
 run contracts-build contracts_build
 if [ $QUICK = 1 ]; then skip contracts-sandbox "--quick"; skip contracts-sandbox-next "--quick"
 else run contracts-sandbox contracts_sandbox; run contracts-sandbox-next contracts_sandbox_next; fi
+if need anchor && need cargo-build-sbf; then run solana-unit solana_unit; run solana-litesvm solana_litesvm
+elif [ "${IT_SKIP_SOLANA:-0}" = 1 ]; then skip solana-unit "IT_SKIP_SOLANA=1 (Anchor or the Solana CLI not installed)"; skip solana-litesvm "IT_SKIP_SOLANA=1"
+else run solana-tools sh -c 'echo "missing anchor or cargo-build-sbf: install the Solana CLI and Anchor 0.32.1, or set IT_SKIP_SOLANA=1"; exit 1'
+fi
 run agent-unit agent_unit
 run mcp-unit mcp_unit
 run demo-trader-unit demo_trader_unit
