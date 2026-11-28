@@ -12,6 +12,8 @@ import { solUsdt, type RefPrice } from "../price.js";
 import { SolanaVault, type SolanaNet } from "./adapter.js";
 import { Keypair, Pubkey } from "./tx.js";
 import { WSOL } from "./vault.js";
+import { collectVault } from "./collect.js";
+import { writeFileSync } from "node:fs";
 
 const HERE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
@@ -95,5 +97,23 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
     out({ tick: i + 1, network: net.id, model: model.ref, prompt_sha256: prompt.sha256, ...r, ...(r.tx ? { explorer: net.explorer + r.tx } : {}) });
     if (r.stopped) { warn(`solana-arena: stopped at tick ${i + 1}: ${r.stopped}`); return 1; }
   }
+  return 0;
+}
+
+/** `sledgit solana-collect --network <n> --vault <address> [--rpc <url>] [--out <file>]`: the vault's events as league JSON. */
+export async function solanaCollect(argv: string[], deps: SolanaDeps = {}): Promise<number> {
+  const env = deps.env ?? process.env;
+  const log = deps.log ?? ((s: string) => console.log(s));
+  const { values: o } = parseArgs({ args: argv, options: { network: { type: "string" }, rpc: { type: "string" }, vault: { type: "string" }, out: { type: "string" }, pause: { type: "string", default: "0" } } });
+  if (o.network !== "solana-localnet" && o.network !== "solana-devnet") throw new Error("--network must be solana-localnet or solana-devnet");
+  if (!o.vault) throw new Error("--vault is required");
+  const base = SOLANA_NETS[o.network];
+  const v = new SolanaVault({ ...base, rpc: o.rpc ?? env.SLEDGIT_SOLANA_RPC ?? base.rpc }, new Pubkey(o.vault).toString(), new Pubkey(DEFAULT_POOL[o.network]));
+  await v.assertChain();
+  const asOf = Date.now();
+  const r = await collectVault(v.rpc, v.vault, { untilMs: asOf, pauseMs: boundedInt(o.pause!, "--pause", 0, 10_000) });
+  const doc = { schema: "sledgit.solana.vault-events/1", network: o.network, chain_id: v.chainId, vault: o.vault, as_of_ms: asOf, txs: r.txs, failed_txs: r.failed, events: r.events };
+  const text = JSON.stringify(doc, null, 2) + "\n";
+  if (o.out) writeFileSync(o.out, text); else log(text);
   return 0;
 }

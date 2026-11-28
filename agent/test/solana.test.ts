@@ -6,6 +6,7 @@ import {
   encodePolicy, eventsFromLogs, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
 } from "../src/solana/vault.js";
 import { checkRequest, rolledUsage, type VaultState } from "../src/solana/vault.js";
+import { toRaw } from "../src/solana/collect.js";
 
 const POOL = new Pubkey("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE");
 const USDC = new Pubkey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
@@ -158,4 +159,18 @@ test("rolledUsage: a 24-hour window of hourly buckets", () => {
   assert.equal(rolledUsage(u, 124n).spent24h.get(k(1).toString()), 20n, "hour 100 has left the window");
   assert.equal(rolledUsage(u, 124n).trades, 0);
   assert.equal(rolledUsage(u, 200n).spent24h.get(k(1).toString()), 0n);
+});
+
+test("league events: a Solana trade is a request and its fill; refusals keep NEAR's codes", () => {
+  const at = { tx: "sig", slot: 9, timeMs: 1_000 };
+  const logs: string[] = JSON.parse(readFileSync(fixture("solana-swap-logs.json"), "utf8"));
+  const [t] = eventsFromLogs(logs);
+  const raw = toRaw(t, at);
+  assert.deepEqual(raw.map((e) => e.event), ["request", "trade"]);
+  assert.equal(raw[1].data.amount_in, "1000000000");
+  assert.equal(raw[0].data.min_amount_out, "60000000", "the request carries the threshold the program enforced");
+  assert.equal(raw[1].block_time_ms, 1_000);
+  const r = toRaw({ event: "refused", seq: 3n, receiptHash: "ab".repeat(32), reason: "day_cap", mintIn: "a", mintOut: "b", amountIn: 5n, minOut: 0n }, at);
+  assert.equal(r[0].event, "refuse");
+  assert.equal(r[0].data.code, "daily_cap");
 });

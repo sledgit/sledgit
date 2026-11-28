@@ -125,7 +125,14 @@ export const REFUSALS = ["frozen", "unknown_pair", "trade_cap", "day_cap", "rate
 export type VaultEvent =
   | { event: "trade"; seq: bigint; receiptHash: string; pool: string; mintIn: string; mintOut: string; amountIn: bigint; amountOut: bigint; minOut: bigint; bandFloor: bigint }
   | { event: "refused"; seq: bigint; receiptHash: string; reason: (typeof REFUSALS)[number]; mintIn: string; mintOut: string; amountIn: bigint; minOut: bigint }
-  | { event: "skip"; seq: bigint; receiptHash: string; note: string };
+  | { event: "skip"; seq: bigint; receiptHash: string; note: string }
+  | { event: "init"; owner: string; agent: string; policy: Policy }
+  | { event: "deposit" | "withdraw"; mint: string; amount: bigint }
+  | { event: "freeze"; by: string }
+  | { event: "unfreeze" }
+  | { event: "agent_set" | "owner_set"; old: string; new: string }
+  | { event: "policy_proposed"; policy: Policy; appliesAt: bigint }
+  | { event: "policy_applied"; policy: Policy };
 
 class Reader {
   private o = 0;
@@ -151,6 +158,15 @@ const EVENTS: [Uint8Array, (r: Reader) => VaultEvent][] = [
     if (!reason) throw new Error(`unknown refusal code ${code}`);
     return { event: "refused", seq, receiptHash, reason, mintIn: r.key(), mintOut: r.key(), amountIn: r.u64(), minOut: r.u64() };
   }],
+  [disc("event", "VaultCreated"), (r) => { r.key(); const owner = r.key(); const agent = r.key(); return { event: "init", owner, agent, policy: readPolicy(r) }; }],
+  [disc("event", "Deposited"), (r) => { r.key(); return { event: "deposit", mint: r.key(), amount: r.u64() }; }],
+  [disc("event", "Withdrawn"), (r) => { r.key(); return { event: "withdraw", mint: r.key(), amount: r.u64() }; }],
+  [disc("event", "Frozen"), (r) => { r.key(); return { event: "freeze", by: r.key() }; }],
+  [disc("event", "Unfrozen"), () => ({ event: "unfreeze" })],
+  [disc("event", "AgentSet"), (r) => { r.key(); return { event: "agent_set", old: r.key(), new: r.key() }; }],
+  [disc("event", "OwnerSet"), (r) => { r.key(); return { event: "owner_set", old: r.key(), new: r.key() }; }],
+  [disc("event", "PolicyProposed"), (r) => { r.key(); const policy = readPolicy(r); return { event: "policy_proposed", policy, appliesAt: r.i64() }; }],
+  [disc("event", "PolicyApplied"), (r) => { r.key(); return { event: "policy_applied", policy: readPolicy(r) }; }],
   [disc("event", "HoldLogged"), (r) => { r.key(); const seq = r.u64(); const receiptHash = r.hex32(); return { event: "skip", seq, receiptHash, note: r.str() }; }],
 ];
 
