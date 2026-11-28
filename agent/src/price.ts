@@ -1,4 +1,4 @@
-// Mainnet reference price for NEAR/USDT from Binance's public API (no key). Same source for every model.
+// Mainnet reference prices (NEAR/USDT, SOL/USDT) from Binance's public API (no key). Same source for every model.
 export interface RefPrice { source: string; symbol: string; price: string; fetched_at: string }
 
 const HOSTS = ["https://api.binance.com", "https://data-api.binance.vision"];
@@ -22,18 +22,23 @@ export function checkPrice(price: unknown): string {
   return price;
 }
 
-export async function nearUsdt(): Promise<RefPrice> {
+/** Binance spot price for `symbol` (e.g. NEARUSDT, SOLUSDT), from the first host that answers. */
+export async function binancePrice(symbol: string): Promise<RefPrice> {
+  if (!/^[A-Z]{2,12}USDT$/.test(symbol)) throw new PriceError("bad_price", `unsupported symbol ${symbol}`);
   const errors: string[] = [];
   for (const host of HOSTS) {
-    const url = `${host}/api/v3/ticker/price?symbol=NEARUSDT`;
+    const url = `${host}/api/v3/ticker/price?symbol=${symbol}`;
     const res = await fetch(url, { signal: AbortSignal.timeout(10_000) }).catch((e: Error) => e);
     if (res instanceof Error) { errors.push(`${host}: ${res.message}`); continue; }
     if (!res.ok) { errors.push(`${host}: HTTP ${res.status}`); continue; }
     const text = await res.text();
     if (text.length > 4096) throw new PriceError("bad_price", `${host} returned an oversized body`);
     const body = JSON.parse(text) as { symbol?: string; price?: string };
-    if (body.symbol !== "NEARUSDT") throw new PriceError("bad_price", `${host} returned the wrong symbol`);
+    if (body.symbol !== symbol) throw new PriceError("bad_price", `${host} returned the wrong symbol`);
     return { source: url, symbol: body.symbol, price: checkPrice(body.price), fetched_at: new Date().toISOString() };
   }
   throw new PriceError("unavailable", `no reference price: ${errors.join("; ")}`);
 }
+
+export const nearUsdt = (): Promise<RefPrice> => binancePrice("NEARUSDT");
+export const solUsdt = (): Promise<RefPrice> => binancePrice("SOLUSDT");

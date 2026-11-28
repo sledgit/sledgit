@@ -8,7 +8,7 @@ import { sealBundle, type TeeBundle } from "./attest/evidence.js";
 import { redact } from "./config.js";
 import { modelErrorCode, type Model } from "./models.js";
 import { PriceError, type RefPrice } from "./price.js";
-import type { Vault, Outcome, Policy, Preview } from "./vault.js";
+import type { TickVault, Outcome, Policy, Preview } from "./vault.js";
 import { legs, type Pair } from "./pairs.js";
 
 export interface Prompt { text: string; sha256: string; path: string }
@@ -19,7 +19,7 @@ export function loadPrompt(path: string): Prompt {
 }
 
 export interface TickDeps {
-  vault: Vault;
+  vault: TickVault;
   model: Model;
   prompt: Prompt;
   price: () => Promise<RefPrice>;

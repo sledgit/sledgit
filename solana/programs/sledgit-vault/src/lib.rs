@@ -22,6 +22,7 @@ declare_id!("AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2");
 
 pub const VAULT_SEED: &[u8] = b"vault";
 pub const TOKEN_SEED: &[u8] = b"token";
+pub const MAX_NOTE: usize = 280;
 
 #[program]
 pub mod sledgit_vault {
@@ -163,11 +164,12 @@ pub mod sledgit_vault {
         Ok(())
     }
 
-    /// The agent records a decision not to trade. It moves nothing.
-    pub fn log_skip(ctx: Context<AgentOnly>, receipt_hash: [u8; 32]) -> Result<()> {
+    /// The agent records a decision not to trade, with a short fixed note (e.g. "hold"). It moves nothing.
+    pub fn log_skip(ctx: Context<AgentOnly>, receipt_hash: [u8; 32], note: String) -> Result<()> {
+        require!(note.len() <= MAX_NOTE, VaultError::NoteTooLong);
         let v = &mut ctx.accounts.vault;
         let seq = v.next_seq()?;
-        emit!(HoldLogged { vault: v.key(), seq, receipt_hash });
+        emit!(HoldLogged { vault: v.key(), seq, receipt_hash, note });
         Ok(())
     }
 
@@ -410,7 +412,7 @@ pub struct PolicyApplied { pub vault: Pubkey, pub policy: Policy }
 #[event]
 pub struct PolicyCancelled { pub vault: Pubkey }
 #[event]
-pub struct HoldLogged { pub vault: Pubkey, pub seq: u64, pub receipt_hash: [u8; 32] }
+pub struct HoldLogged { pub vault: Pubkey, pub seq: u64, pub receipt_hash: [u8; 32], pub note: String }
 #[event]
 pub struct TradeRefused {
     pub vault: Pubkey, pub seq: u64, pub receipt_hash: [u8; 32], pub reason: Refusal,

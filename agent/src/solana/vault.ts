@@ -55,7 +55,12 @@ export const setAgent = (owner: Pubkey, vault: Pubkey, agent: Pubkey) => ix("set
 export const proposePolicy = (owner: Pubkey, vault: Pubkey, p: Policy) => ix("propose_policy", signerAndVault(owner, vault), encodePolicy(p));
 export const applyPolicy = (vault: Pubkey) => ix("apply_policy", [w(vault)]);
 export const cancelPolicy = (owner: Pubkey, vault: Pubkey) => ix("cancel_policy", signerAndVault(owner, vault));
-export const logSkip = (agent: Pubkey, vault: Pubkey, receiptHash: Uint8Array) => ix("log_skip", signerAndVault(agent, vault), hash32(receiptHash));
+export const MAX_NOTE = 280;
+export function logSkip(agent: Pubkey, vault: Pubkey, receiptHash: Uint8Array, note: string): Instruction {
+  const n = enc.encode(note);
+  if (n.length > MAX_NOTE) throw new Error(`note over ${MAX_NOTE} bytes`);
+  return ix("log_skip", signerAndVault(agent, vault), concat(hash32(receiptHash), u32le(n.length), n));
+}
 
 function hash32(h: Uint8Array): Uint8Array {
   if (h.length !== 32) throw new Error("receipt hash must be 32 bytes");
@@ -120,7 +125,7 @@ export const REFUSALS = ["frozen", "unknown_pair", "trade_cap", "day_cap", "rate
 export type VaultEvent =
   | { event: "trade"; seq: bigint; receiptHash: string; pool: string; mintIn: string; mintOut: string; amountIn: bigint; amountOut: bigint; minOut: bigint; bandFloor: bigint }
   | { event: "refused"; seq: bigint; receiptHash: string; reason: (typeof REFUSALS)[number]; mintIn: string; mintOut: string; amountIn: bigint; minOut: bigint }
-  | { event: "skip"; seq: bigint; receiptHash: string };
+  | { event: "skip"; seq: bigint; receiptHash: string; note: string };
 
 class Reader {
   private o = 0;
@@ -129,7 +134,10 @@ class Reader {
   key() { return new Pubkey(this.bytes(32)).toString(); }
   hex32() { return Buffer.from(this.bytes(32)).toString("hex"); }
   u64() { return new DataView(this.bytes(8).buffer).getBigUint64(0, true); }
+  i64() { return new DataView(this.bytes(8).buffer).getBigInt64(0, true); }
   u8() { return this.bytes(1)[0]; }
+  u32() { return new DataView(this.bytes(4).buffer).getUint32(0, true); }
+  str() { return new TextDecoder("utf-8", { fatal: true }).decode(this.bytes(this.u32())); }
 }
 
 const EVENTS: [Uint8Array, (r: Reader) => VaultEvent][] = [
@@ -143,7 +151,7 @@ const EVENTS: [Uint8Array, (r: Reader) => VaultEvent][] = [
     if (!reason) throw new Error(`unknown refusal code ${code}`);
     return { event: "refused", seq, receiptHash, reason, mintIn: r.key(), mintOut: r.key(), amountIn: r.u64(), minOut: r.u64() };
   }],
-  [disc("event", "HoldLogged"), (r) => { r.key(); return { event: "skip", seq: r.u64(), receiptHash: r.hex32() }; }],
+  [disc("event", "HoldLogged"), (r) => { r.key(); const seq = r.u64(); const receiptHash = r.hex32(); return { event: "skip", seq, receiptHash, note: r.str() }; }],
 ];
 
 /** Vault events from a transaction's logs, counting only lines written while the vault program was executing. */
@@ -164,14 +172,70 @@ export function eventsFromLogs(logs: string[], program = PROGRAM_ID): VaultEvent
 
 // ---------- vault account ----------
 
-export interface VaultState { owner: string; agent: string; frozen: boolean; seq: bigint; vaultId: bigint; creator: string }
+export interface UsageState { hour: bigint; mints: string[]; spent: bigint[][]; trades: number }
+export interface VaultState {
+  creator: string; vaultId: bigint; owner: string; proposedOwner: string | null; agent: string; frozen: boolean; seq: bigint;
+  policy: Policy; pending: { policy: Policy; appliesAt: bigint } | null; usage: UsageState;
+}
+
+const MAX_TOKENS = 4;
+const WINDOW_HOURS = 24;
+
+function readPolicy(r: Reader): Policy {
+  const tokens = Array.from({ length: r.u32() }, () => ({ mint: new Pubkey(r.bytes(32)), maxPerTrade: r.u64(), maxPerDay: r.u64(), depositCap: r.u64() }));
+  const pairs = Array.from({ length: r.u32() }, () => ({ mintIn: new Pubkey(r.bytes(32)), mintOut: new Pubkey(r.bytes(32)), pool: new Pubkey(r.bytes(32)), minPriceNum: r.u64(), minPriceDen: r.u64() }));
+  return { tokens, pairs, maxTradesPerHour: r.u8() };
+}
 
 export function parseVault(data: Uint8Array): VaultState {
   const d = disc("account", "Vault");
   if (!d.every((x, i) => x === data[i])) throw new Error("not a vault account");
   const r = new Reader(data.slice(8));
   const creator = r.key(); const vaultId = r.u64(); r.u8(); const owner = r.key();
-  if (r.u8() === 1) r.key(); // proposed_owner
+  const proposedOwner = r.u8() === 1 ? r.key() : null;
   const agent = r.key(); const frozen = r.u8() === 1; const seq = r.u64();
-  return { creator, vaultId, owner, agent, frozen, seq };
+  const policy = readPolicy(r);
+  const pending = r.u8() === 1 ? { policy: readPolicy(r), appliesAt: r.i64() } : null;
+  const hour = r.i64();
+  const mints = Array.from({ length: MAX_TOKENS }, () => r.key());
+  const spent = Array.from({ length: MAX_TOKENS }, () => Array.from({ length: WINDOW_HOURS }, () => r.u64()));
+  return { creator, vaultId, owner, proposedOwner, agent, frozen, seq, policy, pending, usage: { hour, mints, spent, trades: r.u32() } };
+}
+
+/** Usage as the program will see it at `nowHour` (its rollover, done here without writing). */
+export function rolledUsage(u: UsageState, nowHour: bigint): { trades: number; spent24h: Map<string, bigint> } {
+  const spent = u.spent.map((b) => [...b]);
+  let trades = u.trades;
+  if (nowHour > u.hour) {
+    const gap = nowHour - u.hour;
+    for (const b of spent) {
+      if (gap >= BigInt(WINDOW_HOURS)) b.fill(0n);
+      else for (let h = u.hour + 1n; h <= nowHour; h++) b[Number(((h % 24n) + 24n) % 24n)] = 0n;
+    }
+    trades = 0;
+  }
+  const empty = new Pubkey(new Uint8Array(32)).toString();
+  const spent24h = new Map<string, bigint>();
+  u.mints.forEach((m, i) => { if (m !== empty) spent24h.set(m, spent[i].reduce((a, x) => a + x, 0n)); });
+  return { trades, spent24h };
+}
+
+export type Refusal = (typeof REFUSALS)[number];
+
+/** The program's own checks (policy::check_request), run locally: a refusal here would be a refusal on chain. */
+export function checkRequest(v: VaultState, nowHour: bigint, mintIn: Pubkey, mintOut: Pubkey, amountIn: bigint, minOut: bigint):
+  { ok: true; pair: Pair; threshold: bigint; bandFloor: bigint } | { ok: false; reason: Refusal } {
+  if (v.frozen) return { ok: false, reason: "frozen" };
+  if (amountIn === 0n) return { ok: false, reason: "zero_amount" };
+  const pair = v.policy.pairs.find((p) => p.mintIn.equals(mintIn) && p.mintOut.equals(mintOut));
+  const limit = v.policy.tokens.find((t) => t.mint.equals(mintIn));
+  if (!pair || !limit) return { ok: false, reason: "unknown_pair" };
+  if (amountIn > limit.maxPerTrade) return { ok: false, reason: "trade_cap" };
+  const u = rolledUsage(v.usage, nowHour);
+  if ((u.spent24h.get(mintIn.toString()) ?? 0n) + amountIn > limit.maxPerDay) return { ok: false, reason: "day_cap" };
+  if (u.trades >= v.policy.maxTradesPerHour) return { ok: false, reason: "rate_limit" };
+  const n = amountIn * pair.minPriceNum;
+  const bandFloor = (n + pair.minPriceDen - 1n) / pair.minPriceDen;
+  if (bandFloor >= 1n << 64n) return { ok: false, reason: "band" };
+  return { ok: true, pair, threshold: bandFloor > minOut ? bandFloor : minOut, bandFloor };
 }

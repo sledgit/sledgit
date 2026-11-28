@@ -9,6 +9,7 @@ import { sealReceipt, appendLine, verifyFile, canonical, sha256Hex, type Json } 
 import { makeModel, type Model } from "./models.js";
 import { nearUsdt, type RefPrice } from "./price.js";
 import { tick, loadPrompt, attestationsDir } from "./arena.js";
+import { solanaArena } from "./solana/arena.js";
 import { HOUSE_RULES, houseRule } from "./strategies/house.js";
 import { PAIRS } from "./pairs.js";
 import { dailyCandles } from "./strategies/market.js";
@@ -160,6 +161,8 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   const warn = deps.warn ?? ((s: string) => console.error(s));
   const out = (v: unknown) => log(redact(typeof v === "string" ? v : JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2)));
   const makeVault = deps.makeVault ?? ((net: Network, id: string) => new Vault(net, id));
+  // Solana has its own options (network, keypair file, pool); see src/solana/arena.ts.
+  if (argv[0] === "solana-arena") return solanaArena(argv.slice(1), { env, log, warn, defaultModel });
 
   const { values: o, positionals } = parseArgs({
     args: argv,
@@ -405,7 +408,7 @@ export function houseRerun(text: string): RerunRow[] {
   return rerunRows(text).rows;
 }
 
-function defaultModel(provider: string): string {
+export function defaultModel(provider: string): string {
   if (provider === "anthropic") return "claude-opus-5-5";
   if (provider === "echo") return "hold";
   throw new Error(`--model is required for ${provider}`);

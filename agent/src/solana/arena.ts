@@ -1,0 +1,99 @@
+// `sledgit solana-arena`: the arena tick on a Solana vault. Same tick, receipts and attestation as NEAR; localnet and
+// devnet only until the program has had its security review.
+import { readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { tick, loadPrompt } from "../arena.js";
+import { boundedInt, redact } from "../config.js";
+import { makeModel, type Model } from "../models.js";
+import { nearAiModel } from "../attest/nearai.js";
+import { solUsdt, type RefPrice } from "../price.js";
+import { SolanaVault, type SolanaNet } from "./adapter.js";
+import { Keypair, Pubkey } from "./tx.js";
+import { WSOL } from "./vault.js";
+
+const HERE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
+
+export const SOLANA_NETS: Record<"solana-localnet" | "solana-devnet", Omit<SolanaNet, "rpc"> & { rpc: string }> = {
+  "solana-localnet": { id: "solana-localnet", rpc: "http://127.0.0.1:8899", base: WSOL.toString(), quote: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", explorer: "https://explorer.solana.com/tx/?cluster=custom&customUrl=http://127.0.0.1:8899&signature=" },
+  // Orca's devnet SOL/devUSDC pool and its devUSDC mint.
+  "solana-devnet": { id: "solana-devnet", rpc: "https://api.devnet.solana.com", base: WSOL.toString(), quote: "BRjpCHtyQLNCo8gqRUr8jtdAj5AjPYQaoqbvcZiHok1k", explorer: "https://explorer.solana.com/tx/?cluster=devnet&signature=" },
+};
+export const DEFAULT_POOL: Record<keyof typeof SOLANA_NETS, string> = {
+  "solana-localnet": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+  "solana-devnet": "3KBZiL2g8C7tiJ32hTv5v3KM7aK9htpqTw4cTXz1HvPt",
+};
+
+export const SOLANA_USAGE = `sledgit solana-arena --network solana-localnet|solana-devnet --vault <address> --agent-key <keypair.json>
+    [--pool <whirlpool>] [--rpc <url>] [--provider anthropic|ollama|... --model <id> | --attest tee --model <id>]
+    [--prompt <file>] [--ticks N] [--interval S] [--receipts <file>] [--outcomes <file>] [--dry-run]
+  One arena tick per interval on a Solana vault. The agent key is a Solana CLI keypair file (mode 0600).`;
+
+export interface SolanaDeps {
+  env?: NodeJS.ProcessEnv;
+  log?: (s: string) => void;
+  warn?: (s: string) => void;
+  makeModel?: (provider: string, model: string, env: NodeJS.ProcessEnv) => Model;
+  makeAttested?: (model: string, env: NodeJS.ProcessEnv) => Model;
+  price?: () => Promise<RefPrice>;
+  sleep?: (ms: number) => Promise<void>;
+  makeVault?: (net: SolanaNet, id: string, pool: Pubkey, key: Keypair) => SolanaVault;
+}
+
+/** A Solana CLI keypair file: a JSON array of 64 bytes, readable only by its owner. */
+export function loadSolanaKey(path: string): Keypair {
+  const mode = statSync(path).mode & 0o777;
+  if (mode & 0o077) throw new Error(`${path} is readable by others (mode ${mode.toString(8)}); chmod 600 it`);
+  const arr = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  if (!Array.isArray(arr) || arr.length !== 64 || !arr.every((x) => Number.isInteger(x) && x >= 0 && x < 256)) throw new Error(`${path} is not a Solana keypair file`);
+  return Keypair.fromSecretKey(Uint8Array.from(arr as number[]));
+}
+
+export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultModel?: (provider: string) => string } = {}): Promise<number> {
+  const env = deps.env ?? process.env;
+  const log = deps.log ?? ((s: string) => console.log(s));
+  const warn = deps.warn ?? ((s: string) => console.error(s));
+  const out = (v: unknown) => log(redact(JSON.stringify(v, (_, x) => (typeof x === "bigint" ? x.toString() : x), 2)));
+  const { values: o } = parseArgs({
+    args: argv,
+    options: {
+      network: { type: "string" }, rpc: { type: "string" }, vault: { type: "string" }, pool: { type: "string" }, "agent-key": { type: "string" },
+      provider: { type: "string", default: "anthropic" }, model: { type: "string" }, attest: { type: "string" }, prompt: { type: "string" },
+      ticks: { type: "string", default: "1" }, interval: { type: "string", default: "3600" }, receipts: { type: "string" }, outcomes: { type: "string" },
+      "dry-run": { type: "boolean", default: false }, harness: { type: "string" }, help: { type: "boolean", short: "h" },
+    },
+  });
+  if (o.help) { log(SOLANA_USAGE); return 0; }
+  if (o.network === "solana-mainnet") throw new Error("solana-mainnet is not enabled: the Solana program has not had its security review");
+  if (o.network !== "solana-localnet" && o.network !== "solana-devnet") throw new Error(`--network must be solana-localnet or solana-devnet\n${SOLANA_USAGE}`);
+  if (!o.vault || !o["agent-key"]) throw new Error(`--vault and --agent-key are required\n${SOLANA_USAGE}`);
+  if (o.attest !== undefined && o.attest !== "tee") throw new Error("--attest must be tee");
+  if (o.attest === "tee" && !o.model) throw new Error("--attest tee needs --model <canonical NEAR AI Cloud id>");
+  const ticks = boundedInt(o.ticks!, "--ticks", 1, 1000);
+  const intervalS = boundedInt(o.interval!, "--interval", 30, 86_400);
+
+  const base = SOLANA_NETS[o.network];
+  const net: SolanaNet = { ...base, rpc: o.rpc ?? env.SLEDGIT_SOLANA_RPC ?? base.rpc };
+  const pool = new Pubkey(o.pool ?? DEFAULT_POOL[o.network]);
+  const key = loadSolanaKey(o["agent-key"]);
+  const vault = (deps.makeVault ?? ((n, id, p, k) => new SolanaVault(n, id, p, k)))(net, new Pubkey(o.vault).toString(), pool, key);
+  await vault.assertChain();
+  await vault.assertAgent();
+
+  const model = o.attest === "tee" ? (deps.makeAttested ?? nearAiModel)(o.model!, env)
+    : (deps.makeModel ?? makeModel)(o.provider!, o.model ?? (deps.defaultModel ?? ((p: string) => { throw new Error(`--model is required for ${p}`); }))(o.provider!), env);
+  const prompt = loadPrompt(o.prompt ?? join(HERE, "prompts", "arena-solana-v1.md"));
+  const dir = join(HERE, "receipts", net.id);
+  const receiptsPath = o.receipts ?? join(dir, `${vault.id}.jsonl`);
+  const outcomesPath = o.outcomes ?? join(dir, `${vault.id}.outcomes.jsonl`);
+  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  for (let i = 0; i < ticks; i++) {
+    if (i > 0) await sleep(intervalS * 1000);
+    const r = await tick({ vault, model, prompt, price: deps.price ?? solUsdt, receiptsPath, outcomesPath, dryRun: o["dry-run"],
+      ...(o.harness ? { harness: o.harness } : {}) });
+    out({ tick: i + 1, network: net.id, model: model.ref, prompt_sha256: prompt.sha256, ...r, ...(r.tx ? { explorer: net.explorer + r.tx } : {}) });
+    if (r.stopped) { warn(`solana-arena: stopped at tick ${i + 1}: ${r.stopped}`); return 1; }
+  }
+  return 0;
+}

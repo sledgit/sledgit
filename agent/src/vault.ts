@@ -42,6 +42,25 @@ export interface TxResult {
   failed_receipt_logs?: number;
 }
 
+/** What one arena tick needs from a vault, on any chain (NEAR `Vault`, Solana `SolanaVault`). */
+export interface TickVault {
+  readonly net: { id: string; base: string; quote: string };
+  readonly id: string;
+  readonly agentId: string | undefined;
+  readonly chainId?: string;
+  config(): Promise<{ agent_id: string; frozen: boolean }>;
+  policy(): Promise<Policy>;
+  usage(): Promise<Usage>;
+  inFlight(): Promise<unknown>;
+  intents(): Promise<{ open_intent: unknown }>;
+  decimals(token: string): Promise<number>;
+  balance(token: string): Promise<bigint>;
+  view<T>(method: string, args?: Record<string, unknown>, contractId?: string): Promise<T>;
+  preview(tokenIn: string, tokenOut: string, amountIn: bigint, minOut: bigint): Promise<Preview>;
+  requestSwap(tokenIn: string, tokenOut: string, amountIn: bigint, minOut: bigint, receiptHash: string): Promise<TxResult>;
+  logSkip(receiptHash: string, note: string): Promise<TxResult>;
+}
+
 /** Attached to every swap/intent/cancel call; contract minimums are 265 (request_swap), 230 (request_intent_swap), 255 (intents_cancel). */
 const TG_AGENT_SWAP = 300;
 

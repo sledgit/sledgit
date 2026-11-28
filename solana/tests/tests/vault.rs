@@ -57,7 +57,7 @@ struct Refused {
     mint_in: [u8; 32], mint_out: [u8; 32], amount_in: u64, min_out: u64,
 }
 #[derive(BorshDeserialize, Debug)]
-struct Skipped { vault: [u8; 32], seq: u64, receipt_hash: [u8; 32] }
+struct Skipped { vault: [u8; 32], seq: u64, receipt_hash: [u8; 32], note: String }
 
 // Refusal enum order in the program.
 const FROZEN: u8 = 0;
@@ -444,13 +444,17 @@ fn policy_waits_for_the_timelock() {
 fn log_skip_records_a_hold() {
     let mut e = setup();
     let agent = e.agent.insecure_clone();
-    let logs = send(&mut e.svm, &agent, &[&agent], ix("log_skip", [5u8; 32].to_vec(), vec![
+    let args = |note: &str| { let mut a = [5u8; 32].to_vec(); a.extend(borsh::to_vec(&note.to_string()).unwrap()); a };
+    let logs = send(&mut e.svm, &agent, &[&agent], ix("log_skip", args("hold"), vec![
         AccountMeta::new_readonly(agent.pubkey(), true), AccountMeta::new(e.vault, false),
     ])).unwrap();
     let s = &events::<Skipped>(&logs, "HoldLogged")[0];
-    assert_eq!((s.seq, s.receipt_hash), (1, [5; 32]));
+    assert_eq!((s.seq, s.receipt_hash, s.note.as_str()), (1, [5; 32], "hold"));
+    assert!(send(&mut e.svm, &agent, &[&agent], ix("log_skip", args(&"x".repeat(281)), vec![
+        AccountMeta::new_readonly(agent.pubkey(), true), AccountMeta::new(e.vault, false),
+    ])).is_err(), "notes are capped at 280 bytes");
     let o = e.owner.insecure_clone();
-    assert!(send(&mut e.svm, &o, &[&o], ix("log_skip", [5u8; 32].to_vec(), vec![
+    assert!(send(&mut e.svm, &o, &[&o], ix("log_skip", args("hold"), vec![
         AccountMeta::new_readonly(o.pubkey(), true), AccountMeta::new(e.vault, false),
     ])).is_err(), "only the agent logs decisions");
 }

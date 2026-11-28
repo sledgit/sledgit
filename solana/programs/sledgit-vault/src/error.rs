@@ -36,6 +36,8 @@ pub enum VaultError {
     Underfilled,
     #[msg("usage table full")]
     UsageFull,
+    #[msg("note longer than 280 bytes")]
+    NoteTooLong,
     #[msg("arithmetic overflow")]
     Overflow,
 }

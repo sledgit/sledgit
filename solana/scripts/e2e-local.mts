@@ -97,9 +97,9 @@ const over = await send(agent, [V.requestSwap({ agent: agent.publicKey, vault, p
 const r = V.eventsFromLogs(over.logs);
 check(r.length === 1 && r[0].event === "refused" && r[0].reason === "trade_cap" && r[0].seq === 3n, "3 SOL over the 2 SOL cap: refusal recorded, seq 3");
 
-const hold = await send(agent, [V.logSkip(agent.publicKey, vault, receipt("hold"))]);
+const hold = await send(agent, [V.logSkip(agent.publicKey, vault, receipt("hold"), "hold")]);
 const h = V.eventsFromLogs(hold.logs);
-check(h.length === 1 && h[0].event === "skip" && h[0].seq === 4n, "hold recorded, seq 4");
+check(h.length === 1 && h[0].event === "skip" && h[0].seq === 4n && h[0].note === "hold", "hold recorded with its note, seq 4");
 
 const state = V.parseVault((await rpc.account(vault))!.data);
 check(state.seq === 4n && state.owner === owner.publicKey.toString() && state.agent === agent.publicKey.toString() && !state.frozen, "vault account: seq 4, owner and agent as set");
