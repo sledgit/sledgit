@@ -1,0 +1,19 @@
+[toolchain]
+anchor_version = "0.32.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.localnet]
+sledgit_vault = "AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2"
+
+[programs.devnet]
+sledgit_vault = "AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2"
+
+[provider]
+cluster = "devnet"
+wallet = "~/.config/sledgit/solana/devnet-deployer.json"
+
+[scripts]
+test = "cd tests && cargo test"

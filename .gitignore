@@ -67,3 +67,8 @@ brand-gen/
 RECOVERY-*
 mainnet-agent-*.json
 deploy/mainnet/season1-house.json
+
+# Solana: build output and mainnet snapshots for the LiteSVM tests (solana/tests/fetch-fixtures.sh refetches them)
+solana/target/
+solana/tests/target/
+solana/tests/fixtures/

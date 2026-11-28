@@ -1,0 +1,487 @@
+//! The vault program in LiteSVM against a mainnet snapshot of the Orca SOL/USDC Whirlpool.
+#![allow(dead_code)]
+//! Build first (`anchor build` in solana/), fetch fixtures (`tests/fetch-fixtures.sh`), then `cargo test` here.
+use std::{fs, path::Path, str::FromStr};
+
+use base64::Engine;
+use borsh::{BorshDeserialize, BorshSerialize};
+use litesvm::LiteSVM;
+use sha2::{Digest, Sha256};
+use solana_account::Account;
+use solana_address::Address;
+use solana_clock::Clock;
+use solana_instruction::{AccountMeta, Instruction};
+use solana_keypair::Keypair;
+use solana_message::Message;
+use solana_program_option::COption;
+use solana_program_pack::Pack;
+use solana_signer::Signer;
+use solana_transaction::Transaction;
+use spl_token_interface::state::{Account as TokenAccount, AccountState};
+
+const PROGRAM: &str = "AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2";
+const WHIRLPOOL: &str = "whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc";
+const POOL: &str = "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE";
+const POOL_VAULT_A: &str = "EUuUbDcafPrmVTD5M6qoJAoyyNbihBhugADAxRMn5he9";
+const POOL_VAULT_B: &str = "2WLWEuKDgkDUccTpbwYp1GToYktiSB1cXvreHUwiSUVP";
+const WSOL: &str = "So11111111111111111111111111111111111111112";
+const USDC: &str = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const TOKEN_PROGRAM: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+const SYSTEM_PROGRAM: &str = "11111111111111111111111111111111";
+const SOL: u64 = 1_000_000_000;
+const USD: u64 = 1_000_000;
+const T0: i64 = 1_796_000_000; // a fixed start time, on an hour boundary + 0
+
+fn a(s: &str) -> Address { Address::from_str(s).unwrap() }
+fn disc(prefix: &str, name: &str) -> [u8; 8] {
+    let h = Sha256::digest(format!("{prefix}:{name}").as_bytes());
+    h[..8].try_into().unwrap()
+}
+
+// ---------- borsh mirrors of the program's types ----------
+#[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
+struct TokenLimit { mint: [u8; 32], max_per_trade: u64, max_per_day: u64, deposit_cap: u64 }
+#[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
+struct Pair { mint_in: [u8; 32], mint_out: [u8; 32], pool: [u8; 32], min_price_num: u64, min_price_den: u64 }
+#[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
+struct Policy { tokens: Vec<TokenLimit>, pairs: Vec<Pair>, max_trades_per_hour: u8 }
+
+#[derive(BorshDeserialize, Debug)]
+struct Traded {
+    vault: [u8; 32], seq: u64, receipt_hash: [u8; 32], pool: [u8; 32], mint_in: [u8; 32], mint_out: [u8; 32],
+    amount_in: u64, amount_out: u64, min_out: u64, band_floor: u64,
+}
+#[derive(BorshDeserialize, Debug)]
+struct Refused {
+    vault: [u8; 32], seq: u64, receipt_hash: [u8; 32], reason: u8,
+    mint_in: [u8; 32], mint_out: [u8; 32], amount_in: u64, min_out: u64,
+}
+#[derive(BorshDeserialize, Debug)]
+struct Skipped { vault: [u8; 32], seq: u64, receipt_hash: [u8; 32] }
+
+// Refusal enum order in the program.
+const FROZEN: u8 = 0;
+const UNKNOWN_PAIR: u8 = 1;
+const TRADE_CAP: u8 = 2;
+const DAY_CAP: u8 = 3;
+const RATE_LIMIT: u8 = 4;
+
+fn policy() -> Policy {
+    let (sol, usdc, pool) = (a(WSOL).to_bytes(), a(USDC).to_bytes(), a(POOL).to_bytes());
+    Policy {
+        tokens: vec![
+            TokenLimit { mint: sol, max_per_trade: 2 * SOL, max_per_day: 5 * SOL, deposit_cap: 20 * SOL },
+            TokenLimit { mint: usdc, max_per_trade: 200 * USD, max_per_day: 500 * USD, deposit_cap: 1_000 * USD },
+        ],
+        pairs: vec![
+            // sell SOL for at least 60 USDC per SOL: micro-USDC per lamport = 60e6 / 1e9 = 6/100
+            Pair { mint_in: sol, mint_out: usdc, pool, min_price_num: 6, min_price_den: 100 },
+            // buy SOL at no worse than 80 USDC per SOL: lamports per micro-USDC = 1e9 / 80e6 = 25/2
+            Pair { mint_in: usdc, mint_out: sol, pool, min_price_num: 25, min_price_den: 2 },
+        ],
+        max_trades_per_hour: 2,
+    }
+}
+
+struct Env {
+    svm: LiteSVM,
+    owner: Keypair,
+    agent: Keypair,
+    vault: Address,
+    vault_sol: Address,
+    vault_usdc: Address,
+    owner_sol: Address,
+    owner_usdc: Address,
+}
+
+fn load_fixture(svm: &mut LiteSVM, key: &str) {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures").join(format!("{key}.json"));
+    let j: serde_json::Value = serde_json::from_str(&fs::read_to_string(&path).unwrap_or_else(|_| panic!("missing {path:?}: run fetch-fixtures.sh"))).unwrap();
+    let acc = &j["account"];
+    let data = base64::engine::general_purpose::STANDARD.decode(acc["data"][0].as_str().unwrap()).unwrap();
+    svm.set_account(a(key), Account {
+        lamports: acc["lamports"].as_u64().unwrap(),
+        data,
+        owner: a(acc["owner"].as_str().unwrap()),
+        executable: false,
+        rent_epoch: 0,
+    }).unwrap();
+}
+
+fn pda(seeds: &[&[u8]]) -> Address { Address::find_program_address(seeds, &a(PROGRAM)).0 }
+
+fn tick_arrays(a_to_b: bool) -> [Address; 3] {
+    let tick = i32::from_le_bytes(fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/snapshot.txt"))
+        .ok().and_then(|s| s.split_whitespace().nth(1).map(|t| t.trim_end_matches(',').to_string()))
+        .map(|t| t.parse::<i32>().unwrap()).unwrap().to_le_bytes());
+    let span = 352;
+    let start = tick.div_euclid(span) * span;
+    let starts = if a_to_b { [start, start - span, start - 2 * span] } else { [start, start + span, start + 2 * span] };
+    starts.map(|s| Address::find_program_address(&[b"tick_array", &a(POOL).to_bytes(), s.to_string().as_bytes()], &a(WHIRLPOOL)).0)
+}
+
+fn token_account(svm: &mut LiteSVM, key: Address, mint: Address, owner: Address, amount: u64) {
+    let native = mint == a(WSOL);
+    let rent = svm.minimum_balance_for_rent_exemption(TokenAccount::LEN);
+    let mut data = vec![0u8; TokenAccount::LEN];
+    TokenAccount {
+        mint, owner, amount, delegate: COption::None, state: AccountState::Initialized,
+        is_native: if native { COption::Some(rent) } else { COption::None }, delegated_amount: 0, close_authority: COption::None,
+    }.pack_into_slice(&mut data);
+    svm.set_account(key, Account { lamports: rent + if native { amount } else { 0 }, data, owner: a(TOKEN_PROGRAM), executable: false, rent_epoch: 0 }).unwrap();
+}
+
+fn balance(svm: &LiteSVM, key: &Address) -> u64 {
+    TokenAccount::unpack(&svm.get_account(key).unwrap().data).unwrap().amount
+}
+
+fn set_time(svm: &mut LiteSVM, t: i64) {
+    let mut c: Clock = svm.get_sysvar();
+    c.unix_timestamp = t;
+    c.slot += 1;
+    svm.set_sysvar(&c);
+    svm.expire_blockhash();
+}
+
+fn send(svm: &mut LiteSVM, payer: &Keypair, signers: &[&Keypair], ix: Instruction) -> Result<Vec<String>, String> {
+    let msg = Message::new(&[ix], Some(&payer.pubkey()));
+    let tx = Transaction::new(signers, msg, svm.latest_blockhash());
+    let r = svm.send_transaction(tx);
+    svm.expire_blockhash();
+    match r {
+        Ok(m) => Ok(m.logs),
+        Err(e) => Err(format!("{:?} | {}", e.err, e.meta.logs.join("\n"))),
+    }
+}
+
+/// Events our program emitted, read only from log lines produced while our program is the one executing
+/// (Orca's own events share the log).
+fn events<T: BorshDeserialize>(logs: &[String], name: &str) -> Vec<T> {
+    let d = disc("event", name);
+    let mut stack: Vec<String> = vec![];
+    let mut out = vec![];
+    for l in logs {
+        if let Some(rest) = l.strip_prefix("Program ") {
+            let mut w = rest.split_whitespace();
+            let (id, verb) = (w.next().unwrap_or(""), w.next().unwrap_or(""));
+            if verb == "invoke" { stack.push(id.to_string()); continue; }
+            if verb == "success" || verb == "failed:" { stack.pop(); continue; }
+        }
+        if stack.last().map(String::as_str) != Some(PROGRAM) { continue; }
+        let Some(b) = l.strip_prefix("Program data: ") else { continue };
+        let b = base64::engine::general_purpose::STANDARD.decode(b).unwrap();
+        if b.len() > 8 && b[..8] == d { out.push(T::deserialize(&mut &b[8..]).unwrap()); }
+    }
+    out
+}
+
+fn ix(name: &str, args: Vec<u8>, accounts: Vec<AccountMeta>) -> Instruction {
+    let mut data = disc("global", name).to_vec();
+    data.extend(args);
+    Instruction { program_id: a(PROGRAM), accounts, data }
+}
+
+fn setup() -> Env {
+    let so = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/deploy/sledgit_vault.so");
+    let mut svm = LiteSVM::new();
+    svm.add_program_from_file(a(PROGRAM), &so).unwrap_or_else(|_| panic!("missing {so:?}: run anchor build"));
+    svm.add_program_from_file(a(WHIRLPOOL), Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/whirlpool.so")).unwrap();
+    for k in [POOL, POOL_VAULT_A, POOL_VAULT_B, USDC, WSOL, "2LecshUwdy9xi7meFgHtFJQNSKk4KdTrcpvaB56dP2NQ"] { load_fixture(&mut svm, k); }
+    for t in tick_arrays(true).iter().chain(tick_arrays(false).iter()) { load_fixture(&mut svm, &t.to_string()); }
+    set_time(&mut svm, T0);
+
+    let owner = Keypair::new();
+    let agent = Keypair::new();
+    svm.airdrop(&owner.pubkey(), 100 * SOL).unwrap();
+    svm.airdrop(&agent.pubkey(), SOL).unwrap();
+
+    let vault_id: u64 = 1;
+    let vault = pda(&[b"vault", &owner.pubkey().to_bytes(), &vault_id.to_le_bytes()]);
+    let mut args = vault_id.to_le_bytes().to_vec();
+    args.extend(agent.pubkey().to_bytes());
+    args.extend(borsh::to_vec(&policy()).unwrap());
+    send(&mut svm, &owner, &[&owner], ix("initialize", args, vec![
+        AccountMeta::new(owner.pubkey(), true), AccountMeta::new(vault, false), AccountMeta::new_readonly(a(SYSTEM_PROGRAM), false),
+    ])).expect("initialize");
+
+    let mut opened = vec![];
+    for mint in [WSOL, USDC] {
+        let vt = pda(&[b"token", &vault.to_bytes(), &a(mint).to_bytes()]);
+        send(&mut svm, &owner, &[&owner], ix("open_token_account", vec![], vec![
+            AccountMeta::new(owner.pubkey(), true), AccountMeta::new_readonly(vault, false), AccountMeta::new_readonly(a(mint), false),
+            AccountMeta::new(vt, false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false), AccountMeta::new_readonly(a(SYSTEM_PROGRAM), false),
+        ])).expect("open_token_account");
+        opened.push(vt);
+    }
+    let (owner_sol, owner_usdc) = (Address::new_unique(), Address::new_unique());
+    token_account(&mut svm, owner_sol, a(WSOL), owner.pubkey(), 30 * SOL);
+    token_account(&mut svm, owner_usdc, a(USDC), owner.pubkey(), 0);
+    let mut e = Env { svm, owner, agent, vault, vault_sol: opened[0], vault_usdc: opened[1], owner_sol, owner_usdc };
+    let (os, vs) = (e.owner_sol, e.vault_sol);
+    deposit(&mut e, os, vs, 10 * SOL).expect("deposit");
+    e
+}
+
+fn deposit(e: &mut Env, from: Address, to: Address, amount: u64) -> Result<Vec<String>, String> {
+    let owner = e.owner.insecure_clone();
+    send(&mut e.svm, &owner, &[&owner], ix("deposit", amount.to_le_bytes().to_vec(), vec![
+        AccountMeta::new_readonly(owner.pubkey(), true), AccountMeta::new_readonly(e.vault, false),
+        AccountMeta::new(from, false), AccountMeta::new(to, false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false),
+    ]))
+}
+
+fn withdraw(e: &mut Env, signer: &Keypair, from: Address, to: Address, amount: u64) -> Result<Vec<String>, String> {
+    send(&mut e.svm, signer, &[signer], ix("withdraw", amount.to_le_bytes().to_vec(), vec![
+        AccountMeta::new_readonly(signer.pubkey(), true), AccountMeta::new_readonly(e.vault, false),
+        AccountMeta::new(from, false), AccountMeta::new(to, false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false),
+    ]))
+}
+
+fn swap_ix(e: &Env, signer: &Address, sell_sol: bool, amount_in: u64, min_out: u64, receipt: [u8; 32], pool: Address) -> Instruction {
+    let (tin, tout) = if sell_sol { (e.vault_sol, e.vault_usdc) } else { (e.vault_usdc, e.vault_sol) };
+    let t = tick_arrays(sell_sol); // pool mint A is wSOL, so selling SOL is a_to_b
+    let oracle = Address::find_program_address(&[b"oracle", &a(POOL).to_bytes()], &a(WHIRLPOOL)).0;
+    let mut args = amount_in.to_le_bytes().to_vec();
+    args.extend(min_out.to_le_bytes());
+    args.extend(receipt);
+    ix("request_swap", args, vec![
+        AccountMeta::new_readonly(*signer, true), AccountMeta::new(e.vault, false),
+        AccountMeta::new(tin, false), AccountMeta::new(tout, false),
+        AccountMeta::new(pool, false), AccountMeta::new(a(POOL_VAULT_A), false), AccountMeta::new(a(POOL_VAULT_B), false),
+        AccountMeta::new(t[0], false), AccountMeta::new(t[1], false), AccountMeta::new(t[2], false), AccountMeta::new(oracle, false),
+        AccountMeta::new_readonly(a(WHIRLPOOL), false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false),
+    ])
+}
+
+fn swap(e: &mut Env, sell_sol: bool, amount_in: u64, min_out: u64, receipt: [u8; 32]) -> Result<Vec<String>, String> {
+    let agent = e.agent.insecure_clone();
+    let i = swap_ix(e, &agent.pubkey(), sell_sol, amount_in, min_out, receipt, a(POOL));
+    send(&mut e.svm, &agent, &[&agent], i)
+}
+
+fn owner_call(e: &mut Env, signer: &Keypair, name: &str, args: Vec<u8>) -> Result<Vec<String>, String> {
+    send(&mut e.svm, signer, &[signer], ix(name, args, vec![AccountMeta::new_readonly(signer.pubkey(), true), AccountMeta::new(e.vault, false)]))
+}
+
+// ---------- tests ----------
+
+#[test]
+fn sells_and_buys_on_the_real_pool() {
+    let mut e = setup();
+    let logs = swap(&mut e, true, SOL, 0, [7; 32]).expect("sell 1 SOL");
+    let t = &events::<Traded>(&logs, "TradeExecuted")[0];
+    assert_eq!((t.seq, t.receipt_hash, t.amount_in), (1, [7; 32], SOL));
+    assert_eq!(t.band_floor, 60 * USD, "band floor at 60 USDC per SOL");
+    let px = t.amount_out as f64 / USD as f64;
+    assert!(px > 60.0 && px < 90.0, "price {px} near the snapshot's ~$70.8");
+    assert_eq!(balance(&e.svm, &e.vault_sol), 9 * SOL);
+    assert_eq!(balance(&e.svm, &e.vault_usdc), t.amount_out);
+    let cu: u64 = logs.iter().filter(|l| l.starts_with(&format!("Program {PROGRAM} consumed"))).filter_map(|l| l.split_whitespace().nth(3)?.parse().ok()).next().unwrap();
+    assert!(cu < 200_000, "request_swap fits the default compute budget ({cu})");
+    println!("sold 1 SOL for {px} USDC, {cu} compute units");
+
+    set_time(&mut e.svm, T0 + 10);
+    let logs = swap(&mut e, false, 50 * USD, 0, [8; 32]).expect("buy with 50 USDC");
+    let b = &events::<Traded>(&logs, "TradeExecuted")[0];
+    assert_eq!((b.seq, b.amount_in), (2, 50 * USD));
+    assert!(b.amount_out >= 50 * 25 * USD / 2, "at no worse than 80 USDC per SOL");
+    println!("bought {} SOL for 50 USDC", b.amount_out as f64 / SOL as f64);
+}
+
+#[test]
+fn refusals_are_recorded_and_move_nothing() {
+    let mut e = setup();
+    let logs = swap(&mut e, true, 3 * SOL, 0, [1; 32]).expect("over the trade cap is a refusal, not an error");
+    let r = &events::<Refused>(&logs, "TradeRefused")[0];
+    assert_eq!((r.reason, r.seq, r.amount_in), (TRADE_CAP, 1, 3 * SOL));
+    assert_eq!(balance(&e.svm, &e.vault_sol), 10 * SOL);
+
+    swap(&mut e, true, 2 * SOL, 0, [2; 32]).unwrap();
+    set_time(&mut e.svm, T0 + 5);
+    swap(&mut e, true, 2 * SOL, 0, [3; 32]).unwrap();
+    set_time(&mut e.svm, T0 + 6);
+    let logs = swap(&mut e, true, SOL / 10, 0, [4; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, RATE_LIMIT, "2 trades per clock hour");
+
+    set_time(&mut e.svm, T0 + 3_600);
+    let logs = swap(&mut e, true, 2 * SOL, 0, [5; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, DAY_CAP, "4 + 2 > 5 SOL in 24 h");
+    let logs = swap(&mut e, true, SOL, 0, [6; 32]).unwrap();
+    assert_eq!(events::<Traded>(&logs, "TradeExecuted").len(), 1, "4 + 1 = 5 SOL is allowed");
+
+    set_time(&mut e.svm, T0 + 24 * 3_600);
+    let logs = swap(&mut e, true, 2 * SOL, 0, [9; 32]).unwrap();
+    assert_eq!(events::<Traded>(&logs, "TradeExecuted").len(), 1, "the first hour's 4 SOL fell out of the window");
+}
+
+#[test]
+fn unknown_direction_is_refused() {
+    let mut e = setup();
+    let mut p = policy();
+    p.pairs.truncate(1); // sell SOL only
+    let o = e.owner.insecure_clone();
+    owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&p).unwrap()).unwrap();
+    set_time(&mut e.svm, T0 + 24 * 3_600);
+    let anyone = Keypair::new();
+    e.svm.airdrop(&anyone.pubkey(), SOL).unwrap();
+    send(&mut e.svm, &anyone, &[&anyone], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).unwrap();
+    swap(&mut e, true, SOL, 0, [1; 32]).unwrap();
+    let logs = swap(&mut e, false, 10 * USD, 0, [2; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, UNKNOWN_PAIR);
+}
+
+#[test]
+fn a_fill_below_the_band_reverts_everything() {
+    let mut e = setup();
+    // The agent's own min_out above the market: Orca refuses, the whole transaction reverts.
+    assert!(swap(&mut e, true, SOL, 1_000 * USD, [1; 32]).is_err());
+    assert_eq!(balance(&e.svm, &e.vault_sol), 10 * SOL);
+    // A band above the market (sell SOL for at least 1,000 USDC): same.
+    let mut p = policy();
+    p.pairs[0].min_price_num = 1;
+    p.pairs[0].min_price_den = 1;
+    let o = e.owner.insecure_clone();
+    owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&p).unwrap()).unwrap();
+    set_time(&mut e.svm, T0 + 24 * 3_600);
+    let o = e.owner.insecure_clone();
+    send(&mut e.svm, &o, &[&o], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).unwrap();
+    assert!(swap(&mut e, true, SOL, 0, [2; 32]).is_err());
+    assert_eq!(balance(&e.svm, &e.vault_sol), 10 * SOL);
+}
+
+#[test]
+fn only_the_agent_trades_and_only_on_the_policy_pool() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    let i = swap_ix(&e, &o.pubkey(), true, SOL, 0, [1; 32], a(POOL));
+    assert!(send(&mut e.svm, &o, &[&o], i).is_err(), "owner is not the agent");
+    let agent = e.agent.insecure_clone();
+    let i = swap_ix(&e, &agent.pubkey(), true, SOL, 0, [1; 32], a("2LecshUwdy9xi7meFgHtFJQNSKk4KdTrcpvaB56dP2NQ"));
+    let err = send(&mut e.svm, &agent, &[&agent], i).unwrap_err();
+    assert!(err.contains("BadPool") || err.contains("0x177b") || err.contains("Custom"), "{err}");
+    assert_eq!(balance(&e.svm, &e.vault_sol), 10 * SOL);
+}
+
+#[test]
+fn agent_cannot_swap_through_another_vaults_token_account() {
+    let mut e = setup();
+    // An attacker's token account (not the vault's PDA) as the output: the seeds check rejects it.
+    let stranger = Address::new_unique();
+    token_account(&mut e.svm, stranger, a(USDC), e.agent.pubkey(), 0);
+    let agent = e.agent.insecure_clone();
+    let mut i = swap_ix(&e, &agent.pubkey(), true, SOL, 0, [1; 32], a(POOL));
+    i.accounts[3] = AccountMeta::new(stranger, false);
+    assert!(send(&mut e.svm, &agent, &[&agent], i).is_err());
+    assert_eq!(balance(&e.svm, &stranger), 0);
+}
+
+#[test]
+fn only_the_owner_withdraws_and_only_to_itself() {
+    let mut e = setup();
+    let agent = e.agent.insecure_clone();
+    let agent_sol = Address::new_unique();
+    token_account(&mut e.svm, agent_sol, a(WSOL), agent.pubkey(), 0);
+    let vs = e.vault_sol;
+    assert!(withdraw(&mut e, &agent, vs, agent_sol, SOL).is_err(), "agent cannot withdraw");
+    let o = e.owner.insecure_clone();
+    assert!(withdraw(&mut e, &o, vs, agent_sol, SOL).is_err(), "owner cannot send to someone else");
+    let os = e.owner_sol;
+    withdraw(&mut e, &o, vs, os, 4 * SOL).unwrap();
+    assert_eq!(balance(&e.svm, &e.vault_sol), 6 * SOL);
+    assert_eq!(balance(&e.svm, &e.owner_sol), 24 * SOL);
+}
+
+#[test]
+fn deposit_cap_holds() {
+    let mut e = setup();
+    let (os, vs) = (e.owner_sol, e.vault_sol);
+    assert!(deposit(&mut e, os, vs, 10 * SOL + 1).is_err(), "10 + 10.000000001 > 20 SOL");
+    deposit(&mut e, os, vs, 10 * SOL).unwrap();
+}
+
+#[test]
+fn freeze_stops_trading_and_only_the_owner_unfreezes() {
+    let mut e = setup();
+    let agent = e.agent.insecure_clone();
+    owner_call(&mut e, &agent, "freeze", vec![]).expect("the agent may freeze");
+    let logs = swap(&mut e, true, SOL, 0, [1; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, FROZEN);
+    assert!(owner_call(&mut e, &agent, "unfreeze", vec![]).is_err());
+    let o = e.owner.insecure_clone();
+    let (vs, os) = (e.vault_sol, e.owner_sol);
+    withdraw(&mut e, &o, vs, os, SOL).expect("withdraw works while frozen");
+    owner_call(&mut e, &o, "unfreeze", vec![]).unwrap();
+    set_time(&mut e.svm, T0 + 1);
+    let logs = swap(&mut e, true, SOL, 0, [2; 32]).unwrap();
+    assert_eq!(events::<Traded>(&logs, "TradeExecuted").len(), 1);
+}
+
+#[test]
+fn policy_waits_for_the_timelock() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    let mut p = policy();
+    p.max_trades_per_hour = 1;
+    let ag = e.agent.insecure_clone();
+    assert!(owner_call(&mut e, &ag, "propose_policy", borsh::to_vec(&p).unwrap()).is_err(), "agent cannot propose");
+    owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&p).unwrap()).unwrap();
+    set_time(&mut e.svm, T0 + 24 * 3_600 - 1);
+    assert!(send(&mut e.svm, &o, &[&o], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).is_err(), "1 s early");
+    set_time(&mut e.svm, T0 + 24 * 3_600);
+    send(&mut e.svm, &o, &[&o], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).unwrap();
+    swap(&mut e, true, SOL / 10, 0, [1; 32]).unwrap();
+    set_time(&mut e.svm, T0 + 24 * 3_600 + 1);
+    let logs = swap(&mut e, true, SOL / 10, 0, [2; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, RATE_LIMIT);
+    // A bad policy never gets proposed.
+    let mut bad = policy();
+    bad.tokens[0].max_per_trade = 6 * SOL;
+    assert!(owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&bad).unwrap()).is_err());
+}
+
+#[test]
+fn log_skip_records_a_hold() {
+    let mut e = setup();
+    let agent = e.agent.insecure_clone();
+    let logs = send(&mut e.svm, &agent, &[&agent], ix("log_skip", [5u8; 32].to_vec(), vec![
+        AccountMeta::new_readonly(agent.pubkey(), true), AccountMeta::new(e.vault, false),
+    ])).unwrap();
+    let s = &events::<Skipped>(&logs, "HoldLogged")[0];
+    assert_eq!((s.seq, s.receipt_hash), (1, [5; 32]));
+    let o = e.owner.insecure_clone();
+    assert!(send(&mut e.svm, &o, &[&o], ix("log_skip", [5u8; 32].to_vec(), vec![
+        AccountMeta::new_readonly(o.pubkey(), true), AccountMeta::new(e.vault, false),
+    ])).is_err(), "only the agent logs decisions");
+}
+
+#[test]
+fn ownership_moves_in_two_steps() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    let next = Keypair::new();
+    e.svm.airdrop(&next.pubkey(), SOL).unwrap();
+    let agent_key = e.agent.pubkey().to_bytes().to_vec();
+    assert!(owner_call(&mut e, &o, "propose_owner", agent_key).is_err(), "agent can't be owner");
+    owner_call(&mut e, &o, "propose_owner", next.pubkey().to_bytes().to_vec()).unwrap();
+    let stranger = Keypair::new();
+    e.svm.airdrop(&stranger.pubkey(), SOL).unwrap();
+    assert!(send(&mut e.svm, &stranger, &[&stranger], ix("accept_owner", vec![], vec![
+        AccountMeta::new_readonly(stranger.pubkey(), true), AccountMeta::new(e.vault, false)])).is_err());
+    send(&mut e.svm, &next, &[&next], ix("accept_owner", vec![], vec![
+        AccountMeta::new_readonly(next.pubkey(), true), AccountMeta::new(e.vault, false)])).unwrap();
+    let (vs, os) = (e.vault_sol, e.owner_sol);
+    assert!(withdraw(&mut e, &o, vs, os, SOL).is_err(), "the old owner is out");
+    let next_sol = Address::new_unique();
+    token_account(&mut e.svm, next_sol, a(WSOL), next.pubkey(), 0);
+    withdraw(&mut e, &next, vs, next_sol, SOL).unwrap();
+}
+
+#[test]
+fn agent_cannot_be_set_to_the_owner() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    assert!(owner_call(&mut e, &o, "set_agent", o.pubkey().to_bytes().to_vec()).is_err());
+    let new_agent = Keypair::new();
+    owner_call(&mut e, &o, "set_agent", new_agent.pubkey().to_bytes().to_vec()).unwrap();
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).is_err(), "the old agent key is out");
+}

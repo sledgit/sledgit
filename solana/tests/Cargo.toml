@@ -1,0 +1,29 @@
+[package]
+name = "sledgit-vault-tests"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# LiteSVM tests: the built program (target/deploy/sledgit_vault.so) against a mainnet snapshot of the Orca
+# SOL/USDC Whirlpool (fixtures/, from fetch-fixtures.sh). Kept outside the program's workspace because LiteSVM
+# uses newer Solana crates than Anchor 0.32.
+
+[dependencies]
+
+[dev-dependencies]
+litesvm = "0.18.2"
+solana-account = "4.3.0"
+solana-address = "~2.7.0"
+solana-clock = "~3.2.0"
+solana-instruction = "~3.5.0"
+solana-keypair = "3.1.2"
+solana-message = "4.2.4"
+solana-signer = "3.0.1"
+solana-transaction = "4.1.5"
+spl-token-interface = "3.0.0"
+solana-program-pack = "3"
+solana-program-option = "3"
+borsh = { version = "1.5", features = ["derive"] }
+sha2 = "0.10"
+base64 = "0.22"
+serde_json = "1"
