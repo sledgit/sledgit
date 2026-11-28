@@ -128,6 +128,7 @@ function state(over: Partial<VaultState> = {}): VaultState {
       maxTradesPerHour: 2,
     },
     pending: null,
+    openTokenAccounts: 2,
     usage: { hour: 100n, mints: [EMPTY, EMPTY, EMPTY, EMPTY], spent: Array.from({ length: 4 }, () => new Array(24).fill(0n)), trades: 0 },
     ...over,
   };

@@ -208,7 +208,7 @@ fn setup() -> Env {
     for mint in [WSOL, USDC] {
         let vt = pda(&[b"token", &vault.to_bytes(), &a(mint).to_bytes()]);
         send(&mut svm, &owner, &[&owner], ix("open_token_account", vec![], vec![
-            AccountMeta::new(owner.pubkey(), true), AccountMeta::new_readonly(vault, false), AccountMeta::new_readonly(a(mint), false),
+            AccountMeta::new(owner.pubkey(), true), AccountMeta::new(vault, false), AccountMeta::new_readonly(a(mint), false),
             AccountMeta::new(vt, false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false), AccountMeta::new_readonly(a(SYSTEM_PROGRAM), false),
         ])).expect("open_token_account");
         opened.push(vt);
@@ -489,4 +489,28 @@ fn agent_cannot_be_set_to_the_owner() {
     let new_agent = Keypair::new();
     owner_call(&mut e, &o, "set_agent", new_agent.pubkey().to_bytes().to_vec()).unwrap();
     assert!(swap(&mut e, true, SOL, 0, [1; 32]).is_err(), "the old agent key is out");
+}
+
+#[test]
+fn vault_closes_only_when_empty_and_returns_rent() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    let close_ta = |e: &mut Env, signer: &Keypair, vt: Address| send(&mut e.svm, signer, &[signer], ix("close_token_account", vec![], vec![
+        AccountMeta::new(signer.pubkey(), true), AccountMeta::new(e.vault, false), AccountMeta::new(vt, false),
+        AccountMeta::new_readonly(a(TOKEN_PROGRAM), false)]));
+    let close_vault = |e: &mut Env, signer: &Keypair| send(&mut e.svm, signer, &[signer], ix("close_vault", vec![], vec![
+        AccountMeta::new(signer.pubkey(), true), AccountMeta::new(e.vault, false)]));
+    let (vs, vu, os) = (e.vault_sol, e.vault_usdc, e.owner_sol);
+    assert!(close_ta(&mut e, &o, vs).is_err(), "a token account with a balance stays open");
+    assert!(close_vault(&mut e, &o).is_err(), "the vault can't close with token accounts open");
+    withdraw(&mut e, &o, vs, os, 10 * SOL).unwrap();
+    let agent = e.agent.insecure_clone();
+    assert!(close_ta(&mut e, &agent, vs).is_err(), "only the owner closes");
+    close_ta(&mut e, &o, vs).unwrap();
+    assert!(close_vault(&mut e, &o).is_err(), "one token account is still open");
+    close_ta(&mut e, &o, vu).unwrap();
+    let before = e.svm.get_account(&o.pubkey()).unwrap().lamports;
+    close_vault(&mut e, &o).unwrap();
+    assert!(e.svm.get_account(&e.vault).map_or(true, |x| x.lamports == 0), "vault account is gone");
+    assert!(e.svm.get_account(&o.pubkey()).unwrap().lamports > before, "rent returned to the owner");
 }

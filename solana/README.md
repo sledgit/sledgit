@@ -86,5 +86,5 @@ guard against sandwiching).
 - Classic SPL tokens only (no Token-2022).
 - One venue: a fixed Orca Whirlpool per pair. No aggregator routing yet.
 - The band is a static owner-set price. An oracle check (Pyth) is planned.
-- No instruction yet to close a vault and recover its rent (about 0.024 SOL).
+- A vault closes (rent back to the owner) only after every token account is empty and closed.
 - Events are logged with `emit!`. `emit_cpi!` would make them robust to log truncation and is planned.

@@ -44,6 +44,7 @@ pub mod sledgit_vault {
         v.policy = policy.clone();
         v.pending = None;
         v.usage = Usage::default();
+        v.open_token_accounts = 0;
         emit!(VaultCreated { vault: v.key(), owner, agent, policy });
         Ok(())
     }
@@ -54,6 +55,30 @@ pub mod sledgit_vault {
         let mint = ctx.accounts.mint.key();
         let known = v.policy.limit(&mint).is_some() || v.pending.as_ref().is_some_and(|p| p.policy.limit(&mint).is_some());
         require!(known, VaultError::UnknownToken);
+        let v = &mut ctx.accounts.vault;
+        v.open_token_accounts = v.open_token_accounts.checked_add(1).ok_or(VaultError::Overflow)?;
+        Ok(())
+    }
+
+    /// Close an empty token account of the vault; its rent goes to the owner.
+    pub fn close_token_account(ctx: Context<CloseTokenAccount>) -> Result<()> {
+        require!(ctx.accounts.vault_token.amount == 0, VaultError::NotEmpty);
+        let v = &ctx.accounts.vault;
+        let seeds: &[&[u8]] = &[VAULT_SEED, v.creator.as_ref(), &v.vault_id.to_le_bytes(), &[v.bump]];
+        token::close_account(CpiContext::new_with_signer(ctx.accounts.token_program.to_account_info(), token::CloseAccount {
+            account: ctx.accounts.vault_token.to_account_info(),
+            destination: ctx.accounts.owner.to_account_info(),
+            authority: v.to_account_info(),
+        }, &[seeds]))?;
+        let v = &mut ctx.accounts.vault;
+        v.open_token_accounts = v.open_token_accounts.checked_sub(1).ok_or(VaultError::Overflow)?;
+        Ok(())
+    }
+
+    /// Close the vault once every token account is closed (so nothing can be stranded); its rent goes to the owner.
+    pub fn close_vault(ctx: Context<CloseVault>) -> Result<()> {
+        require!(ctx.accounts.vault.open_token_accounts == 0, VaultError::NotEmpty);
+        emit!(VaultClosed { vault: ctx.accounts.vault.key() });
         Ok(())
     }
 
@@ -255,6 +280,8 @@ pub struct Vault {
     pub policy: Policy,
     pub pending: Option<Pending>,
     pub usage: Usage,
+    /// Token accounts opened and not yet closed; the vault can close only at 0.
+    pub open_token_accounts: u8,
 }
 
 impl Vault {
@@ -285,7 +312,7 @@ pub struct Initialize<'info> {
 pub struct OpenTokenAccount<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
-    #[account(has_one = owner @ VaultError::NotOwner)]
+    #[account(mut, has_one = owner @ VaultError::NotOwner)]
     pub vault: Box<Account<'info, Vault>>,
     pub mint: Account<'info, Mint>,
     #[account(init, payer = owner, seeds = [TOKEN_SEED, vault.key().as_ref(), mint.key().as_ref()], bump,
@@ -293,6 +320,25 @@ pub struct OpenTokenAccount<'info> {
     pub vault_token: Account<'info, TokenAccount>,
     pub token_program: Program<'info, Token>,
     pub system_program: Program<'info, System>,
+}
+
+#[derive(Accounts)]
+pub struct CloseTokenAccount<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(mut, has_one = owner @ VaultError::NotOwner)]
+    pub vault: Box<Account<'info, Vault>>,
+    #[account(mut, seeds = [TOKEN_SEED, vault.key().as_ref(), vault_token.mint.as_ref()], bump)]
+    pub vault_token: Account<'info, TokenAccount>,
+    pub token_program: Program<'info, Token>,
+}
+
+#[derive(Accounts)]
+pub struct CloseVault<'info> {
+    #[account(mut)]
+    pub owner: Signer<'info>,
+    #[account(mut, has_one = owner @ VaultError::NotOwner, close = owner)]
+    pub vault: Box<Account<'info, Vault>>,
 }
 
 #[derive(Accounts)]
@@ -391,6 +437,8 @@ pub struct RequestSwap<'info> {
 
 #[event]
 pub struct VaultCreated { pub vault: Pubkey, pub owner: Pubkey, pub agent: Pubkey, pub policy: Policy }
+#[event]
+pub struct VaultClosed { pub vault: Pubkey }
 #[event]
 pub struct Deposited { pub vault: Pubkey, pub mint: Pubkey, pub amount: u64 }
 #[event]

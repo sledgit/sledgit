@@ -42,8 +42,8 @@ export function toRaw(e: VaultEvent, at: { tx: string; slot: number; timeMs: num
       return [{ ...base, event: e.event, data: { policy: policyJson(e.policy) } }];
     case "freeze":
       return [{ ...base, event: "freeze", data: { by: e.by } }];
-    case "unfreeze":
-      return [{ ...base, event: "unfreeze", data: {} }];
+    case "unfreeze": case "closed":
+      return [{ ...base, event: e.event, data: {} }];
     case "agent_set": case "owner_set":
       return [{ ...base, event: e.event, data: { old: e.old, new: e.new } }];
   }
