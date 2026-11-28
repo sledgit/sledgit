@@ -5,6 +5,7 @@ import { b58decode, b58encode, compileMessage, findProgramAddress, Keypair, Pubk
 import {
   encodePolicy, eventsFromLogs, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
 } from "../src/solana/vault.js";
+import { checkRequest, rolledUsage, type VaultState } from "../src/solana/vault.js";
 
 const POOL = new Pubkey("Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE");
 const USDC = new Pubkey("EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v");
@@ -111,4 +112,50 @@ test("keypair files must hold the matching public key", () => {
   const sk = new Uint8Array(64);
   assert.throws(() => Keypair.fromSecretKey(sk), /does not match/);
   assert.throws(() => Keypair.fromSecretKey(new Uint8Array(10)), /64 bytes/);
+});
+
+// ---------- the program's checks, mirrored (same cases as policy.rs) ----------
+
+const k = (n: number) => new Pubkey(new Uint8Array(32).fill(n));
+const EMPTY = new Pubkey(new Uint8Array(32)).toString();
+function state(over: Partial<VaultState> = {}): VaultState {
+  return {
+    creator: k(7).toString(), vaultId: 1n, owner: k(7).toString(), proposedOwner: null, agent: k(8).toString(), frozen: false, seq: 0n,
+    policy: {
+      tokens: [{ mint: k(1), maxPerTrade: 100n, maxPerDay: 250n, depositCap: 1_000n }, { mint: k(2), maxPerTrade: 10_000n, maxPerDay: 20_000n, depositCap: 0n }],
+      pairs: [{ mintIn: k(1), mintOut: k(2), pool: k(9), minPriceNum: 70n, minPriceDen: 1n }],
+      maxTradesPerHour: 2,
+    },
+    pending: null,
+    usage: { hour: 100n, mints: [EMPTY, EMPTY, EMPTY, EMPTY], spent: Array.from({ length: 4 }, () => new Array(24).fill(0n)), trades: 0 },
+    ...over,
+  };
+}
+
+test("checkRequest: caps, rate, band and refusal order match the program", () => {
+  const s = state();
+  assert.deepEqual(checkRequest({ ...s, frozen: true }, 100n, k(1), k(2), 1n, 0n), { ok: false, reason: "frozen" });
+  assert.deepEqual(checkRequest(s, 100n, k(2), k(1), 1n, 0n), { ok: false, reason: "unknown_pair" });
+  assert.deepEqual(checkRequest(s, 100n, k(1), k(2), 0n, 0n), { ok: false, reason: "zero_amount" });
+  assert.deepEqual(checkRequest(s, 100n, k(1), k(2), 101n, 0n), { ok: false, reason: "trade_cap" });
+  const ok = checkRequest(s, 100n, k(1), k(2), 100n, 0n);
+  assert.ok(ok.ok && ok.threshold === 7_000n && ok.bandFloor === 7_000n);
+  const mine = checkRequest(s, 100n, k(1), k(2), 100n, 9_000n);
+  assert.ok(mine.ok && mine.threshold === 9_000n, "the agent's min_out wins when higher");
+  const used = state({ usage: { ...s.usage, mints: [k(1).toString(), EMPTY, EMPTY, EMPTY], spent: [[...new Array(4).fill(0n), 200n, ...new Array(19).fill(0n)], ...s.usage.spent.slice(1)] } });
+  assert.deepEqual(checkRequest(used, 100n, k(1), k(2), 60n, 0n), { ok: false, reason: "day_cap" });
+  assert.deepEqual(checkRequest(state({ usage: { ...s.usage, trades: 2 } }), 100n, k(1), k(2), 10n, 0n), { ok: false, reason: "rate_limit" });
+  assert.ok(checkRequest(state({ usage: { ...s.usage, trades: 2 } }), 101n, k(1), k(2), 10n, 0n).ok, "the trade count resets each clock hour");
+});
+
+test("rolledUsage: a 24-hour window of hourly buckets", () => {
+  const spent = Array.from({ length: 4 }, () => new Array(24).fill(0n));
+  spent[0][100 % 24] = 50n;
+  spent[0][101 % 24] = 20n;
+  const u = { hour: 101n, mints: [k(1).toString(), EMPTY, EMPTY, EMPTY], spent, trades: 3 };
+  assert.equal(rolledUsage(u, 101n).spent24h.get(k(1).toString()), 70n);
+  assert.equal(rolledUsage(u, 101n).trades, 3);
+  assert.equal(rolledUsage(u, 124n).spent24h.get(k(1).toString()), 20n, "hour 100 has left the window");
+  assert.equal(rolledUsage(u, 124n).trades, 0);
+  assert.equal(rolledUsage(u, 200n).spent24h.get(k(1).toString()), 0n);
 });
