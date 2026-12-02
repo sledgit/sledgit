@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { b58decode, b58encode, compileMessage, findProgramAddress, Keypair, Pubkey, signTransaction } from "../src/solana/tx.js";
 import {
-  encodePolicy, eventsFromLogs, foldRecords, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
+  decodeEvents, encodePolicy, eventAuthority, eventsFromLogs, foldRecords, oracleAddress, priceFeed, rawEventsFromInner, rawEventsFromLogs, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
 } from "../src/solana/vault.js";
 import { checkRequest, guardMinOut, rolledUsage, spotOut, type VaultState } from "../src/solana/vault.js";
 import { toRaw } from "../src/solana/collect.js";
@@ -59,8 +59,8 @@ test("request_swap lists the accounts in the program's order", () => {
   const vault = vaultAddress(creator, 1n);
   const p = parsePool(poolData());
   const ix = requestSwap({ agent, vault, pool: POOL, poolState: p, mintIn: WSOL, mintOut: USDC, amountIn: 10n ** 9n, minOut: 60_000_000n, receiptHash: new Uint8Array(32).fill(7) });
-  assert.equal(ix.keys.length, 17);
-  assert.deepEqual(ix.keys.slice(13).map((k) => k.pubkey.toString()), [WSOL, USDC, PROGRAM_ID, PROGRAM_ID].map(String), "mints, then no price accounts");
+  assert.equal(ix.keys.length, 19);
+  assert.deepEqual(ix.keys.slice(13).map((k) => k.pubkey.toString()), [WSOL, USDC, PROGRAM_ID, PROGRAM_ID, eventAuthority(), PROGRAM_ID].map(String), "mints, no price accounts, then the event authority and the program");
   assert.ok(ix.keys[0].isSigner && !ix.keys[0].isWritable);
   assert.equal(ix.keys[2].pubkey.toString(), vaultTokenAddress(vault, WSOL).toString());
   assert.equal(ix.keys[4].pubkey.toString(), POOL.toString());
@@ -75,10 +75,10 @@ test("policy encodes as borsh", () => {
   assert.equal(b.length, 4 + (32 + 24 + 1) + 4 + 1 + 1 + 2 + 2);
   assert.deepEqual([...b.slice(0, 4)], [1, 0, 0, 0]);
   assert.deepEqual([...b.slice(-6)], [2, 1, 60, 0, 2, 1], "trades per hour, agent may freeze, max age and max confidence as u16 LE");
-  const withFeed = encodePolicy({ tokens: [{ ...tok, priceFeed: { account: USDC, feedId: new Uint8Array(32).fill(9) } }],
+  const withFeed = encodePolicy({ tokens: [{ ...tok, priceFeed: { account: USDC, feedId: new Uint8Array(32).fill(9), shardId: 0 } }],
     pairs: [{ mintIn: WSOL, mintOut: USDC, pool: POOL, minPriceNum: 1n, minPriceDen: 1n, maxDevBps: 100 }], maxTradesPerHour: 2, agentCanFreeze: false, oracleMaxAgeS: 60, oracleMaxConfBps: 100 });
-  assert.equal(withFeed.length, 4 + (32 + 24 + 1 + 64) + 4 + (96 + 16 + 2) + 1 + 1 + 4);
-  assert.throws(() => encodePolicy({ tokens: [{ ...tok, priceFeed: { account: USDC, feedId: new Uint8Array(31) } }], pairs: [], maxTradesPerHour: 2, agentCanFreeze: false, oracleMaxAgeS: 0, oracleMaxConfBps: 0 }), /32 bytes/);
+  assert.equal(withFeed.length, 4 + (32 + 24 + 1 + 64 + 2) + 4 + (96 + 16 + 2) + 1 + 1 + 4);
+  assert.throws(() => encodePolicy({ tokens: [{ ...tok, priceFeed: { account: USDC, feedId: new Uint8Array(31), shardId: 0 } }], pairs: [], maxTradesPerHour: 2, agentCanFreeze: false, oracleMaxAgeS: 0, oracleMaxConfBps: 0 }), /32 bytes/);
 });
 
 test("events come only from the vault program's own log lines", () => {
@@ -107,6 +107,46 @@ test("the record hash changes if any event is missing or out of order", () => {
   assert.equal(hex(foldRecords([])), "00".repeat(32));
   // sha256(32 zero bytes, 1 as u64 LE, 01 02 03), worked out independently with `shasum -a 256`
   assert.equal(hex(foldRecords([a])), "6e333b7ef96bf3982c742392e93043b150f8f69f3177432bb29b7f2bb45c14d6");
+});
+
+test("a price feed's account is Pyth's own feed account for that shard and feed", () => {
+  // SOL/USD and USDC/USD on Solana mainnet, read from chain on 2 Dec 2026.
+  assert.equal(priceFeed("ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d").account.toString(), "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
+  assert.equal(priceFeed("eaa020c61cc479712813461ce153894a96a6c00b21ed0cfc2798d1f9a9e9c94a").account.toString(), "Dpw1EAVrSB1ibxiDQyTAW6Zip3J4Btk2x4SgApQCeFbX");
+  assert.notEqual(priceFeed("ef0d8b6fda2ceba41da15d4095d1da392a0d2f8ed0c6c7bc0f4cfac8c280b56d", 1).account.toString(), "7UVimffxr9ow1uXYxsr4LHAcV58mLzhmwaeKvJ1pjLiE");
+  assert.throws(() => priceFeed("ef0d"), /64 hex/);
+});
+
+test("the record is read from the program's calls to itself, in order, and from nothing else", () => {
+  const tag = Uint8Array.of(0xe4, 0x45, 0xa5, 0x2e, 0x51, 0xcb, 0x9a, 0x1d);
+  const logs: string[] = JSON.parse(readFileSync(fixture("solana-swap-logs.json"), "utf8"));
+  const [event] = rawEventsFromLogs(logs);
+  const data = (prefix: Uint8Array, body: Uint8Array) => b58encode(Uint8Array.from([...prefix, ...body]));
+  const other = Uint8Array.of(9, 9, 9);
+  const tx = {
+    transaction: { message: { accountKeys: ["payer", PROGRAM_ID.toString(), WHIRLPOOL_PROGRAM.toString()] } },
+    meta: { loadedAddresses: { writable: [], readonly: ["lookup"] }, innerInstructions: [
+      { index: 1, instructions: [{ programIdIndex: 1, data: data(tag, other) }] },
+      { index: 0, instructions: [
+        { programIdIndex: 2, data: data(tag, event) },                 // another program using the same tag
+        { programIdIndex: 1, data: data(Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8), event) }, // the vault, but not an event call
+        { programIdIndex: 1, data: data(tag, event) },
+      ] },
+    ] },
+  };
+  const raw = rawEventsFromInner(tx);
+  assert.deepEqual(raw.map((r) => r.length), [event.length, 3], "the vault's two event calls, by instruction index");
+  assert.deepEqual(decodeEvents(raw).map((e) => e.event), ["trade"], "an unknown event is kept in the record but not decoded");
+  assert.deepEqual(rawEventsFromInner({ transaction: tx.transaction, meta: {} }), []);
+});
+
+test("a program's own log text cannot move the reader's call stack", () => {
+  const logs: string[] = JSON.parse(readFileSync(fixture("solana-swap-logs.json"), "utf8"));
+  const id = PROGRAM_ID.toString();
+  // Text another program could print before the vault runs, shaped like the runtime's lines.
+  const forged = [`Program log: ${id} invoke [1]`, "Program log: success", `Program ${id} invoke`, `Program x success`, "Program data: AAAA"];
+  assert.equal(eventsFromLogs([...forged, ...logs]).length, 1);
+  assert.equal(rawEventsFromLogs(forged).length, 0, "none of it counts as the vault executing");
 });
 
 test("messages put the payer first, then signers, then writable accounts", () => {
@@ -148,7 +188,7 @@ function state(over: Partial<VaultState> = {}): VaultState {
     },
     pending: null,
     records: 0n, recordHead: "00".repeat(32),
-    usage: { hour: 100n, mints: [EMPTY, EMPTY, EMPTY, EMPTY], spent: Array.from({ length: 4 }, () => new Array(24).fill(0n)), trades: 0 },
+    usage: { hour: 100n, mints: [EMPTY, EMPTY, EMPTY, EMPTY], spent: Array.from({ length: 4 }, () => new Array(25).fill(0n)), trades: 0 },
     ...over,
   };
 }
@@ -163,20 +203,21 @@ test("checkRequest: caps, rate, band and refusal order match the program", () =>
   assert.ok(ok.ok && ok.threshold === 7_000n && ok.bandFloor === 7_000n);
   const mine = checkRequest(s, 100n, k(1), k(2), 100n, 9_000n);
   assert.ok(mine.ok && mine.threshold === 9_000n, "the agent's min_out wins when higher");
-  const used = state({ usage: { ...s.usage, mints: [k(1).toString(), EMPTY, EMPTY, EMPTY], spent: [[...new Array(4).fill(0n), 200n, ...new Array(19).fill(0n)], ...s.usage.spent.slice(1)] } });
+  const used = state({ usage: { ...s.usage, mints: [k(1).toString(), EMPTY, EMPTY, EMPTY], spent: [[...new Array(4).fill(0n), 200n, ...new Array(20).fill(0n)], ...s.usage.spent.slice(1)] } });
   assert.deepEqual(checkRequest(used, 100n, k(1), k(2), 60n, 0n), { ok: false, reason: "day_cap" });
   assert.deepEqual(checkRequest(state({ usage: { ...s.usage, trades: 2 } }), 100n, k(1), k(2), 10n, 0n), { ok: false, reason: "rate_limit" });
   assert.ok(checkRequest(state({ usage: { ...s.usage, trades: 2 } }), 101n, k(1), k(2), 10n, 0n).ok, "the trade count resets each clock hour");
 });
 
 test("rolledUsage: a 24-hour window of hourly buckets", () => {
-  const spent = Array.from({ length: 4 }, () => new Array(24).fill(0n));
-  spent[0][100 % 24] = 50n;
-  spent[0][101 % 24] = 20n;
+  const spent = Array.from({ length: 4 }, () => new Array(25).fill(0n));
+  spent[0][100 % 25] = 50n;
+  spent[0][101 % 25] = 20n;
   const u = { hour: 101n, mints: [k(1).toString(), EMPTY, EMPTY, EMPTY], spent, trades: 3 };
   assert.equal(rolledUsage(u, 101n).spent24h.get(k(1).toString()), 70n);
   assert.equal(rolledUsage(u, 101n).trades, 3);
-  assert.equal(rolledUsage(u, 124n).spent24h.get(k(1).toString()), 20n, "hour 100 has left the window");
+  assert.equal(rolledUsage(u, 124n).spent24h.get(k(1).toString()), 70n, "hour 100 still counts 24 hours on");
+  assert.equal(rolledUsage(u, 125n).spent24h.get(k(1).toString()), 20n, "hour 100 has left the window");
   assert.equal(rolledUsage(u, 124n).trades, 0);
   assert.equal(rolledUsage(u, 200n).spent24h.get(k(1).toString()), 0n);
 });

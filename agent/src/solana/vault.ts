@@ -1,6 +1,6 @@
 // Client for the Sledgit Solana vault program (solana/programs/sledgit-vault): instructions, events, accounts.
 import { sha256 } from "@noble/hashes/sha2.js";
-import { concat, findProgramAddress, type Instruction, Pubkey, u32le, u64le, u8 } from "./tx.js";
+import { b58decode, concat, findProgramAddress, type Instruction, Pubkey, u32le, u64le, u8 } from "./tx.js";
 
 export const PROGRAM_ID = new Pubkey("AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2");
 export const WHIRLPOOL_PROGRAM = new Pubkey("whirLbMiicVdio4qvUfM5KAg6Ct8VwpYzGff3uctyCc");
@@ -11,8 +11,8 @@ export const WSOL = new Pubkey("So11111111111111111111111111111111111111112");
 const enc = new TextEncoder();
 const disc = (prefix: string, name: string) => sha256(enc.encode(`${prefix}:${name}`)).slice(0, 8);
 
-/** Where a token's USD price is read: one account of Pyth's receiver program and the feed it must carry (32 bytes). */
-export interface PriceFeed { account: Pubkey; feedId: Uint8Array }
+/** Where a token's USD price is read: Pyth's price feed account for a shard and a feed id (32 bytes). */
+export interface PriceFeed { account: Pubkey; feedId: Uint8Array; shardId: number }
 export interface TokenLimit { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint; priceFeed: PriceFeed | null }
 /** `maxDevBps`: how far below the two tokens' Pyth prices a fill may land (0 = no price check for this pair). */
 export interface Pair { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint; maxDevBps: number }
@@ -22,12 +22,19 @@ export interface Policy {
   oracleMaxAgeS: number; oracleMaxConfBps: number;
 }
 export const PYTH_RECEIVER = new Pubkey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
+export const PYTH_PRICE_FEED_PROGRAM = new Pubkey("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT");
+/** The only price account the program accepts for a feed: Pyth's own feed account for that shard. */
+export function priceFeed(feedIdHex: string, shardId = 0): PriceFeed {
+  if (!/^[0-9a-f]{64}$/.test(feedIdHex)) throw new Error("feed id must be 64 hex characters");
+  const feedId = Uint8Array.from(Buffer.from(feedIdHex, "hex"));
+  return { account: findProgramAddress([Uint8Array.of(shardId & 0xff, shardId >> 8), feedId], PYTH_PRICE_FEED_PROGRAM)[0], feedId, shardId };
+}
 
 const u16le = (n: number) => { if (!Number.isInteger(n) || n < 0 || n > 0xffff) throw new Error(`not a u16: ${n}`); return Uint8Array.of(n & 0xff, n >> 8); };
 function encodeFeed(f: PriceFeed | null): Uint8Array {
   if (!f) return u8(0);
   if (f.feedId.length !== 32) throw new Error("feed id must be 32 bytes");
-  return concat(u8(1), f.account.bytes, f.feedId);
+  return concat(u8(1), f.account.bytes, f.feedId, u16le(f.shardId));
 }
 
 export function encodePolicy(p: Policy): Uint8Array {
@@ -50,8 +57,10 @@ export const vaultTokenAddress = (vault: Pubkey, mint: Pubkey, program = PROGRAM
 
 const w = (pubkey: Pubkey, isSigner = false) => ({ pubkey, isSigner, isWritable: true });
 const r = (pubkey: Pubkey, isSigner = false) => ({ pubkey, isSigner, isWritable: false });
+/** The program signs its event calls to itself as this address; every instruction carries it and the program id last. */
+export const eventAuthority = (program = PROGRAM_ID) => findProgramAddress([enc.encode("__event_authority")], program)[0];
 const ix = (name: string, keys: Instruction["keys"], args: Uint8Array = new Uint8Array(), program = PROGRAM_ID): Instruction =>
-  ({ programId: program, keys, data: concat(disc("global", name), args) });
+  ({ programId: program, keys: [...keys, r(eventAuthority(program)), r(program)], data: concat(disc("global", name), args) });
 
 export const initialize = (creator: Pubkey, vaultId: bigint, agent: Pubkey, policy: Policy) =>
   ix("initialize", [w(creator, true), w(vaultAddress(creator, vaultId)), r(SYSTEM_PROGRAM)],
@@ -60,7 +69,7 @@ export const initialize = (creator: Pubkey, vaultId: bigint, agent: Pubkey, poli
 export const openTokenAccount = (owner: Pubkey, vault: Pubkey, mint: Pubkey) =>
   ix("open_token_account", [w(owner, true), w(vault), r(mint), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM), r(SYSTEM_PROGRAM)]);
 export const closeTokenAccount = (owner: Pubkey, vault: Pubkey, mint: Pubkey) =>
-  ix("close_token_account", [w(owner, true), r(vault), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)]);
+  ix("close_token_account", [w(owner, true), w(vault), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)]);
 
 export const deposit = (owner: Pubkey, vault: Pubkey, from: Pubkey, mint: Pubkey, amount: bigint) =>
   ix("deposit", [r(owner, true), w(vault), w(from), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)], u64le(amount));
@@ -218,17 +227,52 @@ export function rawEventsFromLogs(logs: string[], program = PROGRAM_ID): Uint8Ar
   const stack: string[] = [];
   const out: Uint8Array[] = [];
   for (const l of logs) {
-    const m = /^Program (\S+) (invoke|success|failed:)/.exec(l);
-    if (m) { if (m[2] === "invoke") stack.push(m[1]); else stack.pop(); continue; }
+    // Only the runtime's own lines move the stack: "Program <address> invoke [n]", "... success", "... failed: ...".
+    // A program's own text is always "Program log: ..." or "Program data: ...", which an address cannot match.
+    const m = /^Program ([1-9A-HJ-NP-Za-km-z]{32,44}) (?:(invoke) \[\d+\]|(success)|(failed): .*)$/.exec(l);
+    if (m) { if (m[2]) stack.push(m[1]); else stack.pop(); continue; }
     if (stack.at(-1) !== id || !l.startsWith("Program data: ")) continue;
     out.push(Uint8Array.from(Buffer.from(l.slice(14), "base64")));
   }
   return out;
 }
 
+/** Events from a log: convenient for a transaction just sent, but a log can be cut short. The record uses `rawEventsFromInner`. */
 export function eventsFromLogs(logs: string[], program = PROGRAM_ID): VaultEvent[] {
+  return decodeEvents(rawEventsFromLogs(logs, program));
+}
+
+/** Anchor's tag for a program's event call to itself (first 8 bytes of the instruction data). */
+const EVENT_TAG = Uint8Array.of(0xe4, 0x45, 0xa5, 0x2e, 0x51, 0xcb, 0x9a, 0x1d);
+
+/** The parts of a `getTransaction` result (json encoding) that hold the program's event calls. */
+export interface TxInner {
+  transaction: { message: { accountKeys: string[] } };
+  meta: { innerInstructions?: { index: number; instructions: { programIdIndex: number; data: string }[] }[] | null; loadedAddresses?: { writable: string[]; readonly: string[] } | null };
+}
+
+/**
+ * The vault program's events from a transaction's inner instructions, in order. This is the complete record: the
+ * program publishes each event as a call to itself signed by its event authority, which only it can do, and inner
+ * instruction data is never cut short (a log is, after 10 KB).
+ */
+export function rawEventsFromInner(tx: TxInner, program = PROGRAM_ID): Uint8Array[] {
+  const keys = [...tx.transaction.message.accountKeys, ...(tx.meta.loadedAddresses?.writable ?? []), ...(tx.meta.loadedAddresses?.readonly ?? [])];
+  const id = program.toString();
+  const out: Uint8Array[] = [];
+  for (const group of [...(tx.meta.innerInstructions ?? [])].sort((a, b) => a.index - b.index)) {
+    for (const i of group.instructions) {
+      if (keys[i.programIdIndex] !== id) continue;
+      const d = b58decode(i.data);
+      if (d.length > 8 && EVENT_TAG.every((x, k) => x === d[k])) out.push(d.slice(8));
+    }
+  }
+  return out;
+}
+
+export function decodeEvents(raw: Uint8Array[]): VaultEvent[] {
   const out: VaultEvent[] = [];
-  for (const b of rawEventsFromLogs(logs, program)) {
+  for (const b of raw) {
     const hit = EVENTS.find(([d]) => d.every((x, i) => x === b[i]));
     if (hit) out.push(hit[1](new Reader(b.slice(8))));
   }
@@ -257,11 +301,12 @@ export interface VaultState {
 }
 
 const MAX_TOKENS = 4;
-const WINDOW_HOURS = 24;
+/** Hour buckets per token: the current clock hour and the 24 before it. */
+const WINDOW_HOURS = 25;
 
 function readPolicy(r: Reader): Policy {
   const tokens = Array.from({ length: r.u32() }, () => ({ mint: new Pubkey(r.bytes(32)), maxPerTrade: r.u64(), maxPerDay: r.u64(), depositCap: r.u64(),
-    priceFeed: r.u8() === 1 ? { account: new Pubkey(r.bytes(32)), feedId: r.bytes(32) } : null }));
+    priceFeed: r.u8() === 1 ? { account: new Pubkey(r.bytes(32)), feedId: r.bytes(32), shardId: r.u16() } : null }));
   const pairs = Array.from({ length: r.u32() }, () => ({ mintIn: new Pubkey(r.bytes(32)), mintOut: new Pubkey(r.bytes(32)), pool: new Pubkey(r.bytes(32)), minPriceNum: r.u64(), minPriceDen: r.u64(), maxDevBps: r.u16() }));
   return { tokens, pairs, maxTradesPerHour: r.u8(), agentCanFreeze: r.u8() === 1, oracleMaxAgeS: r.u16(), oracleMaxConfBps: r.u16() };
 }
@@ -284,13 +329,14 @@ export function parseVault(data: Uint8Array): VaultState {
 
 /** Usage as the program will see it at `nowHour` (its rollover, done here without writing). */
 export function rolledUsage(u: UsageState, nowHour: bigint): { trades: number; spent24h: Map<string, bigint> } {
+  const W = BigInt(WINDOW_HOURS);
   const spent = u.spent.map((b) => [...b]);
   let trades = u.trades;
   if (nowHour > u.hour) {
     const gap = nowHour - u.hour;
     for (const b of spent) {
       if (gap >= BigInt(WINDOW_HOURS)) b.fill(0n);
-      else for (let h = u.hour + 1n; h <= nowHour; h++) b[Number(((h % 24n) + 24n) % 24n)] = 0n;
+      else for (let h = u.hour + 1n; h <= nowHour; h++) b[Number(((h % W) + W) % W)] = 0n;
     }
     trades = 0;
   }

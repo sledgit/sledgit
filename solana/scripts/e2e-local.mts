@@ -122,5 +122,5 @@ check(!froze, "the agent cannot freeze when the policy does not allow it");
 
 const { collectVault } = await import("../../agent/src/solana/collect.ts");
 const rec = (await collectVault(rpc, vault)).record;
-check(rec.complete && rec.on_chain === rec.seen && rec.on_chain >= 7, `the events read from logs hash to the vault's record head (${rec.seen} events)`);
+check(rec.complete && rec.on_chain === rec.seen && rec.on_chain >= 7, `the events read from the program's calls to itself hash to the vault's record head (${rec.seen} events)`);
 console.log(`\nvault ${vault}\nall checks passed against ${RPC}`);

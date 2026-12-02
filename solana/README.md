@@ -13,8 +13,9 @@ deposit real funds.**
 - **Owner:** withdraws, only to token accounts it controls, also while frozen. It also sets the agent, unfreezes,
   proposes policies and transfers ownership in two steps.
 - **Each swap is checked against the policy**, then executed in the same transaction:
-  - per-token cap per trade, and a rolling 24-hour cap (hourly buckets)
-  - trades per clock hour
+  - per-token cap per trade, and a day cap counted over the current clock hour and the 24 before it (so never
+    less than 24 hours)
+  - trades per clock hour (the count restarts on the hour, so twice the limit can land around an hour boundary)
   - an owner-set price band per direction
   - for pairs that set one, a price check against Pyth (below)
 - **Venue:** the Orca Whirlpool the policy fixes for that pair. The vault measures what it received from its own
@@ -24,7 +25,8 @@ deposit real funds.**
   records the decision as a hold with the note `failed:swap`.
 - **After each swap** the vault's two token accounts must still be owned by the vault, with no delegate and no close
   authority, or the whole transaction fails.
-- **Policy changes** wait 24 hours (`propose_policy`, then anyone may `apply_policy`).
+- **Policy changes** wait 24 hours (`propose_policy`, then anyone may `apply_policy`). A proposal can be applied
+  for the 24 hours after that; left longer, it must be proposed again. A new owner does not inherit a proposal.
 - **A vault is never closed.** Its address and its record cannot start again. Empty token accounts can be closed by
   the owner.
 - Events: `VaultCreated`, `Deposited`, `Withdrawn`, `Frozen`, `Unfrozen`, `AgentSet`, `OwnerProposed`, `OwnerSet`,
@@ -38,8 +40,13 @@ On mainnet the program is meant to be deployed without an upgrade authority, so 
 
 A fixed band cannot follow the market, so a pair can also be checked against Pyth's prices:
 
-- The policy gives each token a price account of Pyth's receiver program and the feed id it must carry. The agent
-  cannot pass another account: the address, the owning program, full verification and the feed id are all checked.
+- The policy gives each token Pyth's price feed account for a shard and feed id. Only that account is accepted
+  (its address is derived and checked when the policy is set), because it only ever moves forward in time; an
+  ordinary price-update account can be rewritten by whoever posted it. The agent cannot pass another account: the
+  address, the owning program, full verification and the feed id are all checked on every swap.
+- Limits a policy may set: `max_dev_bps` up to 1,000, `oracle_max_age_s` up to 300, `oracle_max_conf_bps` up to 200.
+- Pyth keeps some feed accounts fresh itself (SOL and USDC on 2 December 2026) and leaves others to their users,
+  who refresh the account before using it. A pair on such a feed is refused as `oracle_stale` until it is refreshed.
 - The policy sets how far below the two prices a fill may land (`max_dev_bps` per pair), the oldest price accepted
   (`oracle_max_age_s`) and the widest confidence interval accepted (`oracle_max_conf_bps`).
 - A price that is too old, too uncertain or not positive is a recorded refusal (`oracle_stale`, `oracle_conf`,
@@ -47,19 +54,42 @@ A fixed band cannot follow the market, so a pair can also be checked against Pyt
 - A pair with `max_dev_bps = 0` has no price check. That is the only choice for a token Pyth does not price, and
   for such a token the caps are the protection: an agent that is wrong or fooled can lose up to the day's cap.
 
+## What the limits bound, and what they do not
+
+The caps bound how much is traded, not how much is lost. An agent that wants to lose money can move the pool's
+price inside its own transaction, so that the vault's fill lands exactly on the floor. The most that costs is:
+
+- for a pair with a price check: each day's cap times `max_dev_bps`, plus how far Pyth's stored price can be from
+  the market (its age and its confidence interval);
+- for a pair without one: each day's cap times the gap between the fixed band and the market.
+
+Both directions of a pair count, since the same funds can go out and come back. An agent can also simply trade
+back and forth and pay the pool's fee on the day's cap. Moving a deep pool costs the mover far more in fees than
+it takes, so this matters most on thin pools: the pool's depth is part of the policy the owner chooses.
+
+Other things to know:
+
+- Balances are read from the vault's token accounts, not rebuilt from events: anyone can send tokens in.
+- `deposit_cap` limits deposits, not the balance; fills and transfers in can take it higher.
+- Only the vault's own token accounts (`["token", vault, mint]`) can be withdrawn from. Tokens or SOL sent to the
+  vault's address any other way cannot be recovered.
+
 ## A record that shows when something is missing
 
-Solana cuts a transaction's log off after 10 KB, so a log alone does not prove that it holds every event. The vault
-therefore keeps a count of its events and a running hash of them in its own account:
+Solana cuts a transaction's log off after 10 KB, so a log does not prove that it holds every event. The vault does
+two things about that. It publishes each event as a call from the program to itself, signed by an address only the
+program can sign for; that call's data is part of the transaction (its inner instructions) and is never cut. And
+it keeps a count of its events and a running hash of them in its own account:
 
 ```
-record_head = sha256(previous record_head, number of this event as u64 LE, the event's bytes as logged)
+record_head = sha256(previous record_head, number of this event as u64 LE, the event's bytes)
 ```
 
 It starts as 32 zero bytes, and the first event is number 1. A reader folds the events it found in the same way. If
-the result is not the `record_head` on chain at that count, an event is missing or changed. `solana-collect` does
-this check and reports it as `record: { on_chain, seen, complete }`; `foldRecords` in `agent/src/solana/vault.ts` is
-the function.
+the result is not the `record_head` on chain at that count, an event is missing or changed. `solana-collect` reads the
+events from the inner instructions, does this check and reports it as `record: { on_chain, seen, complete }`.
+`rawEventsFromInner` and `foldRecords` in `agent/src/solana/vault.ts` are the functions. Events are also written to
+the log, which is handy for a transaction just sent but is not the record.
 
 ## Changes on 2 December 2026
 
@@ -72,6 +102,10 @@ The first version was written on 28 November 2026. These were added on 2 Decembe
 | `close_vault` removed | A closed vault could be created again at the same address with its numbering reset |
 | `agent_can_freeze` in the policy, off unless set | An agent that could always freeze could stop trading for the owner |
 | Price check against Pyth, per pair | A fixed band goes stale as the market moves |
+| Events published as the program's calls to itself | A log can be filled before the vault writes to it |
+| Day cap over 25 hour buckets | With 24, the cap could be spent twice in 23 hours |
+| A proposed policy expires, and a new owner does not inherit one | A forgotten proposal could be applied much later |
+| Token accounts opened and closed are events | The record covers every change the program makes |
 
 ## Layout
 

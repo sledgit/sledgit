@@ -3,7 +3,7 @@
 // program's own log lines.
 import type { RawEvent } from "../league/types.js";
 import { Pubkey, type Rpc } from "./tx.js";
-import { eventsFromLogs, foldRecords, parseVault, rawEventsFromLogs, REFUSALS, type Policy, type VaultEvent } from "./vault.js";
+import { decodeEvents, foldRecords, parseVault, rawEventsFromInner, REFUSALS, type Policy, type TxInner, type VaultEvent } from "./vault.js";
 
 const REFUSE_CODE: Record<(typeof REFUSALS)[number], string> = {
   frozen: "frozen", unknown_pair: "pair_not_allowed", trade_cap: "trade_cap", day_cap: "daily_cap",
@@ -63,7 +63,7 @@ export interface RecordCheck { on_chain: number; seen: number; complete: boolean
 /**
  * Every successful transaction that touched the vault account, oldest first, as league events. The vault's event
  * count and running hash are read first; the events found must hash to that head at that count, or `record.complete`
- * is false (a log was cut short or a transaction is missing).
+ * is false (a transaction is missing). Events are read from the program's calls to itself, not from logs.
  */
 export async function collectVault(rpc: Rpc, vault: Pubkey, opts: { untilMs?: number; pauseMs?: number } = {}): Promise<{ events: RawEvent[]; txs: number; failed: number; record: RecordCheck }> {
   const acc = await rpc.account(vault);
@@ -84,16 +84,17 @@ export async function collectVault(rpc: Rpc, vault: Pubkey, opts: { untilMs?: nu
   let failed = 0;
   for (const s of sigs) {
     if (s.err) { failed++; continue; }
-    const t = await rpc.call<{ slot: number; blockTime: number | null; meta: { err: unknown; logMessages: string[] } } | null>(
+    const t = await rpc.call<(TxInner & { slot: number; blockTime: number | null; meta: { err: unknown } }) | null>(
       "getTransaction", [s.signature, { encoding: "json", commitment: "confirmed", maxSupportedTransactionVersion: 0 }]);
     if (!t || t.meta.err) { failed++; continue; }
     const timeMs = (t.blockTime ?? s.blockTime ?? 0) * 1000;
     if (opts.untilMs !== undefined && timeMs > opts.untilMs) break;
-    for (const raw of rawEventsFromLogs(t.meta.logMessages)) {
-      fold = foldRecords([raw], fold);
+    const raw = rawEventsFromInner(t);
+    for (const one of raw) {
+      fold = foldRecords([one], fold);
       if (fold.records === state.records) complete = Buffer.from(fold.head).toString("hex") === state.recordHead;
     }
-    for (const e of eventsFromLogs(t.meta.logMessages)) events.push(...toRaw(e, { tx: s.signature, slot: t.slot, timeMs }));
+    for (const e of decodeEvents(raw)) events.push(...toRaw(e, { tx: s.signature, slot: t.slot, timeMs }));
     if (opts.pauseMs) await new Promise((r) => setTimeout(r, opts.pauseMs));
   }
   return { events, txs: sigs.length, failed, record: { on_chain: Number(state.records), seen: Number(fold.records), complete } };

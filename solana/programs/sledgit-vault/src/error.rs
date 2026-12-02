@@ -46,4 +46,6 @@ pub enum VaultError {
     TokenAccountChanged,
     #[msg("price account is missing, or is not the policy's fully verified Pyth price for this token")]
     BadPriceAccount,
+    #[msg("the proposed policy was not applied in time; propose it again")]
+    PolicyExpired,
 }

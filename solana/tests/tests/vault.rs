@@ -40,7 +40,7 @@ fn disc(prefix: &str, name: &str) -> [u8; 8] {
 
 // ---------- borsh mirrors of the program's types ----------
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
-struct PriceFeed { account: [u8; 32], feed_id: [u8; 32] }
+struct PriceFeed { account: [u8; 32], feed_id: [u8; 32], shard_id: u16 }
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
 struct TokenLimit { mint: [u8; 32], max_per_trade: u64, max_per_day: u64, deposit_cap: u64, price_feed: Option<PriceFeed> }
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
@@ -48,7 +48,7 @@ struct Pair { mint_in: [u8; 32], mint_out: [u8; 32], pool: [u8; 32], min_price_n
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
 struct Policy { tokens: Vec<TokenLimit>, pairs: Vec<Pair>, max_trades_per_hour: u8, agent_can_freeze: bool, oracle_max_age_s: u16, oracle_max_conf_bps: u16 }
 #[derive(BorshDeserialize, Debug)]
-struct Usage { _hour: i64, _mints: [[u8; 32]; 4], _spent: [[u64; 24]; 4], _trades: u32 }
+struct Usage { _hour: i64, _mints: [[u8; 32]; 4], _spent: [[u64; 25]; 4], _trades: u32 }
 /// The vault account after its 8-byte discriminator.
 #[derive(BorshDeserialize, Debug)]
 struct VaultState {
@@ -79,6 +79,10 @@ const ORACLE_STALE: u8 = 7;
 const ORACLE_CONF: u8 = 8;
 const ORACLE_PRICE: u8 = 9;
 const PYTH_RECEIVER: &str = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ";
+const PYTH_PRICE_FEED_PROGRAM: &str = "pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT";
+const MEMO: &str = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr";
+/// The first 8 bytes of a call the program makes to itself to publish an event (Anchor's event tag, little-endian).
+const EVENT_TAG: [u8; 8] = [0xe4, 0x45, 0xa5, 0x2e, 0x51, 0xcb, 0x9a, 0x1d];
 const SOL_FEED: [u8; 32] = [0xef; 32];
 const USDC_FEED: [u8; 32] = [0xea; 32];
 
@@ -165,12 +169,24 @@ fn set_time(svm: &mut LiteSVM, t: i64) {
 }
 
 fn send(svm: &mut LiteSVM, payer: &Keypair, signers: &[&Keypair], ix: Instruction) -> Result<Vec<String>, String> {
-    let msg = Message::new(&[ix], Some(&payer.pubkey()));
+    send_many(svm, payer, signers, &[ix])
+}
+
+fn send_many(svm: &mut LiteSVM, payer: &Keypair, signers: &[&Keypair], ixs: &[Instruction]) -> Result<Vec<String>, String> {
+    let msg = Message::new(ixs, Some(&payer.pubkey()));
+    let keys = msg.account_keys.clone();
     let tx = Transaction::new(signers, msg, svm.latest_blockhash());
     let r = svm.send_transaction(tx);
     svm.expire_blockhash();
     match r {
-        Ok(m) => { RECORD.with(|r| r.borrow_mut().extend(raw_events(&m.logs))); Ok(m.logs) }
+        Ok(m) => {
+            // The record is read from the program's calls to itself (inner instructions), which no log limit touches.
+            let inner = m.inner_instructions.iter().flatten().map(|i| &i.instruction)
+                .filter(|c| keys[c.program_id_index as usize] == a(PROGRAM) && c.data.len() > 8 && c.data[..8] == EVENT_TAG)
+                .map(|c| c.data[8..].to_vec());
+            RECORD.with(|r| r.borrow_mut().extend(inner));
+            Ok(m.logs)
+        }
         Err(e) => Err(format!("{:?} | {}", e.err, e.meta.logs.join("\n"))),
     }
 }
@@ -186,7 +202,8 @@ fn raw_events(logs: &[String]) -> Vec<Vec<u8>> {
     let mut stack: Vec<String> = vec![];
     let mut out = vec![];
     for l in logs {
-        if let Some(rest) = l.strip_prefix("Program ") {
+        // Only the runtime's own lines move the stack; a program's text is "Program log: ..." or "Program data: ...".
+        if let Some(rest) = l.strip_prefix("Program ").filter(|r| !r.starts_with("log: ") && !r.starts_with("data: ")) {
             let mut w = rest.split_whitespace();
             let (id, verb) = (w.next().unwrap_or(""), w.next().unwrap_or(""));
             if verb == "invoke" { stack.push(id.to_string()); continue; }
@@ -219,9 +236,12 @@ fn vault_state(e: &Env) -> VaultState {
     VaultState::deserialize(&mut &e.svm.get_account(&e.vault).unwrap().data[8..]).unwrap()
 }
 
-fn ix(name: &str, args: Vec<u8>, accounts: Vec<AccountMeta>) -> Instruction {
+fn ix(name: &str, args: Vec<u8>, mut accounts: Vec<AccountMeta>) -> Instruction {
     let mut data = disc("global", name).to_vec();
     data.extend(args);
+    // Every instruction ends with the event authority and the program itself, for the event calls.
+    accounts.push(AccountMeta::new_readonly(pda(&[b"__event_authority"]), false));
+    accounts.push(AccountMeta::new_readonly(a(PROGRAM), false));
     Instruction { program_id: a(PROGRAM), accounts, data }
 }
 
@@ -318,10 +338,11 @@ fn price_account(svm: &mut LiteSVM, key: Address, owner: &str, full: bool, feed:
 
 /// A vault whose two pairs must fill within 1% of the Pyth prices, with SOL at `sol_price` (8 decimals) and USDC at 1.
 fn setup_priced(sol_price: i64) -> (Env, Address, Address) {
-    let (ps, pu) = (Address::new_unique(), Address::new_unique());
+    let feed = |id: &[u8; 32]| Address::find_program_address(&[&0u16.to_le_bytes(), id], &a(PYTH_PRICE_FEED_PROGRAM)).0;
+    let (ps, pu) = (feed(&SOL_FEED), feed(&USDC_FEED));
     let mut p = policy();
-    p.tokens[0].price_feed = Some(PriceFeed { account: ps.to_bytes(), feed_id: SOL_FEED });
-    p.tokens[1].price_feed = Some(PriceFeed { account: pu.to_bytes(), feed_id: USDC_FEED });
+    p.tokens[0].price_feed = Some(PriceFeed { account: ps.to_bytes(), feed_id: SOL_FEED, shard_id: 0 });
+    p.tokens[1].price_feed = Some(PriceFeed { account: pu.to_bytes(), feed_id: USDC_FEED, shard_id: 0 });
     for pair in p.pairs.iter_mut() { pair.max_dev_bps = 100; }
     p.oracle_max_age_s = 60;
     p.oracle_max_conf_bps = 100;
@@ -392,6 +413,9 @@ fn refusals_are_recorded_and_move_nothing() {
     assert_eq!(events::<Traded>(&logs, "TradeExecuted").len(), 1, "4 + 1 = 5 SOL is allowed");
 
     set_time(&mut e.svm, T0 + 24 * 3_600);
+    let logs = swap(&mut e, true, 2 * SOL, 0, [8; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, DAY_CAP, "the first hour's 4 SOL still counts 24 hours on");
+    set_time(&mut e.svm, T0 + 25 * 3_600);
     let logs = swap(&mut e, true, 2 * SOL, 0, [9; 32]).unwrap();
     assert_eq!(events::<Traded>(&logs, "TradeExecuted").len(), 1, "the first hour's 4 SOL fell out of the window");
 }
@@ -580,7 +604,7 @@ fn token_accounts_close_when_empty_but_the_vault_never_does() {
     let mut e = setup();
     let o = e.owner.insecure_clone();
     let close_ta = |e: &mut Env, signer: &Keypair, vt: Address| send(&mut e.svm, signer, &[signer], ix("close_token_account", vec![], vec![
-        AccountMeta::new(signer.pubkey(), true), AccountMeta::new_readonly(e.vault, false), AccountMeta::new(vt, false),
+        AccountMeta::new(signer.pubkey(), true), AccountMeta::new(e.vault, false), AccountMeta::new(vt, false),
         AccountMeta::new_readonly(a(TOKEN_PROGRAM), false)]));
     let (vs, vu, os) = (e.vault_sol, e.vault_usdc, e.owner_sol);
     assert!(close_ta(&mut e, &o, vs).is_err(), "a token account with a balance stays open");
@@ -613,12 +637,12 @@ fn every_event_is_in_the_running_hash() {
     let seen = RECORD.with(|r| r.borrow().clone());
     let v = vault_state(&e);
     assert_eq!(v.seq, 3, "three decisions");
-    assert_eq!(v.records, seen.len() as u64, "created, deposit, trade, refusal, hold, withdraw, freeze, unfreeze");
-    assert_eq!(v.records, 8);
+    assert_eq!(v.records, seen.len() as u64, "created, two token accounts opened, deposit, trade, refusal, hold, withdraw, freeze, unfreeze");
+    assert_eq!(v.records, 10);
     assert_eq!(v.record_head, fold(&seen), "a reader with every event reaches the head on chain");
     // A reader shown a log with the trade cut out does not.
     let mut hidden = seen.clone();
-    hidden.remove(2);
+    hidden.remove(4);
     assert_ne!(v.record_head, fold(&hidden));
     // A failed transaction leaves the record as it was.
     assert!(swap(&mut e, true, SOL, u64::MAX, [4; 32]).is_err());
@@ -726,4 +750,98 @@ fn the_agent_cannot_choose_the_price_account() {
     i.accounts[13] = AccountMeta::new_readonly(a(USDC), false);
     assert!(send(&mut e.svm, &agent, &[&agent], i).is_err(), "wrong mint for the decimals");
     swap(&mut e, true, SOL, 0, [1; 32]).expect("and the right accounts trade");
+}
+
+// ---------- fixes from the review of 2 December ----------
+
+#[test]
+fn a_flooded_log_cannot_hide_a_trade() {
+    let mut e = setup();
+    let agent = e.agent.insecure_clone();
+    // 45 memo instructions fill the 10 KB log before the vault writes a line.
+    let mut ixs: Vec<Instruction> = (0..45).map(|_| Instruction { program_id: a(MEMO), accounts: vec![], data: vec![] }).collect();
+    ixs.push(swap_ix(&e, &agent.pubkey(), true, 2 * SOL, 0, [9; 32], a(POOL)));
+    let logs = send_many(&mut e.svm, &agent, &[&agent], &ixs).expect("the transaction succeeds");
+    assert_eq!(raw_events(&logs).len(), 0, "the log has lost the trade");
+    let seen = RECORD.with(|r| r.borrow().clone());
+    let t = Traded::deserialize(&mut &seen.last().unwrap()[8..]).unwrap();
+    assert_eq!((t.amount_in, t.receipt_hash), (2 * SOL, [9; 32]), "the program's call to itself still carries it");
+    assert_eq!(vault_state(&e).record_head, fold(&seen), "and the record is complete");
+}
+
+#[test]
+fn nobody_else_can_publish_an_event() {
+    let mut e = setup();
+    let agent = e.agent.insecure_clone();
+    let mut data = EVENT_TAG.to_vec();
+    data.extend(disc("event", "Withdrawn"));
+    data.extend([0u8; 72]);
+    let forged = Instruction { program_id: a(PROGRAM), accounts: vec![AccountMeta::new_readonly(pda(&[b"__event_authority"]), false)], data };
+    assert!(send(&mut e.svm, &agent, &[&agent], forged).is_err(), "the event authority must sign, and only the program can");
+}
+
+#[test]
+fn the_day_cap_cannot_be_spent_twice_inside_24_hours() {
+    let mut p = policy();
+    p.tokens[0].max_per_trade = 5 * SOL;
+    let mut e = setup_with(p);
+    let boundary = (T0.div_euclid(3_600) + 1) * 3_600;
+    set_time(&mut e.svm, boundary - 1);
+    swap(&mut e, true, 5 * SOL, 0, [1; 32]).unwrap();
+    set_time(&mut e.svm, boundary + 23 * 3_600);
+    let logs = swap(&mut e, true, 5 * SOL, 0, [2; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, DAY_CAP, "23 hours and a second later");
+    set_time(&mut e.svm, boundary + 24 * 3_600);
+    let logs = swap(&mut e, true, 5 * SOL, 0, [3; 32]).unwrap();
+    assert_eq!(events::<Traded>(&logs, "TradeExecuted").len(), 1, "24 hours and a second later");
+}
+
+#[test]
+fn a_new_owner_does_not_inherit_a_proposed_policy() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    let mut loose = policy();
+    loose.tokens[0].max_per_trade = 5 * SOL;
+    owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&loose).unwrap()).unwrap();
+    let next = Keypair::new();
+    e.svm.airdrop(&next.pubkey(), SOL).unwrap();
+    owner_call(&mut e, &o, "propose_owner", next.pubkey().to_bytes().to_vec()).unwrap();
+    owner_call(&mut e, &next, "accept_owner", vec![]).unwrap();
+    set_time(&mut e.svm, T0 + 24 * 3_600);
+    let agent = e.agent.insecure_clone();
+    assert!(send(&mut e.svm, &agent, &[&agent], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).is_err(), "nothing is pending");
+    let logs = swap(&mut e, true, 3 * SOL, 0, [1; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, TRADE_CAP, "the old rules still apply");
+}
+
+#[test]
+fn a_proposed_policy_expires_if_it_is_not_applied_within_a_day_of_ripening() {
+    let mut e = setup();
+    let o = e.owner.insecure_clone();
+    let mut p = policy();
+    p.max_trades_per_hour = 1;
+    owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&p).unwrap()).unwrap();
+    set_time(&mut e.svm, T0 + 48 * 3_600);
+    let err = send(&mut e.svm, &o, &[&o], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).unwrap_err();
+    assert!(err.contains("PolicyExpired"), "{err}");
+    owner_call(&mut e, &o, "propose_policy", borsh::to_vec(&p).unwrap()).expect("it can be proposed again");
+    set_time(&mut e.svm, T0 + 96 * 3_600 - 1);
+    send(&mut e.svm, &o, &[&o], ix("apply_policy", vec![], vec![AccountMeta::new(e.vault, false)])).expect("the last second of the window");
+}
+
+#[test]
+fn a_price_account_must_be_pyths_feed_account() {
+    // An ordinary price-update account (one its poster can rewrite) is not accepted by the policy at all.
+    let mut p = policy();
+    p.tokens[0].price_feed = Some(PriceFeed { account: Address::new_unique().to_bytes(), feed_id: SOL_FEED, shard_id: 0 });
+    let owner = Keypair::new();
+    let mut e = setup();
+    e.svm.airdrop(&owner.pubkey(), SOL).unwrap();
+    let vault = pda(&[b"vault", &owner.pubkey().to_bytes(), &7u64.to_le_bytes()]);
+    let mut args = 7u64.to_le_bytes().to_vec();
+    args.extend(e.agent.pubkey().to_bytes());
+    args.extend(borsh::to_vec(&p).unwrap());
+    let err = send(&mut e.svm, &owner, &[&owner], ix("initialize", args, vec![
+        AccountMeta::new(owner.pubkey(), true), AccountMeta::new(vault, false), AccountMeta::new_readonly(a(SYSTEM_PROGRAM), false)])).unwrap_err();
+    assert!(err.contains("BadPolicy"), "{err}");
 }

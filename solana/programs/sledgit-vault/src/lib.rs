@@ -12,7 +12,7 @@
 //! Policy changes wait a 24 h timelock, so the record always shows new rules before they apply. A vault is never
 //! closed, so its address and its record cannot start again.
 use anchor_lang::prelude::*;
-use anchor_lang::solana_program::{log::sol_log_data, program_option::COption};
+use anchor_lang::solana_program::{instruction::{AccountMeta, Instruction}, log::sol_log_data, program::invoke_signed, program_option::COption};
 use solana_sha256_hasher::hashv;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
@@ -22,13 +22,22 @@ pub mod policy;
 pub mod whirlpool;
 
 use error::VaultError;
-pub use policy::{Pair, Policy, PriceFeed, Refusal, TokenLimit, Usage, HOUR_S, TIMELOCK_S};
+pub use policy::{Pair, Policy, PriceFeed, Refusal, TokenLimit, Usage, APPLY_WINDOW_S, HOUR_S, TIMELOCK_S};
 
 declare_id!("AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2");
 
 pub const VAULT_SEED: &[u8] = b"vault";
 pub const TOKEN_SEED: &[u8] = b"token";
 pub const MAX_NOTE: usize = 280;
+
+/// Record an event from an instruction: `record!(ctx, Event { .. })`.
+macro_rules! record {
+    ($ctx:expr, $event:expr) => {{
+        let event = $event;
+        let authority = $ctx.accounts.event_authority.to_account_info();
+        $ctx.accounts.vault.record(event, &authority, $ctx.bumps.event_authority)
+    }};
+}
 
 #[program]
 pub mod sledgit_vault {
@@ -53,7 +62,7 @@ pub mod sledgit_vault {
         v.records = 0;
         v.record_head = [0; 32];
         let vault = v.key();
-        v.record(VaultCreated { vault, owner, agent, policy })
+        record!(ctx, VaultCreated { vault, owner, agent, policy })
     }
 
     /// A token account owned by the vault, one per mint in the policy. The owner pays its rent.
@@ -62,7 +71,8 @@ pub mod sledgit_vault {
         let mint = ctx.accounts.mint.key();
         let known = v.policy.limit(&mint).is_some() || v.pending.as_ref().is_some_and(|p| p.policy.limit(&mint).is_some());
         require!(known, VaultError::UnknownToken);
-        Ok(())
+        let vault = v.key();
+        record!(ctx, TokenAccountOpened { vault, mint })
     }
 
     /// Close an empty token account of the vault; its rent goes to the owner.
@@ -75,7 +85,8 @@ pub mod sledgit_vault {
             destination: ctx.accounts.owner.to_account_info(),
             authority: v.to_account_info(),
         }, &[seeds]))?;
-        Ok(())
+        let (vault, mint) = (v.key(), ctx.accounts.vault_token.mint);
+        record!(ctx, TokenAccountClosed { vault, mint })
     }
 
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
@@ -93,7 +104,7 @@ pub mod sledgit_vault {
             amount,
         )?;
         let vault = v.key();
-        ctx.accounts.vault.record(Deposited { vault, mint, amount })
+        record!(ctx, Deposited { vault, mint, amount })
     }
 
     /// Owner only, to a token account the owner controls. Works while frozen.
@@ -109,7 +120,7 @@ pub mod sledgit_vault {
             amount,
         )?;
         let (vault, mint) = (v.key(), ctx.accounts.vault_token.mint);
-        ctx.accounts.vault.record(Withdrawn { vault, mint, amount })
+        record!(ctx, Withdrawn { vault, mint, amount })
     }
 
     /// The owner may freeze, and the agent too if the policy says so; only the owner unfreezes.
@@ -119,14 +130,14 @@ pub mod sledgit_vault {
         require!(who == v.owner || (who == v.agent && v.policy.agent_can_freeze), VaultError::NotOwnerOrAgent);
         v.frozen = true;
         let vault = v.key();
-        v.record(Frozen { vault, by: who })
+        record!(ctx, Frozen { vault, by: who })
     }
 
     pub fn unfreeze(ctx: Context<OwnerOnly>) -> Result<()> {
         let v = &mut ctx.accounts.vault;
         v.frozen = false;
         let vault = v.key();
-        v.record(Unfrozen { vault })
+        record!(ctx, Unfrozen { vault })
     }
 
     pub fn set_agent(ctx: Context<OwnerOnly>, agent: Pubkey) -> Result<()> {
@@ -134,7 +145,7 @@ pub mod sledgit_vault {
         require!(agent != v.owner && agent != v.key() && v.proposed_owner != Some(agent), VaultError::SameKey);
         let (vault, old) = (v.key(), v.agent);
         v.agent = agent;
-        v.record(AgentSet { vault, old, new: agent })
+        record!(ctx, AgentSet { vault, old, new: agent })
     }
 
     /// Two-step ownership transfer: the new owner must accept.
@@ -143,7 +154,7 @@ pub mod sledgit_vault {
         require!(owner != v.agent && owner != v.key(), VaultError::SameKey);
         v.proposed_owner = Some(owner);
         let vault = v.key();
-        v.record(OwnerProposed { vault, owner })
+        record!(ctx, OwnerProposed { vault, owner })
     }
 
     pub fn accept_owner(ctx: Context<AcceptOwner>) -> Result<()> {
@@ -154,7 +165,11 @@ pub mod sledgit_vault {
         let (vault, old) = (v.key(), v.owner);
         v.owner = who;
         v.proposed_owner = None;
-        v.record(OwnerSet { vault, old, new: who })
+        // A policy the previous owner proposed does not carry over to the new one.
+        let dropped = v.pending.take().is_some();
+        record!(ctx, OwnerSet { vault, old, new: who })?;
+        if dropped { record!(ctx, PolicyCancelled { vault })?; }
+        Ok(())
     }
 
     /// New rules apply only after the timelock, so the record always shows them in advance.
@@ -164,25 +179,28 @@ pub mod sledgit_vault {
         let applies_at = Clock::get()?.unix_timestamp.checked_add(TIMELOCK_S).ok_or(VaultError::Overflow)?;
         let (vault, replaced) = (v.key(), v.pending.is_some());
         v.pending = Some(Pending { policy: policy.clone(), applies_at });
-        v.record(PolicyProposed { vault, policy, applies_at, replaced })
+        record!(ctx, PolicyProposed { vault, policy, applies_at, replaced })
     }
 
-    /// Anyone may apply a proposed policy once its timelock has passed.
+    /// Anyone may apply a proposed policy once its timelock has passed, for the 24 hours after that. A proposal left
+    /// longer cannot be applied (so it cannot be sprung later); the owner proposes it again.
     pub fn apply_policy(ctx: Context<ApplyPolicy>) -> Result<()> {
         let v = &mut ctx.accounts.vault;
+        let now = Clock::get()?.unix_timestamp;
         let p = v.pending.take().ok_or(VaultError::NoPendingPolicy)?;
-        require!(Clock::get()?.unix_timestamp >= p.applies_at, VaultError::Timelock);
+        require!(now >= p.applies_at, VaultError::Timelock);
+        require!(now < p.applies_at.saturating_add(APPLY_WINDOW_S), VaultError::PolicyExpired);
         v.usage.retain(&p.policy);
         let vault = v.key();
         v.policy = p.policy.clone();
-        v.record(PolicyApplied { vault, policy: p.policy })
+        record!(ctx, PolicyApplied { vault, policy: p.policy })
     }
 
     pub fn cancel_policy(ctx: Context<OwnerOnly>) -> Result<()> {
         let v = &mut ctx.accounts.vault;
         require!(v.pending.take().is_some(), VaultError::NoPendingPolicy);
         let vault = v.key();
-        v.record(PolicyCancelled { vault })
+        record!(ctx, PolicyCancelled { vault })
     }
 
     /// The agent records a decision not to trade, with a short fixed note (e.g. "hold"). It moves nothing.
@@ -190,7 +208,7 @@ pub mod sledgit_vault {
         require!(note.len() <= MAX_NOTE, VaultError::NoteTooLong);
         let v = &mut ctx.accounts.vault;
         let (vault, seq) = (v.key(), v.next_seq()?);
-        v.record(HoldLogged { vault, seq, receipt_hash, note })
+        record!(ctx, HoldLogged { vault, seq, receipt_hash, note })
     }
 
     /// The agent asks to sell exactly `amount_in` of the input token for at least `min_out` of the output token.
@@ -219,7 +237,7 @@ pub mod sledgit_vault {
             Ok(x) => x,
             Err(reason) => {
                 let (key, seq) = (vault.key(), vault.next_seq()?);
-                return vault.record(TradeRefused { vault: key, seq, receipt_hash, reason, mint_in, mint_out, amount_in, min_out });
+                return record!(ctx, TradeRefused { vault: key, seq, receipt_hash, reason, mint_in, mint_out, amount_in, min_out });
             }
         };
 
@@ -266,7 +284,7 @@ pub mod sledgit_vault {
         vault.usage.add(&mint_in, spent)?;
         vault.usage.trades = vault.usage.trades.checked_add(1).ok_or(VaultError::Overflow)?;
         let seq = vault.next_seq()?;
-        vault.record(TradeExecuted {
+        record!(ctx, TradeExecuted {
             vault: vault_key, seq, receipt_hash, pool: pair.pool, mint_in, mint_out,
             amount_in: spent, amount_out: got, min_out, band_floor: pair.band_floor(amount_in).unwrap_or(0), oracle_floor,
         })
@@ -313,12 +331,20 @@ impl Vault {
         Ok(self.seq)
     }
 
-    /// Log an event and fold it into the running hash.
-    fn record<E: anchor_lang::Event>(&mut self, e: E) -> Result<()> {
+    /// Fold an event into the running hash and publish it twice: as a call from the program to itself, whose data
+    /// stays in the transaction's inner instructions whatever happens to the log, and as a log line for convenience.
+    /// Only this program can sign as the event authority, so no one else can produce such a call.
+    fn record<E: anchor_lang::Event>(&mut self, e: E, event_authority: &AccountInfo, bump: u8) -> Result<()> {
         let data = e.data();
         self.records = self.records.checked_add(1).ok_or(VaultError::Overflow)?;
         self.record_head = hashv(&[&self.record_head[..], &self.records.to_le_bytes()[..], &data[..]]).to_bytes();
         sol_log_data(&[&data]);
+        let ix = Instruction {
+            program_id: crate::ID,
+            accounts: vec![AccountMeta::new_readonly(*event_authority.key, true)],
+            data: [anchor_lang::event::EVENT_IX_TAG_LE, &data[..]].concat(),
+        };
+        invoke_signed(&ix, &[event_authority.clone()], &[&[b"__event_authority", &[bump]]])?;
         Ok(())
     }
 }
@@ -329,6 +355,7 @@ pub struct Pending {
     pub applies_at: i64,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 #[instruction(vault_id: u64)]
 pub struct Initialize<'info> {
@@ -340,6 +367,7 @@ pub struct Initialize<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct OpenTokenAccount<'info> {
     #[account(mut)]
@@ -354,17 +382,19 @@ pub struct OpenTokenAccount<'info> {
     pub system_program: Program<'info, System>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct CloseTokenAccount<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
-    #[account(has_one = owner @ VaultError::NotOwner)]
+    #[account(mut, has_one = owner @ VaultError::NotOwner)]
     pub vault: Box<Account<'info, Vault>>,
     #[account(mut, seeds = [TOKEN_SEED, vault.key().as_ref(), vault_token.mint.as_ref()], bump)]
     pub vault_token: Account<'info, TokenAccount>,
     pub token_program: Program<'info, Token>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct Deposit<'info> {
     pub owner: Signer<'info>,
@@ -377,6 +407,7 @@ pub struct Deposit<'info> {
     pub token_program: Program<'info, Token>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
     pub owner: Signer<'info>,
@@ -389,6 +420,7 @@ pub struct Withdraw<'info> {
     pub token_program: Program<'info, Token>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct Freeze<'info> {
     pub signer: Signer<'info>,
@@ -396,6 +428,7 @@ pub struct Freeze<'info> {
     pub vault: Box<Account<'info, Vault>>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct OwnerOnly<'info> {
     pub owner: Signer<'info>,
@@ -403,6 +436,7 @@ pub struct OwnerOnly<'info> {
     pub vault: Box<Account<'info, Vault>>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct AcceptOwner<'info> {
     pub new_owner: Signer<'info>,
@@ -410,12 +444,14 @@ pub struct AcceptOwner<'info> {
     pub vault: Box<Account<'info, Vault>>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct ApplyPolicy<'info> {
     #[account(mut)]
     pub vault: Box<Account<'info, Vault>>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct AgentOnly<'info> {
     pub agent: Signer<'info>,
@@ -423,6 +459,7 @@ pub struct AgentOnly<'info> {
     pub vault: Box<Account<'info, Vault>>,
 }
 
+#[event_cpi]
 #[derive(Accounts)]
 pub struct RequestSwap<'info> {
     pub agent: Signer<'info>,
@@ -471,6 +508,10 @@ pub struct RequestSwap<'info> {
 
 #[event]
 pub struct VaultCreated { pub vault: Pubkey, pub owner: Pubkey, pub agent: Pubkey, pub policy: Policy }
+#[event]
+pub struct TokenAccountOpened { pub vault: Pubkey, pub mint: Pubkey }
+#[event]
+pub struct TokenAccountClosed { pub vault: Pubkey, pub mint: Pubkey }
 #[event]
 pub struct Deposited { pub vault: Pubkey, pub mint: Pubkey, pub amount: u64 }
 #[event]

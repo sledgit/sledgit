@@ -7,6 +7,14 @@ use crate::error::VaultError;
 use crate::policy::{PriceFeed, Refusal};
 
 pub const PYTH_RECEIVER: Pubkey = pubkey!("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
+/// Pyth's price feed program. Its accounts (one per shard and feed) only ever move forward in time; an ordinary
+/// price-update account can be rewritten or closed by whoever posted it, so the policy accepts only these.
+pub const PYTH_PRICE_FEED_PROGRAM: Pubkey = pubkey!("pythWSnswVUd12oZpeFP8e9CVaEqJg25g1Vtc2biRsT");
+
+/// The price feed account for a shard and feed id.
+pub fn feed_account(shard_id: u16, feed_id: &[u8; 32]) -> Pubkey {
+    Pubkey::find_program_address(&[&shard_id.to_le_bytes(), feed_id], &PYTH_PRICE_FEED_PROGRAM).0
+}
 /// sha256("account:PriceUpdateV2")[..8]
 const PRICE_UPDATE_DISCRIMINATOR: [u8; 8] = [34, 241, 35, 99, 157, 126, 244, 205];
 // PriceUpdateV2 with `VerificationLevel::Full` (a one-byte tag, 1), checked against live mainnet accounts on

@@ -6,14 +6,17 @@ use crate::error::VaultError;
 pub const MAX_TOKENS: usize = 4;
 pub const MAX_PAIRS: usize = 8;
 pub const MAX_TRADES_PER_HOUR: u8 = 12;
-pub const WINDOW_HOURS: usize = 24;
+/// Hour buckets kept per token: the current clock hour and the 24 before it, so the window is never under 24 hours.
+pub const WINDOW_HOURS: usize = 25;
 pub const HOUR_S: i64 = 3_600;
 pub const TIMELOCK_S: i64 = 24 * HOUR_S;
-pub const MAX_DEV_BPS: u16 = 5_000;
-pub const MAX_ORACLE_AGE_S: u16 = 3_600;
-pub const MAX_ORACLE_CONF_BPS: u16 = 1_000;
+pub const MAX_DEV_BPS: u16 = 1_000;
+pub const MAX_ORACLE_AGE_S: u16 = 300;
+pub const MAX_ORACLE_CONF_BPS: u16 = 200;
+/// A proposed policy can be applied for this long after its timelock ends; after that it must be proposed again.
+pub const APPLY_WINDOW_S: i64 = 24 * HOUR_S;
 
-/// Per-token limits, in the mint's smallest unit. Caps apply over a rolling 24 hours.
+/// Per-token limits, in the mint's smallest unit. The day cap covers the current clock hour and the 24 before it.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq, InitSpace)]
 pub struct TokenLimit {
     pub mint: Pubkey,
@@ -25,11 +28,13 @@ pub struct TokenLimit {
     pub price_feed: Option<PriceFeed>,
 }
 
-/// Where a token's USD price is read: one fixed account of Pyth's receiver program, and the feed it must carry.
+/// Where a token's USD price is read: Pyth's price feed account for a shard and feed id. `account` must be that
+/// account's address (checked when the policy is set), so it cannot be an account someone else can rewrite.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq, InitSpace)]
 pub struct PriceFeed {
     pub account: Pubkey,
     pub feed_id: [u8; 32],
+    pub shard_id: u16,
 }
 
 /// One allowed direction of trade. The owner fixes the pool that prices it and the worst accepted price,
@@ -71,7 +76,11 @@ impl Policy {
             require!(t.mint != Pubkey::default(), VaultError::BadPolicy);
             require!(t.max_per_trade <= t.max_per_day, VaultError::BadPolicy);
             require!(self.tokens[..i].iter().all(|u| u.mint != t.mint), VaultError::BadPolicy);
-            require!(t.price_feed.as_ref().is_none_or(|f| f.account != Pubkey::default()), VaultError::BadPolicy);
+            if let Some(f) = &t.price_feed {
+                require_keys_eq!(f.account, crate::oracle::feed_account(f.shard_id, &f.feed_id), VaultError::BadPolicy);
+                let other = |u: &TokenLimit| u.price_feed.as_ref().is_some_and(|g| g.account == f.account || g.feed_id == f.feed_id);
+                require!(!self.tokens[..i].iter().any(other), VaultError::BadPolicy);
+            }
         }
         for (i, p) in self.pairs.iter().enumerate() {
             require!(p.mint_in != p.mint_out, VaultError::BadPolicy);
@@ -110,8 +119,8 @@ impl Pair {
     }
 }
 
-/// Spending over a rolling 24 hours: per token, one bucket per hour (bucket = hour % 24), and trades started in
-/// the current clock hour.
+/// Spending per token in hour buckets (bucket = hour % 25): the current clock hour and the 24 before it. Also the
+/// trades started in the current clock hour.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, Default, PartialEq, Eq, InitSpace)]
 pub struct Usage {
     pub hour: i64,
@@ -238,7 +247,7 @@ mod tests {
 
     #[test]
     fn a_price_check_needs_feeds_for_both_tokens_and_sane_limits() {
-        let feed = |n| Some(PriceFeed { account: k(n), feed_id: [n; 32] });
+        let feed = |n| Some(PriceFeed { account: crate::oracle::feed_account(0, &[n; 32]), feed_id: [n; 32], shard_id: 0 });
         let with = || {
             let mut p = policy();
             p.tokens[0].price_feed = feed(20);
@@ -250,12 +259,15 @@ mod tests {
         };
         assert!(with().validate().is_ok());
         let mut p = with(); p.tokens[1].price_feed = None; assert!(p.validate().is_err(), "one token has no feed");
-        let mut p = with(); p.pairs[0].max_dev_bps = 5_001; assert!(p.validate().is_err());
+        let mut p = with(); p.pairs[0].max_dev_bps = 1_001; assert!(p.validate().is_err());
         let mut p = with(); p.oracle_max_age_s = 0; assert!(p.validate().is_err());
-        let mut p = with(); p.oracle_max_age_s = 3_601; assert!(p.validate().is_err());
+        let mut p = with(); p.oracle_max_age_s = 301; assert!(p.validate().is_err());
         let mut p = with(); p.oracle_max_conf_bps = 0; assert!(p.validate().is_err());
-        let mut p = with(); p.oracle_max_conf_bps = 1_001; assert!(p.validate().is_err());
-        let mut p = with(); p.tokens[0].price_feed = Some(PriceFeed { account: Pubkey::default(), feed_id: [1; 32] }); assert!(p.validate().is_err());
+        let mut p = with(); p.oracle_max_conf_bps = 201; assert!(p.validate().is_err());
+        let mut p = with(); p.tokens[0].price_feed = Some(PriceFeed { account: k(20), feed_id: [20; 32], shard_id: 0 });
+        assert!(p.validate().is_err(), "an account that is not Pyth's feed account for that shard and feed");
+        let mut p = with(); p.tokens[0].price_feed.as_mut().unwrap().shard_id = 1; assert!(p.validate().is_err(), "another shard's address");
+        let mut p = with(); p.tokens[1].price_feed = feed(20); assert!(p.validate().is_err(), "two tokens on one feed");
         let mut p = policy(); p.tokens[0].price_feed = feed(20); assert!(p.validate().is_ok(), "a feed without a price check is allowed");
     }
 
@@ -294,10 +306,19 @@ mod tests {
         assert_eq!(u.trades, 0);
         u.add(&k(1), 20).unwrap();
         assert_eq!(u.spent_24h(&k(1)), 70);
-        u.roll_to(124); // hour 100 falls out, hour 101 is still in
+        u.roll_to(124); // 24 hours after hour 100: still counted
+        assert_eq!(u.spent_24h(&k(1)), 70);
+        u.roll_to(125); // hour 100 falls out, hour 101 is still in
         assert_eq!(u.spent_24h(&k(1)), 20);
         u.roll_to(200);
         assert_eq!(u.spent_24h(&k(1)), 0);
+        // The full cap at the end of one hour cannot be spent again 23 hours and a second later.
+        let mut w = Usage { hour: 300, ..Default::default() };
+        w.add(&k(1), 250).unwrap();
+        w.roll_to(324);
+        assert_eq!(check_request(&policy(), &w, false, &k(1), &k(2), 1, 0).unwrap_err(), Refusal::DayCap);
+        w.roll_to(325);
+        assert!(check_request(&policy(), &w, false, &k(1), &k(2), 100, 0).is_ok());
         u.roll_to(150); // time never goes back
         assert_eq!(u.hour, 200);
     }
