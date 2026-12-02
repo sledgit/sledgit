@@ -13,7 +13,7 @@ const disc = (prefix: string, name: string) => sha256(enc.encode(`${prefix}:${na
 
 export interface TokenLimit { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint }
 export interface Pair { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint }
-export interface Policy { tokens: TokenLimit[]; pairs: Pair[]; maxTradesPerHour: number }
+export interface Policy { tokens: TokenLimit[]; pairs: Pair[]; maxTradesPerHour: number; agentCanFreeze: boolean }
 
 export function encodePolicy(p: Policy): Uint8Array {
   return concat(
@@ -22,6 +22,7 @@ export function encodePolicy(p: Policy): Uint8Array {
     u32le(p.pairs.length),
     ...p.pairs.map((x) => concat(x.mintIn.bytes, x.mintOut.bytes, x.pool.bytes, u64le(x.minPriceNum), u64le(x.minPriceDen))),
     u8(p.maxTradesPerHour),
+    u8(p.agentCanFreeze ? 1 : 0),
   );
 }
 
@@ -42,14 +43,13 @@ export const initialize = (creator: Pubkey, vaultId: bigint, agent: Pubkey, poli
 export const openTokenAccount = (owner: Pubkey, vault: Pubkey, mint: Pubkey) =>
   ix("open_token_account", [w(owner, true), w(vault), r(mint), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM), r(SYSTEM_PROGRAM)]);
 export const closeTokenAccount = (owner: Pubkey, vault: Pubkey, mint: Pubkey) =>
-  ix("close_token_account", [w(owner, true), w(vault), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)]);
-export const closeVault = (owner: Pubkey, vault: Pubkey) => ix("close_vault", [w(owner, true), w(vault)]);
+  ix("close_token_account", [w(owner, true), r(vault), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)]);
 
 export const deposit = (owner: Pubkey, vault: Pubkey, from: Pubkey, mint: Pubkey, amount: bigint) =>
-  ix("deposit", [r(owner, true), r(vault), w(from), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)], u64le(amount));
+  ix("deposit", [r(owner, true), w(vault), w(from), w(vaultTokenAddress(vault, mint)), r(TOKEN_PROGRAM)], u64le(amount));
 
 export const withdraw = (owner: Pubkey, vault: Pubkey, mint: Pubkey, to: Pubkey, amount: bigint) =>
-  ix("withdraw", [r(owner, true), r(vault), w(vaultTokenAddress(vault, mint)), w(to), r(TOKEN_PROGRAM)], u64le(amount));
+  ix("withdraw", [r(owner, true), w(vault), w(vaultTokenAddress(vault, mint)), w(to), r(TOKEN_PROGRAM)], u64le(amount));
 
 const signerAndVault = (signer: Pubkey, vault: Pubkey) => [r(signer, true), w(vault)];
 export const freeze = (signer: Pubkey, vault: Pubkey) => ix("freeze", signerAndVault(signer, vault));
@@ -150,7 +150,6 @@ export type VaultEvent =
   | { event: "deposit" | "withdraw"; mint: string; amount: bigint }
   | { event: "freeze"; by: string }
   | { event: "unfreeze" }
-  | { event: "closed" }
   | { event: "agent_set" | "owner_set"; old: string; new: string }
   | { event: "policy_proposed"; policy: Policy; appliesAt: bigint }
   | { event: "policy_applied"; policy: Policy };
@@ -184,7 +183,6 @@ const EVENTS: [Uint8Array, (r: Reader) => VaultEvent][] = [
   [disc("event", "Withdrawn"), (r) => { r.key(); return { event: "withdraw", mint: r.key(), amount: r.u64() }; }],
   [disc("event", "Frozen"), (r) => { r.key(); return { event: "freeze", by: r.key() }; }],
   [disc("event", "Unfrozen"), () => ({ event: "unfreeze" })],
-  [disc("event", "VaultClosed"), () => ({ event: "closed" })],
   [disc("event", "AgentSet"), (r) => { r.key(); return { event: "agent_set", old: r.key(), new: r.key() }; }],
   [disc("event", "OwnerSet"), (r) => { r.key(); return { event: "owner_set", old: r.key(), new: r.key() }; }],
   [disc("event", "PolicyProposed"), (r) => { r.key(); const policy = readPolicy(r); return { event: "policy_proposed", policy, appliesAt: r.i64() }; }],
@@ -192,20 +190,40 @@ const EVENTS: [Uint8Array, (r: Reader) => VaultEvent][] = [
   [disc("event", "HoldLogged"), (r) => { r.key(); const seq = r.u64(); const receiptHash = r.hex32(); return { event: "skip", seq, receiptHash, note: r.str() }; }],
 ];
 
-/** Vault events from a transaction's logs, counting only lines written while the vault program was executing. */
-export function eventsFromLogs(logs: string[], program = PROGRAM_ID): VaultEvent[] {
+/** The vault program's event lines from a transaction's logs, as logged: only lines written while it was executing. */
+export function rawEventsFromLogs(logs: string[], program = PROGRAM_ID): Uint8Array[] {
   const id = program.toString();
   const stack: string[] = [];
-  const out: VaultEvent[] = [];
+  const out: Uint8Array[] = [];
   for (const l of logs) {
     const m = /^Program (\S+) (invoke|success|failed:)/.exec(l);
     if (m) { if (m[2] === "invoke") stack.push(m[1]); else stack.pop(); continue; }
     if (stack.at(-1) !== id || !l.startsWith("Program data: ")) continue;
-    const b = Uint8Array.from(Buffer.from(l.slice(14), "base64"));
+    out.push(Uint8Array.from(Buffer.from(l.slice(14), "base64")));
+  }
+  return out;
+}
+
+export function eventsFromLogs(logs: string[], program = PROGRAM_ID): VaultEvent[] {
+  const out: VaultEvent[] = [];
+  for (const b of rawEventsFromLogs(logs, program)) {
     const hit = EVENTS.find(([d]) => d.every((x, i) => x === b[i]));
     if (hit) out.push(hit[1](new Reader(b.slice(8))));
   }
   return out;
+}
+
+/**
+ * The vault's running hash over its events (`record_head`): each event is folded in as
+ * sha256(previous head, its number as u64 LE, its bytes as logged), starting from 32 zero bytes at number 1.
+ */
+export function foldRecords(events: Uint8Array[], from: { head: Uint8Array; records: bigint } = { head: new Uint8Array(32), records: 0n }): { head: Uint8Array; records: bigint } {
+  let { head, records } = from;
+  for (const e of events) {
+    records += 1n;
+    head = sha256(concat(head, u64le(records), e));
+  }
+  return { head, records };
 }
 
 // ---------- vault account ----------
@@ -213,7 +231,7 @@ export function eventsFromLogs(logs: string[], program = PROGRAM_ID): VaultEvent
 export interface UsageState { hour: bigint; mints: string[]; spent: bigint[][]; trades: number }
 export interface VaultState {
   creator: string; vaultId: bigint; owner: string; proposedOwner: string | null; agent: string; frozen: boolean; seq: bigint;
-  policy: Policy; pending: { policy: Policy; appliesAt: bigint } | null; usage: UsageState; openTokenAccounts: number;
+  policy: Policy; pending: { policy: Policy; appliesAt: bigint } | null; usage: UsageState; records: bigint; recordHead: string;
 }
 
 const MAX_TOKENS = 4;
@@ -222,7 +240,7 @@ const WINDOW_HOURS = 24;
 function readPolicy(r: Reader): Policy {
   const tokens = Array.from({ length: r.u32() }, () => ({ mint: new Pubkey(r.bytes(32)), maxPerTrade: r.u64(), maxPerDay: r.u64(), depositCap: r.u64() }));
   const pairs = Array.from({ length: r.u32() }, () => ({ mintIn: new Pubkey(r.bytes(32)), mintOut: new Pubkey(r.bytes(32)), pool: new Pubkey(r.bytes(32)), minPriceNum: r.u64(), minPriceDen: r.u64() }));
-  return { tokens, pairs, maxTradesPerHour: r.u8() };
+  return { tokens, pairs, maxTradesPerHour: r.u8(), agentCanFreeze: r.u8() === 1 };
 }
 
 export function parseVault(data: Uint8Array): VaultState {
@@ -238,7 +256,7 @@ export function parseVault(data: Uint8Array): VaultState {
   const mints = Array.from({ length: MAX_TOKENS }, () => r.key());
   const spent = Array.from({ length: MAX_TOKENS }, () => Array.from({ length: WINDOW_HOURS }, () => r.u64()));
   const usage = { hour, mints, spent, trades: r.u32() };
-  return { creator, vaultId, owner, proposedOwner, agent, frozen, seq, policy, pending, usage, openTokenAccounts: r.u8() };
+  return { creator, vaultId, owner, proposedOwner, agent, frozen, seq, policy, pending, usage, records: r.u64(), recordHead: r.hex32() };
 }
 
 /** Usage as the program will see it at `nowHour` (its rollover, done here without writing). */

@@ -42,6 +42,7 @@ const policy: V.Policy = {
     { mintIn: ps.mintB, mintOut: V.WSOL, pool, minPriceNum: SOL * quoteUnit, minPriceDen: hi * quoteUnit },
   ],
   maxTradesPerHour: Number(o["trades-per-hour"]),
+  agentCanFreeze: false,
 };
 
 const ATA = new Pubkey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");

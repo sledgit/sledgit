@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { b58decode, b58encode, compileMessage, findProgramAddress, Keypair, Pubkey, signTransaction } from "../src/solana/tx.js";
 import {
-  encodePolicy, eventsFromLogs, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
+  encodePolicy, eventsFromLogs, foldRecords, oracleAddress, parsePool, poolPrice, PROGRAM_ID, requestSwap, tickArrays, vaultAddress, vaultTokenAddress, WHIRLPOOL_PROGRAM, WSOL,
 } from "../src/solana/vault.js";
 import { checkRequest, guardMinOut, rolledUsage, spotOut, type VaultState } from "../src/solana/vault.js";
 import { toRaw } from "../src/solana/collect.js";
@@ -69,10 +69,10 @@ test("request_swap lists the accounts in the program's order", () => {
 });
 
 test("policy encodes as borsh", () => {
-  const b = encodePolicy({ tokens: [{ mint: WSOL, maxPerTrade: 1n, maxPerDay: 2n, depositCap: 3n }], pairs: [], maxTradesPerHour: 2 });
-  assert.equal(b.length, 4 + (32 + 24) + 4 + 1);
+  const b = encodePolicy({ tokens: [{ mint: WSOL, maxPerTrade: 1n, maxPerDay: 2n, depositCap: 3n }], pairs: [], maxTradesPerHour: 2, agentCanFreeze: true });
+  assert.equal(b.length, 4 + (32 + 24) + 4 + 1 + 1);
   assert.deepEqual([...b.slice(0, 4)], [1, 0, 0, 0]);
-  assert.equal(b.at(-1), 2);
+  assert.deepEqual([...b.slice(-2)], [2, 1]);
 });
 
 test("events come only from the vault program's own log lines", () => {
@@ -88,6 +88,19 @@ test("events come only from the vault program's own log lines", () => {
   assert.equal(t.bandFloor, 60_000_000n);
   assert.ok(t.amountOut > 60_000_000n && t.amountOut < 90_000_000n);
   assert.equal(eventsFromLogs(logs, WHIRLPOOL_PROGRAM).length, 0);
+});
+
+test("the record hash changes if any event is missing or out of order", () => {
+  const a = Uint8Array.of(1, 2, 3), b = Uint8Array.of(4, 5), c = Uint8Array.of(6);
+  const hex = (x: { head: Uint8Array }) => Buffer.from(x.head).toString("hex");
+  const all = foldRecords([a, b, c]);
+  assert.equal(all.records, 3n);
+  assert.equal(hex(foldRecords([c], foldRecords([a, b]))), hex(all), "folding can continue from an earlier head");
+  assert.notEqual(hex(foldRecords([a, c])), hex(all));
+  assert.notEqual(hex(foldRecords([b, a, c])), hex(all));
+  assert.equal(hex(foldRecords([])), "00".repeat(32));
+  // sha256(32 zero bytes, 1 as u64 LE, 01 02 03), worked out independently with `shasum -a 256`
+  assert.equal(hex(foldRecords([a])), "6e333b7ef96bf3982c742392e93043b150f8f69f3177432bb29b7f2bb45c14d6");
 });
 
 test("messages put the payer first, then signers, then writable accounts", () => {
@@ -125,10 +138,10 @@ function state(over: Partial<VaultState> = {}): VaultState {
     policy: {
       tokens: [{ mint: k(1), maxPerTrade: 100n, maxPerDay: 250n, depositCap: 1_000n }, { mint: k(2), maxPerTrade: 10_000n, maxPerDay: 20_000n, depositCap: 0n }],
       pairs: [{ mintIn: k(1), mintOut: k(2), pool: k(9), minPriceNum: 70n, minPriceDen: 1n }],
-      maxTradesPerHour: 2,
+      maxTradesPerHour: 2, agentCanFreeze: false,
     },
     pending: null,
-    openTokenAccounts: 2,
+    records: 0n, recordHead: "00".repeat(32),
     usage: { hour: 100n, mints: [EMPTY, EMPTY, EMPTY, EMPTY], spent: Array.from({ length: 4 }, () => new Array(24).fill(0n)), trades: 0 },
     ...over,
   };

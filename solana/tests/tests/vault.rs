@@ -44,7 +44,15 @@ struct TokenLimit { mint: [u8; 32], max_per_trade: u64, max_per_day: u64, deposi
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
 struct Pair { mint_in: [u8; 32], mint_out: [u8; 32], pool: [u8; 32], min_price_num: u64, min_price_den: u64 }
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
-struct Policy { tokens: Vec<TokenLimit>, pairs: Vec<Pair>, max_trades_per_hour: u8 }
+struct Policy { tokens: Vec<TokenLimit>, pairs: Vec<Pair>, max_trades_per_hour: u8, agent_can_freeze: bool }
+#[derive(BorshDeserialize, Debug)]
+struct Usage { _hour: i64, _mints: [[u8; 32]; 4], _spent: [[u64; 24]; 4], _trades: u32 }
+/// The vault account after its 8-byte discriminator.
+#[derive(BorshDeserialize, Debug)]
+struct VaultState {
+    _creator: [u8; 32], _vault_id: u64, _bump: u8, _owner: [u8; 32], _proposed_owner: Option<[u8; 32]>, _agent: [u8; 32],
+    _frozen: bool, seq: u64, _policy: Policy, _pending: Option<(Policy, i64)>, _usage: Usage, records: u64, record_head: [u8; 32],
+}
 
 #[derive(BorshDeserialize, Debug)]
 struct Traded {
@@ -80,6 +88,7 @@ fn policy() -> Policy {
             Pair { mint_in: usdc, mint_out: sol, pool, min_price_num: 25, min_price_den: 2 },
         ],
         max_trades_per_hour: 2,
+        agent_can_freeze: false,
     }
 }
 
@@ -149,15 +158,19 @@ fn send(svm: &mut LiteSVM, payer: &Keypair, signers: &[&Keypair], ix: Instructio
     let r = svm.send_transaction(tx);
     svm.expire_blockhash();
     match r {
-        Ok(m) => Ok(m.logs),
+        Ok(m) => { RECORD.with(|r| r.borrow_mut().extend(raw_events(&m.logs))); Ok(m.logs) }
         Err(e) => Err(format!("{:?} | {}", e.err, e.meta.logs.join("\n"))),
     }
 }
 
-/// Events our program emitted, read only from log lines produced while our program is the one executing
-/// (Orca's own events share the log).
-fn events<T: BorshDeserialize>(logs: &[String], name: &str) -> Vec<T> {
-    let d = disc("event", name);
+thread_local! {
+    /// Every event of every successful transaction this test sent, in order, as logged.
+    static RECORD: std::cell::RefCell<Vec<Vec<u8>>> = const { std::cell::RefCell::new(vec![]) };
+}
+
+/// Events our program emitted, as logged, read only from log lines produced while our program is the one
+/// executing (Orca's own events share the log).
+fn raw_events(logs: &[String]) -> Vec<Vec<u8>> {
     let mut stack: Vec<String> = vec![];
     let mut out = vec![];
     for l in logs {
@@ -169,10 +182,29 @@ fn events<T: BorshDeserialize>(logs: &[String], name: &str) -> Vec<T> {
         }
         if stack.last().map(String::as_str) != Some(PROGRAM) { continue; }
         let Some(b) = l.strip_prefix("Program data: ") else { continue };
-        let b = base64::engine::general_purpose::STANDARD.decode(b).unwrap();
-        if b.len() > 8 && b[..8] == d { out.push(T::deserialize(&mut &b[8..]).unwrap()); }
+        out.push(base64::engine::general_purpose::STANDARD.decode(b).unwrap());
     }
     out
+}
+
+fn events<T: BorshDeserialize>(logs: &[String], name: &str) -> Vec<T> {
+    let d = disc("event", name);
+    raw_events(logs).iter().filter(|b| b.len() > 8 && b[..8] == d).map(|b| T::deserialize(&mut &b[8..]).unwrap()).collect()
+}
+
+/// The running hash a reader computes from the events it has seen.
+fn fold(events: &[Vec<u8>]) -> [u8; 32] {
+    let mut head = [0u8; 32];
+    for (i, e) in events.iter().enumerate() {
+        let mut h = Sha256::new();
+        h.update(head); h.update((i as u64 + 1).to_le_bytes()); h.update(e);
+        head = h.finalize().into();
+    }
+    head
+}
+
+fn vault_state(e: &Env) -> VaultState {
+    VaultState::deserialize(&mut &e.svm.get_account(&e.vault).unwrap().data[8..]).unwrap()
 }
 
 fn ix(name: &str, args: Vec<u8>, accounts: Vec<AccountMeta>) -> Instruction {
@@ -181,7 +213,9 @@ fn ix(name: &str, args: Vec<u8>, accounts: Vec<AccountMeta>) -> Instruction {
     Instruction { program_id: a(PROGRAM), accounts, data }
 }
 
-fn setup() -> Env {
+fn setup() -> Env { setup_with(policy()) }
+
+fn setup_with(policy: Policy) -> Env {
     let so = Path::new(env!("CARGO_MANIFEST_DIR")).join("../target/deploy/sledgit_vault.so");
     let mut svm = LiteSVM::new();
     svm.add_program_from_file(a(PROGRAM), &so).unwrap_or_else(|_| panic!("missing {so:?}: run anchor build"));
@@ -199,7 +233,7 @@ fn setup() -> Env {
     let vault = pda(&[b"vault", &owner.pubkey().to_bytes(), &vault_id.to_le_bytes()]);
     let mut args = vault_id.to_le_bytes().to_vec();
     args.extend(agent.pubkey().to_bytes());
-    args.extend(borsh::to_vec(&policy()).unwrap());
+    args.extend(borsh::to_vec(&policy).unwrap());
     send(&mut svm, &owner, &[&owner], ix("initialize", args, vec![
         AccountMeta::new(owner.pubkey(), true), AccountMeta::new(vault, false), AccountMeta::new_readonly(a(SYSTEM_PROGRAM), false),
     ])).expect("initialize");
@@ -225,14 +259,14 @@ fn setup() -> Env {
 fn deposit(e: &mut Env, from: Address, to: Address, amount: u64) -> Result<Vec<String>, String> {
     let owner = e.owner.insecure_clone();
     send(&mut e.svm, &owner, &[&owner], ix("deposit", amount.to_le_bytes().to_vec(), vec![
-        AccountMeta::new_readonly(owner.pubkey(), true), AccountMeta::new_readonly(e.vault, false),
+        AccountMeta::new_readonly(owner.pubkey(), true), AccountMeta::new(e.vault, false),
         AccountMeta::new(from, false), AccountMeta::new(to, false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false),
     ]))
 }
 
 fn withdraw(e: &mut Env, signer: &Keypair, from: Address, to: Address, amount: u64) -> Result<Vec<String>, String> {
     send(&mut e.svm, signer, &[signer], ix("withdraw", amount.to_le_bytes().to_vec(), vec![
-        AccountMeta::new_readonly(signer.pubkey(), true), AccountMeta::new_readonly(e.vault, false),
+        AccountMeta::new_readonly(signer.pubkey(), true), AccountMeta::new(e.vault, false),
         AccountMeta::new(from, false), AccountMeta::new(to, false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false),
     ]))
 }
@@ -404,7 +438,10 @@ fn deposit_cap_holds() {
 fn freeze_stops_trading_and_only_the_owner_unfreezes() {
     let mut e = setup();
     let agent = e.agent.insecure_clone();
-    owner_call(&mut e, &agent, "freeze", vec![]).expect("the agent may freeze");
+    assert!(owner_call(&mut e, &agent, "freeze", vec![]).is_err(), "the agent may not freeze unless the policy says so");
+    let mut e = setup_with(Policy { agent_can_freeze: true, ..policy() });
+    let agent = e.agent.insecure_clone();
+    owner_call(&mut e, &agent, "freeze", vec![]).expect("the agent may freeze when the policy allows it");
     let logs = swap(&mut e, true, SOL, 0, [1; 32]).unwrap();
     assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, FROZEN);
     assert!(owner_call(&mut e, &agent, "unfreeze", vec![]).is_err());
@@ -492,25 +529,67 @@ fn agent_cannot_be_set_to_the_owner() {
 }
 
 #[test]
-fn vault_closes_only_when_empty_and_returns_rent() {
+fn token_accounts_close_when_empty_but_the_vault_never_does() {
     let mut e = setup();
     let o = e.owner.insecure_clone();
     let close_ta = |e: &mut Env, signer: &Keypair, vt: Address| send(&mut e.svm, signer, &[signer], ix("close_token_account", vec![], vec![
-        AccountMeta::new(signer.pubkey(), true), AccountMeta::new(e.vault, false), AccountMeta::new(vt, false),
+        AccountMeta::new(signer.pubkey(), true), AccountMeta::new_readonly(e.vault, false), AccountMeta::new(vt, false),
         AccountMeta::new_readonly(a(TOKEN_PROGRAM), false)]));
-    let close_vault = |e: &mut Env, signer: &Keypair| send(&mut e.svm, signer, &[signer], ix("close_vault", vec![], vec![
-        AccountMeta::new(signer.pubkey(), true), AccountMeta::new(e.vault, false)]));
     let (vs, vu, os) = (e.vault_sol, e.vault_usdc, e.owner_sol);
     assert!(close_ta(&mut e, &o, vs).is_err(), "a token account with a balance stays open");
-    assert!(close_vault(&mut e, &o).is_err(), "the vault can't close with token accounts open");
     withdraw(&mut e, &o, vs, os, 10 * SOL).unwrap();
     let agent = e.agent.insecure_clone();
     assert!(close_ta(&mut e, &agent, vs).is_err(), "only the owner closes");
     close_ta(&mut e, &o, vs).unwrap();
-    assert!(close_vault(&mut e, &o).is_err(), "one token account is still open");
     close_ta(&mut e, &o, vu).unwrap();
-    let before = e.svm.get_account(&o.pubkey()).unwrap().lamports;
-    close_vault(&mut e, &o).unwrap();
-    assert!(e.svm.get_account(&e.vault).map_or(true, |x| x.lamports == 0), "vault account is gone");
-    assert!(e.svm.get_account(&o.pubkey()).unwrap().lamports > before, "rent returned to the owner");
+    assert!(send(&mut e.svm, &o, &[&o], ix("close_vault", vec![], vec![
+        AccountMeta::new(o.pubkey(), true), AccountMeta::new(e.vault, false)])).is_err(), "there is no way to close a vault");
+    assert!(vault_state(&e).records > 0, "the vault and its record are still there");
+}
+
+#[test]
+fn every_event_is_in_the_running_hash() {
+    let mut e = setup();
+    let agent = e.agent.insecure_clone();
+    swap(&mut e, true, SOL, 0, [1; 32]).unwrap();                 // a trade
+    swap(&mut e, true, 3 * SOL, 0, [2; 32]).unwrap();             // a refusal
+    let mut note = [3u8; 32].to_vec();
+    note.extend(borsh::to_vec(&"hold".to_string()).unwrap());
+    send(&mut e.svm, &agent, &[&agent], ix("log_skip", note, vec![
+        AccountMeta::new_readonly(agent.pubkey(), true), AccountMeta::new(e.vault, false)])).unwrap();
+    let o = e.owner.insecure_clone();
+    let (vs, os) = (e.vault_sol, e.owner_sol);
+    withdraw(&mut e, &o, vs, os, SOL).unwrap();
+    owner_call(&mut e, &o, "freeze", vec![]).unwrap();
+    owner_call(&mut e, &o, "unfreeze", vec![]).unwrap();
+
+    let seen = RECORD.with(|r| r.borrow().clone());
+    let v = vault_state(&e);
+    assert_eq!(v.seq, 3, "three decisions");
+    assert_eq!(v.records, seen.len() as u64, "created, deposit, trade, refusal, hold, withdraw, freeze, unfreeze");
+    assert_eq!(v.records, 8);
+    assert_eq!(v.record_head, fold(&seen), "a reader with every event reaches the head on chain");
+    // A reader shown a log with the trade cut out does not.
+    let mut hidden = seen.clone();
+    hidden.remove(2);
+    assert_ne!(v.record_head, fold(&hidden));
+    // A failed transaction leaves the record as it was.
+    assert!(swap(&mut e, true, SOL, u64::MAX, [4; 32]).is_err());
+    assert_eq!(vault_state(&e).record_head, v.record_head);
+}
+
+#[test]
+fn a_swap_fails_if_a_vault_token_account_carries_a_delegate_or_close_authority() {
+    for which in 0..2 {
+        let mut e = setup();
+        let mut acc = e.svm.get_account(&e.vault_usdc).unwrap();
+        let mut t = TokenAccount::unpack(&acc.data).unwrap();
+        if which == 0 { t.delegate = COption::Some(e.agent.pubkey()); t.delegated_amount = u64::MAX; }
+        else { t.close_authority = COption::Some(e.agent.pubkey()); }
+        t.pack_into_slice(&mut acc.data);
+        e.svm.set_account(e.vault_usdc, acc).unwrap();
+        let err = swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err();
+        assert!(err.contains("TokenAccountChanged"), "{err}");
+        assert_eq!(balance(&e.svm, &e.vault_sol), 10 * SOL, "nothing moved");
+    }
 }

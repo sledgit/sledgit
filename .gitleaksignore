@@ -21,3 +21,5 @@ deploy/mainnet/canary-policy.json:generic-api-key:4
 deploy/mainnet/canary-policy.json:generic-api-key:7
 deploy/mainnet/canary-policy.json:generic-api-key:8
 deploy/mainnet/deposit-caps.json:generic-api-key:3
+# The public address of Orca's SOL/USDC pool on Solana, in a recorded account fixture: not a secret.
+agent/test/fixtures/solana-orca-sol-usdc-pool.json:generic-api-key:2

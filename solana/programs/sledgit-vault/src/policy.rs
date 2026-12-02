@@ -40,6 +40,8 @@ pub struct Policy {
     #[max_len(MAX_PAIRS)]
     pub pairs: Vec<Pair>,
     pub max_trades_per_hour: u8,
+    /// Whether the agent key may freeze the vault. Off, a hostile agent cannot stop trading for the owner.
+    pub agent_can_freeze: bool,
 }
 
 impl Policy {
@@ -181,6 +183,7 @@ mod tests {
             ],
             pairs: vec![Pair { mint_in: k(1), mint_out: k(2), pool: k(9), min_price_num: 70, min_price_den: 1 }],
             max_trades_per_hour: 2,
+            agent_can_freeze: false,
         }
     }
 

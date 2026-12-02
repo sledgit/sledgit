@@ -70,6 +70,7 @@ const policy: V.Policy = {
     { mintIn: USDC, mintOut: V.WSOL, pool: POOL, minPriceNum: SOL * USD, minPriceDen: hi * USD }, // lamports per micro-USDC
   ],
   maxTradesPerHour: 3,
+  agentCanFreeze: false,
 };
 
 const vault = V.vaultAddress(owner.publicKey, 1n);
@@ -111,4 +112,13 @@ check(!stolen, "the agent cannot withdraw");
 
 await send(owner, [V.withdraw(owner.publicKey, vault, V.WSOL, ownerSol, SOL)]);
 check(await tokenBalance(vSol) < 4n * SOL, "the owner withdraws to itself");
+
+let froze = false;
+try { await send(agent, [V.freeze(agent.publicKey, vault)]); froze = true; }
+catch (e) { if (!(e instanceof Error) || !/simulation failed/.test(e.message)) throw e; }
+check(!froze, "the agent cannot freeze when the policy does not allow it");
+
+const { collectVault } = await import("../../agent/src/solana/collect.ts");
+const rec = (await collectVault(rpc, vault)).record;
+check(rec.complete && rec.on_chain === rec.seen && rec.on_chain >= 7, `the events read from logs hash to the vault's record head (${rec.seen} events)`);
 console.log(`\nvault ${vault}\nall checks passed against ${RPC}`);

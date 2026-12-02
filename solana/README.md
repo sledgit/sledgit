@@ -8,7 +8,8 @@ deposit real funds.**
 
 - Funds sit in token accounts owned by the vault PDA (`["vault", creator, vault_id]`, token accounts
   `["token", vault, mint]`).
-- **Agent key:** may only `request_swap`, `log_skip` and `freeze`.
+- **Agent key:** may only `request_swap` and `log_skip`. It may also `freeze` if the policy sets
+  `agent_can_freeze`; it can never unfreeze.
 - **Owner:** withdraws, only to token accounts it controls, also while frozen. It also sets the agent, unfreezes,
   proposes policies and transfers ownership in two steps.
 - **Each swap is checked against the policy**, then executed in the same transaction:
@@ -20,13 +21,42 @@ deposit real funds.**
 - **Refusals are events, not errors**, so every decision is on chain: a trade, a refusal, or a hold
   (`log_skip`, with a note of at most 280 bytes). A swap that fails at the venue reverts everything. The runner then
   records the decision as a hold with the note `failed:swap`.
+- **After each swap** the vault's two token accounts must still be owned by the vault, with no delegate and no close
+  authority, or the whole transaction fails.
 - **Policy changes** wait 24 hours (`propose_policy`, then anyone may `apply_policy`).
+- **A vault is never closed.** Its address and its record cannot start again. Empty token accounts can be closed by
+  the owner.
 - Events: `VaultCreated`, `Deposited`, `Withdrawn`, `Frozen`, `Unfrozen`, `AgentSet`, `OwnerProposed`, `OwnerSet`,
   `PolicyProposed`, `PolicyApplied`, `PolicyCancelled`, `TradeExecuted`, `TradeRefused`, `HoldLogged`.
   - Names are prefixed so they can't collide with Orca's own `Traded` event in the same log.
   - Readers attribute log lines to the executing program.
 
 On mainnet the program is meant to be deployed without an upgrade authority, so its code cannot change.
+
+## A record that shows when something is missing
+
+Solana cuts a transaction's log off after 10 KB, so a log alone does not prove that it holds every event. The vault
+therefore keeps a count of its events and a running hash of them in its own account:
+
+```
+record_head = sha256(previous record_head, number of this event as u64 LE, the event's bytes as logged)
+```
+
+It starts as 32 zero bytes, and the first event is number 1. A reader folds the events it found in the same way. If
+the result is not the `record_head` on chain at that count, an event is missing or changed. `solana-collect` does
+this check and reports it as `record: { on_chain, seen, complete }`; `foldRecords` in `agent/src/solana/vault.ts` is
+the function.
+
+## Changes on 2 December 2026
+
+The first version was written on 28 November 2026. These were added on 2 December after a review of it:
+
+| Change | Why |
+|---|---|
+| Running hash of every event (`records`, `record_head`) | A log can be cut short; the hash shows when it was |
+| Token-account check after each swap | The vault signs the venue's call, so nothing may be left on its accounts |
+| `close_vault` removed | A closed vault could be created again at the same address with its numbering reset |
+| `agent_can_freeze` in the policy, off unless set | An agent that could always freeze could stop trading for the owner |
 
 ## Layout
 

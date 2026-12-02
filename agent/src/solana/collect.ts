@@ -3,7 +3,7 @@
 // program's own log lines.
 import type { RawEvent } from "../league/types.js";
 import { Pubkey, type Rpc } from "./tx.js";
-import { eventsFromLogs, REFUSALS, type VaultEvent } from "./vault.js";
+import { eventsFromLogs, foldRecords, parseVault, rawEventsFromLogs, REFUSALS, type VaultEvent } from "./vault.js";
 
 const REFUSE_CODE: Record<(typeof REFUSALS)[number], string> = {
   frozen: "frozen", unknown_pair: "pair_not_allowed", trade_cap: "trade_cap", day_cap: "daily_cap",
@@ -11,10 +11,11 @@ const REFUSE_CODE: Record<(typeof REFUSALS)[number], string> = {
 };
 
 const str = (v: unknown): unknown => (typeof v === "bigint" ? v.toString() : v);
-const policyJson = (p: { tokens: { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint }[]; pairs: { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint }[]; maxTradesPerHour: number }) => ({
+const policyJson = (p: { tokens: { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint }[]; pairs: { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint }[]; maxTradesPerHour: number; agentCanFreeze: boolean }) => ({
   tokens: p.tokens.map((t) => ({ token: t.mint.toString(), max_per_trade: str(t.maxPerTrade), max_per_day: str(t.maxPerDay), deposit_cap: str(t.depositCap) })),
   pairs: p.pairs.map((x) => ({ token_in: x.mintIn.toString(), token_out: x.mintOut.toString(), pool: x.pool.toString(), min_price_num: str(x.minPriceNum), min_price_den: str(x.minPriceDen) })),
   max_trades_per_hour: p.maxTradesPerHour,
+  agent_can_freeze: p.agentCanFreeze,
 });
 
 /** One vault event as league events. A Solana trade is a request and its fill in one instruction, so it becomes both. */
@@ -42,7 +43,7 @@ export function toRaw(e: VaultEvent, at: { tx: string; slot: number; timeMs: num
       return [{ ...base, event: e.event, data: { policy: policyJson(e.policy) } }];
     case "freeze":
       return [{ ...base, event: "freeze", data: { by: e.by } }];
-    case "unfreeze": case "closed":
+    case "unfreeze":
       return [{ ...base, event: e.event, data: {} }];
     case "agent_set": case "owner_set":
       return [{ ...base, event: e.event, data: { old: e.old, new: e.new } }];
@@ -51,8 +52,20 @@ export function toRaw(e: VaultEvent, at: { tx: string; slot: number; timeMs: num
 
 interface SigRow { signature: string; slot: number; err: unknown; blockTime: number | null }
 
-/** Every successful transaction that touched the vault account, oldest first, as league events. */
-export async function collectVault(rpc: Rpc, vault: Pubkey, opts: { untilMs?: number; pauseMs?: number } = {}): Promise<{ events: RawEvent[]; txs: number; failed: number }> {
+/** Whether the events read from logs are all the events the vault recorded, by its running hash. */
+export interface RecordCheck { on_chain: number; seen: number; complete: boolean }
+
+/**
+ * Every successful transaction that touched the vault account, oldest first, as league events. The vault's event
+ * count and running hash are read first; the events found must hash to that head at that count, or `record.complete`
+ * is false (a log was cut short or a transaction is missing).
+ */
+export async function collectVault(rpc: Rpc, vault: Pubkey, opts: { untilMs?: number; pauseMs?: number } = {}): Promise<{ events: RawEvent[]; txs: number; failed: number; record: RecordCheck }> {
+  const acc = await rpc.account(vault);
+  if (!acc) throw new Error(`no vault account ${vault}`);
+  const state = parseVault(acc.data);
+  let fold = foldRecords([]);
+  let complete = state.records === 0n;
   const sigs: SigRow[] = [];
   let before: string | undefined;
   for (;;) {
@@ -71,8 +84,12 @@ export async function collectVault(rpc: Rpc, vault: Pubkey, opts: { untilMs?: nu
     if (!t || t.meta.err) { failed++; continue; }
     const timeMs = (t.blockTime ?? s.blockTime ?? 0) * 1000;
     if (opts.untilMs !== undefined && timeMs > opts.untilMs) break;
+    for (const raw of rawEventsFromLogs(t.meta.logMessages)) {
+      fold = foldRecords([raw], fold);
+      if (fold.records === state.records) complete = Buffer.from(fold.head).toString("hex") === state.recordHead;
+    }
     for (const e of eventsFromLogs(t.meta.logMessages)) events.push(...toRaw(e, { tx: s.signature, slot: t.slot, timeMs }));
     if (opts.pauseMs) await new Promise((r) => setTimeout(r, opts.pauseMs));
   }
-  return { events, txs: sigs.length, failed };
+  return { events, txs: sigs.length, failed, record: { on_chain: Number(state.records), seen: Number(fold.records), complete } };
 }

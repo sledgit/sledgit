@@ -36,10 +36,12 @@ pub enum VaultError {
     Underfilled,
     #[msg("usage table full")]
     UsageFull,
-    #[msg("account still holds tokens, or the vault still has token accounts open")]
+    #[msg("account still holds tokens")]
     NotEmpty,
     #[msg("note longer than 280 bytes")]
     NoteTooLong,
     #[msg("arithmetic overflow")]
     Overflow,
+    #[msg("a vault token account came back from the venue with a new owner, delegate or close authority")]
+    TokenAccountChanged,
 }

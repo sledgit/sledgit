@@ -112,7 +112,7 @@ export async function solanaCollect(argv: string[], deps: SolanaDeps = {}): Prom
   await v.assertChain();
   const asOf = Date.now();
   const r = await collectVault(v.rpc, v.vault, { untilMs: asOf, pauseMs: boundedInt(o.pause!, "--pause", 0, 10_000) });
-  const doc = { schema: "sledgit.solana.vault-events/1", network: o.network, chain_id: v.chainId, vault: o.vault, as_of_ms: asOf, txs: r.txs, failed_txs: r.failed, events: r.events };
+  const doc = { schema: "sledgit.solana.vault-events/1", network: o.network, chain_id: v.chainId, vault: o.vault, as_of_ms: asOf, txs: r.txs, failed_txs: r.failed, record: r.record, events: r.events };
   const text = JSON.stringify(doc, null, 2) + "\n";
   if (o.out) writeFileSync(o.out, text); else log(text);
   return 0;

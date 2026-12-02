@@ -6,9 +6,14 @@
 //! output is known exactly. Only the owner withdraws, and only to its own token accounts. Every decision (trade,
 //! refusal, hold) is an event carrying the agent's receipt hash; the public record is built from these.
 //!
-//! Policy changes wait a 24 h timelock, so the record always shows new rules before they apply. On mainnet the
-//! program is meant to be deployed immutable (no upgrade authority), so the code cannot change either.
+//! Every event is also folded into a running hash kept in the vault (`record_head`, `records`), so a reader who
+//! was shown an incomplete log can tell: the events it has will not hash to the head on chain.
+//!
+//! Policy changes wait a 24 h timelock, so the record always shows new rules before they apply. A vault is never
+//! closed, so its address and its record cannot start again.
 use anchor_lang::prelude::*;
+use anchor_lang::solana_program::{log::sol_log_data, program_option::COption};
+use solana_sha256_hasher::hashv;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
 pub mod error;
@@ -44,9 +49,10 @@ pub mod sledgit_vault {
         v.policy = policy.clone();
         v.pending = None;
         v.usage = Usage::default();
-        v.open_token_accounts = 0;
-        emit!(VaultCreated { vault: v.key(), owner, agent, policy });
-        Ok(())
+        v.records = 0;
+        v.record_head = [0; 32];
+        let vault = v.key();
+        v.record(VaultCreated { vault, owner, agent, policy })
     }
 
     /// A token account owned by the vault, one per mint in the policy. The owner pays its rent.
@@ -55,8 +61,6 @@ pub mod sledgit_vault {
         let mint = ctx.accounts.mint.key();
         let known = v.policy.limit(&mint).is_some() || v.pending.as_ref().is_some_and(|p| p.policy.limit(&mint).is_some());
         require!(known, VaultError::UnknownToken);
-        let v = &mut ctx.accounts.vault;
-        v.open_token_accounts = v.open_token_accounts.checked_add(1).ok_or(VaultError::Overflow)?;
         Ok(())
     }
 
@@ -70,15 +74,6 @@ pub mod sledgit_vault {
             destination: ctx.accounts.owner.to_account_info(),
             authority: v.to_account_info(),
         }, &[seeds]))?;
-        let v = &mut ctx.accounts.vault;
-        v.open_token_accounts = v.open_token_accounts.checked_sub(1).ok_or(VaultError::Overflow)?;
-        Ok(())
-    }
-
-    /// Close the vault once every token account is closed (so nothing can be stranded); its rent goes to the owner.
-    pub fn close_vault(ctx: Context<CloseVault>) -> Result<()> {
-        require!(ctx.accounts.vault.open_token_accounts == 0, VaultError::NotEmpty);
-        emit!(VaultClosed { vault: ctx.accounts.vault.key() });
         Ok(())
     }
 
@@ -96,8 +91,8 @@ pub mod sledgit_vault {
             }),
             amount,
         )?;
-        emit!(Deposited { vault: v.key(), mint, amount });
-        Ok(())
+        let vault = v.key();
+        ctx.accounts.vault.record(Deposited { vault, mint, amount })
     }
 
     /// Owner only, to a token account the owner controls. Works while frozen.
@@ -112,33 +107,33 @@ pub mod sledgit_vault {
             }, &[seeds]),
             amount,
         )?;
-        emit!(Withdrawn { vault: v.key(), mint: ctx.accounts.vault_token.mint, amount });
-        Ok(())
+        let (vault, mint) = (v.key(), ctx.accounts.vault_token.mint);
+        ctx.accounts.vault.record(Withdrawn { vault, mint, amount })
     }
 
-    /// The owner or the agent may freeze; only the owner unfreezes.
+    /// The owner may freeze, and the agent too if the policy says so; only the owner unfreezes.
     pub fn freeze(ctx: Context<Freeze>) -> Result<()> {
         let v = &mut ctx.accounts.vault;
         let who = ctx.accounts.signer.key();
-        require!(who == v.owner || who == v.agent, VaultError::NotOwnerOrAgent);
+        require!(who == v.owner || (who == v.agent && v.policy.agent_can_freeze), VaultError::NotOwnerOrAgent);
         v.frozen = true;
-        emit!(Frozen { vault: v.key(), by: who });
-        Ok(())
+        let vault = v.key();
+        v.record(Frozen { vault, by: who })
     }
 
     pub fn unfreeze(ctx: Context<OwnerOnly>) -> Result<()> {
         let v = &mut ctx.accounts.vault;
         v.frozen = false;
-        emit!(Unfrozen { vault: v.key() });
-        Ok(())
+        let vault = v.key();
+        v.record(Unfrozen { vault })
     }
 
     pub fn set_agent(ctx: Context<OwnerOnly>, agent: Pubkey) -> Result<()> {
         let v = &mut ctx.accounts.vault;
         require!(agent != v.owner && agent != v.key() && v.proposed_owner != Some(agent), VaultError::SameKey);
-        emit!(AgentSet { vault: v.key(), old: v.agent, new: agent });
+        let (vault, old) = (v.key(), v.agent);
         v.agent = agent;
-        Ok(())
+        v.record(AgentSet { vault, old, new: agent })
     }
 
     /// Two-step ownership transfer: the new owner must accept.
@@ -146,8 +141,8 @@ pub mod sledgit_vault {
         let v = &mut ctx.accounts.vault;
         require!(owner != v.agent && owner != v.key(), VaultError::SameKey);
         v.proposed_owner = Some(owner);
-        emit!(OwnerProposed { vault: v.key(), owner });
-        Ok(())
+        let vault = v.key();
+        v.record(OwnerProposed { vault, owner })
     }
 
     pub fn accept_owner(ctx: Context<AcceptOwner>) -> Result<()> {
@@ -155,10 +150,10 @@ pub mod sledgit_vault {
         let who = ctx.accounts.new_owner.key();
         require!(v.proposed_owner == Some(who), VaultError::NotProposedOwner);
         require!(who != v.agent, VaultError::SameKey);
-        emit!(OwnerSet { vault: v.key(), old: v.owner, new: who });
+        let (vault, old) = (v.key(), v.owner);
         v.owner = who;
         v.proposed_owner = None;
-        Ok(())
+        v.record(OwnerSet { vault, old, new: who })
     }
 
     /// New rules apply only after the timelock, so the record always shows them in advance.
@@ -166,9 +161,9 @@ pub mod sledgit_vault {
         policy.validate()?;
         let v = &mut ctx.accounts.vault;
         let applies_at = Clock::get()?.unix_timestamp.checked_add(TIMELOCK_S).ok_or(VaultError::Overflow)?;
-        emit!(PolicyProposed { vault: v.key(), policy: policy.clone(), applies_at, replaced: v.pending.is_some() });
-        v.pending = Some(Pending { policy, applies_at });
-        Ok(())
+        let (vault, replaced) = (v.key(), v.pending.is_some());
+        v.pending = Some(Pending { policy: policy.clone(), applies_at });
+        v.record(PolicyProposed { vault, policy, applies_at, replaced })
     }
 
     /// Anyone may apply a proposed policy once its timelock has passed.
@@ -177,25 +172,24 @@ pub mod sledgit_vault {
         let p = v.pending.take().ok_or(VaultError::NoPendingPolicy)?;
         require!(Clock::get()?.unix_timestamp >= p.applies_at, VaultError::Timelock);
         v.usage.retain(&p.policy);
-        emit!(PolicyApplied { vault: v.key(), policy: p.policy.clone() });
-        v.policy = p.policy;
-        Ok(())
+        let vault = v.key();
+        v.policy = p.policy.clone();
+        v.record(PolicyApplied { vault, policy: p.policy })
     }
 
     pub fn cancel_policy(ctx: Context<OwnerOnly>) -> Result<()> {
         let v = &mut ctx.accounts.vault;
         require!(v.pending.take().is_some(), VaultError::NoPendingPolicy);
-        emit!(PolicyCancelled { vault: v.key() });
-        Ok(())
+        let vault = v.key();
+        v.record(PolicyCancelled { vault })
     }
 
     /// The agent records a decision not to trade, with a short fixed note (e.g. "hold"). It moves nothing.
     pub fn log_skip(ctx: Context<AgentOnly>, receipt_hash: [u8; 32], note: String) -> Result<()> {
         require!(note.len() <= MAX_NOTE, VaultError::NoteTooLong);
         let v = &mut ctx.accounts.vault;
-        let seq = v.next_seq()?;
-        emit!(HoldLogged { vault: v.key(), seq, receipt_hash, note });
-        Ok(())
+        let (vault, seq) = (v.key(), v.next_seq()?);
+        v.record(HoldLogged { vault, seq, receipt_hash, note })
     }
 
     /// The agent asks to sell exactly `amount_in` of the input token for at least `min_out` of the output token.
@@ -213,9 +207,8 @@ pub mod sledgit_vault {
         let (pair, threshold) = match checked {
             Ok(x) => x,
             Err(reason) => {
-                let seq = vault.next_seq()?;
-                emit!(TradeRefused { vault: vault.key(), seq, receipt_hash, reason, mint_in, mint_out, amount_in, min_out });
-                return Ok(());
+                let (key, seq) = (vault.key(), vault.next_seq()?);
+                return vault.record(TradeRefused { vault: key, seq, receipt_hash, reason, mint_in, mint_out, amount_in, min_out });
             }
         };
 
@@ -252,16 +245,20 @@ pub mod sledgit_vault {
         let got = ctx.accounts.vault_token_out.amount.checked_sub(before_out).ok_or(VaultError::Underfilled)?;
         require!(spent <= amount_in, VaultError::Overspent);
         require!(got >= threshold, VaultError::Underfilled);
+        // The vault's signature went to the venue for this call. Nothing may be left behind on its accounts.
+        let vault_key = ctx.accounts.vault.key();
+        for t in [&ctx.accounts.vault_token_in, &ctx.accounts.vault_token_out] {
+            require!(t.owner == vault_key && t.delegate == COption::None && t.close_authority == COption::None, VaultError::TokenAccountChanged);
+        }
 
         let vault = &mut ctx.accounts.vault;
         vault.usage.add(&mint_in, spent)?;
         vault.usage.trades = vault.usage.trades.checked_add(1).ok_or(VaultError::Overflow)?;
         let seq = vault.next_seq()?;
-        emit!(TradeExecuted {
-            vault: vault.key(), seq, receipt_hash, pool: pair.pool, mint_in, mint_out,
+        vault.record(TradeExecuted {
+            vault: vault_key, seq, receipt_hash, pool: pair.pool, mint_in, mint_out,
             amount_in: spent, amount_out: got, min_out, band_floor: pair.band_floor(amount_in).unwrap_or(0),
-        });
-        Ok(())
+        })
     }
 }
 
@@ -280,14 +277,25 @@ pub struct Vault {
     pub policy: Policy,
     pub pending: Option<Pending>,
     pub usage: Usage,
-    /// Token accounts opened and not yet closed; the vault can close only at 0.
-    pub open_token_accounts: u8,
+    /// Events recorded so far, and their running hash:
+    /// head = sha256(previous head, number of this event as u64 LE, the event's bytes as logged).
+    pub records: u64,
+    pub record_head: [u8; 32],
 }
 
 impl Vault {
     fn next_seq(&mut self) -> Result<u64> {
         self.seq = self.seq.checked_add(1).ok_or(VaultError::Overflow)?;
         Ok(self.seq)
+    }
+
+    /// Log an event and fold it into the running hash.
+    fn record<E: anchor_lang::Event>(&mut self, e: E) -> Result<()> {
+        let data = e.data();
+        self.records = self.records.checked_add(1).ok_or(VaultError::Overflow)?;
+        self.record_head = hashv(&[&self.record_head[..], &self.records.to_le_bytes()[..], &data[..]]).to_bytes();
+        sol_log_data(&[&data]);
+        Ok(())
     }
 }
 
@@ -326,7 +334,7 @@ pub struct OpenTokenAccount<'info> {
 pub struct CloseTokenAccount<'info> {
     #[account(mut)]
     pub owner: Signer<'info>,
-    #[account(mut, has_one = owner @ VaultError::NotOwner)]
+    #[account(has_one = owner @ VaultError::NotOwner)]
     pub vault: Box<Account<'info, Vault>>,
     #[account(mut, seeds = [TOKEN_SEED, vault.key().as_ref(), vault_token.mint.as_ref()], bump)]
     pub vault_token: Account<'info, TokenAccount>,
@@ -334,17 +342,9 @@ pub struct CloseTokenAccount<'info> {
 }
 
 #[derive(Accounts)]
-pub struct CloseVault<'info> {
-    #[account(mut)]
-    pub owner: Signer<'info>,
-    #[account(mut, has_one = owner @ VaultError::NotOwner, close = owner)]
-    pub vault: Box<Account<'info, Vault>>,
-}
-
-#[derive(Accounts)]
 pub struct Deposit<'info> {
     pub owner: Signer<'info>,
-    #[account(has_one = owner @ VaultError::NotOwner)]
+    #[account(mut, has_one = owner @ VaultError::NotOwner)]
     pub vault: Box<Account<'info, Vault>>,
     #[account(mut, token::authority = owner, token::mint = vault_token.mint)]
     pub from: Account<'info, TokenAccount>,
@@ -356,7 +356,7 @@ pub struct Deposit<'info> {
 #[derive(Accounts)]
 pub struct Withdraw<'info> {
     pub owner: Signer<'info>,
-    #[account(has_one = owner @ VaultError::NotOwner)]
+    #[account(mut, has_one = owner @ VaultError::NotOwner)]
     pub vault: Box<Account<'info, Vault>>,
     #[account(mut, seeds = [TOKEN_SEED, vault.key().as_ref(), vault_token.mint.as_ref()], bump)]
     pub vault_token: Account<'info, TokenAccount>,
@@ -437,8 +437,6 @@ pub struct RequestSwap<'info> {
 
 #[event]
 pub struct VaultCreated { pub vault: Pubkey, pub owner: Pubkey, pub agent: Pubkey, pub policy: Policy }
-#[event]
-pub struct VaultClosed { pub vault: Pubkey }
 #[event]
 pub struct Deposited { pub vault: Pubkey, pub mint: Pubkey, pub amount: u64 }
 #[event]
