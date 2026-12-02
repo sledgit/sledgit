@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { CoinGecko, CoinGeckoError, COINGECKO_API, type Fetch } from "../src/coingecko/client.js";
 import { METRICS, poolFacts } from "../src/coingecko/facts.js";
 import { checkClaim, grade, parseClaims, TOLERANCE } from "../src/coingecko/claims.js";
-import { fetchFacts } from "../src/coingecko/facts.js";
+import { fetchFacts, pairFeed } from "../src/coingecko/facts.js";
 import { buildReportCard } from "../src/coingecko/report.js";
 import { mkdtempSync, readFileSync as read } from "node:fs";
 import { tmpdir } from "node:os";
@@ -238,4 +238,37 @@ test("report card: decisions, refusals and cited figures per agent, never ranked
   const b = card.agents[1];
   assert.deepEqual([b.grounded, b.graded, b.claims_total], [null, 0, 0], "an agent that was never graded has no score, not a perfect one");
   assert.ok(!JSON.stringify(card).includes("profit") && !JSON.stringify(card).includes("pnl"));
+});
+
+// ---------- a pair other than SOL against a stablecoin ----------
+
+const WSOL_MINT = "So11111111111111111111111111111111111111112";
+
+test("pair feed: figures and the reference price come from one CoinGecko read of the pair's own pool", async () => {
+  let reads = 0, t = AS_OF;
+  const cg = { pool: async () => { reads++; return pool; }, tokenInfo: async () => info };
+  const feed = pairFeed(cg, "solana", POOL, BONK, WSOL_MINT, { now: () => t });
+  const [f, p] = await Promise.all([feed.facts(), feed.price()]);
+  assert.equal(reads, 1, "the tick asks for both; CoinGecko is read once");
+  assert.deepEqual([f.symbol, f.quote_symbol, f.quote_token], ["Bonk", "SOL", WSOL_MINT]);
+  assert.deepEqual([p.source, p.symbol, p.price], ["coingecko", "Bonk/SOL", pool.data.attributes.base_token_price_quote_token]);
+  assert.ok(Number(p.price) > 0 && Number(p.price) < 1e-6, "BONK in SOL");
+  t += 21_000;
+  await feed.facts();
+  assert.equal(reads, 2, "the next tick reads again");
+});
+
+test("pair feed: a pool for another pair is never shown under this pair's name", async () => {
+  const cg = { pool: async () => pool, tokenInfo: async () => info };
+  await assert.rejects(pairFeed(cg, "solana", POOL, WSOL_MINT, BONK).facts(), /not the vault's pair/, "base and quote the wrong way round");
+  await assert.rejects(pairFeed(cg, "solana", POOL, BONK, "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v").price(), /not the vault's pair/);
+  let fail = true;
+  const flaky = { pool: async () => { if (fail) throw new Error("CoinGecko 500 for x"); return pool; }, tokenInfo: async () => info };
+  const feed = pairFeed(flaky, "solana", POOL, BONK, WSOL_MINT);
+  await assert.rejects(feed.facts(), /500/);
+  fail = false;
+  assert.equal((await feed.facts()).pool, POOL, "a failed read is not kept");
+  const noPrice = structuredClone(pool);
+  noPrice.data.attributes.base_token_price_quote_token = null;
+  await assert.rejects(pairFeed({ pool: async () => noPrice, tokenInfo: async () => info }, "solana", POOL, BONK, WSOL_MINT).price(), /no price/);
 });

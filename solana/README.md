@@ -116,6 +116,7 @@ The first version was written on 28 November 2026. These were added on 2 Decembe
 | `programs/sledgit-vault/src/whirlpool.rs` | Orca Whirlpool pool reading and the swap CPI |
 | `programs/sledgit-vault/src/oracle.rs` | The Pyth price account reader and the price-check arithmetic (pure, unit-tested) |
 | `tests/` | LiteSVM tests on a mainnet snapshot of the Orca SOL/USDC pool (`fetch-fixtures.sh`) |
+| `tests/fetch-pool.sh` | Snapshot one more Orca pool for the local validator (for example a memecoin against SOL) |
 | `scripts/local-validator.sh` | A local validator with the program, Orca and the pool snapshot |
 | `scripts/setup-vault.mts` | Create and fund a vault for an agent key |
 | `scripts/e2e-local.mts`, `scripts/e2e-arena-local.mts` | End-to-end checks through the TypeScript client and the arena tick |

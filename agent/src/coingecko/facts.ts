@@ -16,6 +16,10 @@ export interface Facts {
   pool: string;
   token: string;
   symbol: string;
+  /** The pool's other token, and the base token's price in it (a decimal string, as CoinGecko gives it). */
+  quote_token: string;
+  quote_symbol: string;
+  price_in_quote: string;
   dex: string;
   as_of_ms: number;
   /** Only the metrics CoinGecko returned a finite number for. */
@@ -48,6 +52,7 @@ export function poolFacts(network: string, poolJson: unknown, infoJson: unknown,
   if (info.address !== undefined && info.address !== token) throw new Error("token info is for another token than the pool's base token");
   const included = Array.isArray(obj(poolJson).included) ? (obj(poolJson).included as unknown[]).map(obj) : [];
   const base = obj(included.find((i) => i.id === id("base_token"))?.attributes);
+  const quote = obj(included.find((i) => i.id === id("quote_token"))?.attributes);
   const vol = obj(a.volume_usd), chg = obj(a.price_change_percentage), tx = obj(a.transactions);
   const h1 = obj(tx.h1), h24 = obj(tx.h24);
   const holders = obj(info.holders);
@@ -78,6 +83,9 @@ export function poolFacts(network: string, poolJson: unknown, infoJson: unknown,
   return {
     network, pool, token,
     symbol: typeof base.symbol === "string" ? base.symbol : typeof info.symbol === "string" ? info.symbol : "",
+    quote_token: id("quote_token").replace(`${network}_`, ""),
+    quote_symbol: typeof quote.symbol === "string" ? quote.symbol : "",
+    price_in_quote: /^\d+(\.\d+)?$/.test(String(a.base_token_price_quote_token)) ? String(a.base_token_price_quote_token) : "",
     dex: id("dex"),
     as_of_ms: asOfMs,
     figures,
@@ -97,4 +105,32 @@ export async function fetchFacts(cg: { pool(network: string, pool: string): Prom
   const baseId = obj(obj(obj(obj(obj(poolJson).data).relationships).base_token).data).id;
   if (typeof baseId !== "string" || !baseId.startsWith(`${network}_`)) throw new Error("pool response names no base token");
   return poolFacts(network, poolJson, await cg.tokenInfo(network, baseId.slice(network.length + 1)), now());
+}
+
+/**
+ * One pool as both the figures an agent is shown and the pair's reference price, from a single read per tick (the
+ * two are fetched together and reused for `ttlMs`). The pool must be the one for `base` against `quote`: figures for
+ * another token are never shown under this pair's name.
+ */
+export function pairFeed(cg: Parameters<typeof fetchFacts>[0], network: string, pool: string, base: string, quote: string,
+  opts: { now?: () => number; ttlMs?: number } = {}): { facts: () => Promise<Facts>; price: () => Promise<{ source: string; symbol: string; price: string; fetched_at: string }> } {
+  const now = opts.now ?? Date.now;
+  let last: { at: number; facts: Promise<Facts> } | undefined;
+  const facts = () => {
+    if (!last || now() - last.at > (opts.ttlMs ?? 20_000)) {
+      const f = fetchFacts(cg, network, pool, now).then((x) => {
+        if (x.token !== base || x.quote_token !== quote) throw new Error(`CoinGecko pool ${pool} is ${x.symbol}/${x.quote_symbol}, not the vault's pair`);
+        return x;
+      });
+      last = { at: now(), facts: f };
+      f.catch(() => { if (last?.facts === f) last = undefined; });
+    }
+    return last.facts;
+  };
+  const price = async () => {
+    const f = await facts();
+    if (!f.price_in_quote || Number(f.price_in_quote) <= 0) throw new Error("CoinGecko gave no price for the pair");
+    return { source: "coingecko", symbol: `${f.symbol}/${f.quote_symbol}`, price: f.price_in_quote, fetched_at: new Date(f.as_of_ms).toISOString() };
+  };
+  return { facts, price };
 }

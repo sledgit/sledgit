@@ -14,7 +14,7 @@ import { Keypair, Pubkey } from "./tx.js";
 import { WSOL } from "./vault.js";
 import { collectVault } from "./collect.js";
 import { CoinGecko } from "../coingecko/client.js";
-import { fetchFacts } from "../coingecko/facts.js";
+import { fetchFacts, pairFeed } from "../coingecko/facts.js";
 import { writeFileSync } from "node:fs";
 
 const HERE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
@@ -32,10 +32,12 @@ export const DEFAULT_POOL: Record<keyof typeof SOLANA_NETS, string> = {
 export const SOLANA_USAGE = `sledgit solana-arena --network solana-localnet|solana-devnet --vault <address> --agent-key <keypair.json>
     [--pool <whirlpool>] [--rpc <url>] [--provider anthropic|ollama|... --model <id> | --attest tee --model <id>]
     [--prompt <file>] [--ticks N] [--interval S] [--receipts <file>] [--outcomes <file>] [--dry-run]
-    [--facts-pool <Solana mainnet pool address>]
+    [--facts-pool <Solana mainnet pool address>] [--base <mint> --quote <mint>]
   One arena tick per interval on a Solana vault. The agent key is a Solana CLI keypair file (mode 0600).
   With --facts-pool, the agent is given CoinGecko's figures for that pool (COINGECKO_API_KEY in the environment),
-  must cite the ones it relied on, and every decision is graded against them. Data provided by CoinGecko.`;
+  must cite the ones it relied on, and every decision is graded against them. Data provided by CoinGecko.
+  --base and --quote trade another pair than SOL against the stablecoin (for example a memecoin against wrapped SOL).
+  They need --pool and --facts-pool; the pair's reference price then comes from CoinGecko's figures for that pool.`;
 
 export interface SolanaDeps {
   env?: NodeJS.ProcessEnv;
@@ -70,7 +72,7 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
       provider: { type: "string", default: "anthropic" }, model: { type: "string" }, attest: { type: "string" }, prompt: { type: "string" },
       ticks: { type: "string", default: "1" }, interval: { type: "string", default: "3600" }, receipts: { type: "string" }, outcomes: { type: "string" },
       "dry-run": { type: "boolean", default: false }, harness: { type: "string" }, help: { type: "boolean", short: "h" },
-      "facts-pool": { type: "string" },
+      "facts-pool": { type: "string" }, base: { type: "string" }, quote: { type: "string" },
     },
   });
   if (o.help) { log(SOLANA_USAGE); return 0; }
@@ -83,7 +85,11 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
   const intervalS = boundedInt(o.interval!, "--interval", 30, 86_400);
 
   const base = SOLANA_NETS[o.network];
-  const net: SolanaNet = { ...base, rpc: o.rpc ?? env.SLEDGIT_SOLANA_RPC ?? base.rpc };
+  const custom = o.base !== undefined || o.quote !== undefined;
+  if (custom && !(o.base && o.quote && o.pool && o["facts-pool"])) throw new Error("--base and --quote go together and need --pool and --facts-pool");
+  const net: SolanaNet = { ...base, rpc: o.rpc ?? env.SLEDGIT_SOLANA_RPC ?? base.rpc,
+    ...(custom ? { base: new Pubkey(o.base!).toString(), quote: new Pubkey(o.quote!).toString() } : {}) };
+  if (net.base === net.quote) throw new Error("--base and --quote must differ");
   const pool = new Pubkey(o.pool ?? DEFAULT_POOL[o.network]);
   const key = loadSolanaKey(o["agent-key"]);
   const vault = (deps.makeVault ?? ((n, id, p, k) => new SolanaVault(n, id, p, k)))(net, new Pubkey(o.vault).toString(), pool, key);
@@ -96,15 +102,17 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
   // figures describe the mainnet pool named here.
   const cg = o["facts-pool"] ? (deps.makeCoinGecko ?? ((e) => new CoinGecko(e.COINGECKO_API_KEY)))(env) : undefined;
   const factsPool = o["facts-pool"];
-  const facts = cg && factsPool ? () => fetchFacts(cg, "solana", new Pubkey(factsPool).toString()) : undefined;
-  const prompt = loadPrompt(o.prompt ?? join(HERE, "prompts", facts ? "arena-solana-v2.md" : "arena-solana-v1.md"));
+  // A custom pair takes its figures and its reference price from the same CoinGecko read of its own pool.
+  const feed = cg && factsPool && custom ? pairFeed(cg, "solana", new Pubkey(factsPool).toString(), net.base, net.quote) : undefined;
+  const facts = feed ? feed.facts : cg && factsPool ? () => fetchFacts(cg, "solana", new Pubkey(factsPool).toString()) : undefined;
+  const prompt = loadPrompt(o.prompt ?? join(HERE, "prompts", feed ? "arena-solana-pair-v1.md" : facts ? "arena-solana-v2.md" : "arena-solana-v1.md"));
   const dir = join(HERE, "receipts", net.id);
   const receiptsPath = o.receipts ?? join(dir, `${vault.id}.jsonl`);
   const outcomesPath = o.outcomes ?? join(dir, `${vault.id}.outcomes.jsonl`);
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   for (let i = 0; i < ticks; i++) {
     if (i > 0) await sleep(intervalS * 1000);
-    const r = await tick({ vault, model, prompt, price: deps.price ?? solUsdt, receiptsPath, outcomesPath, dryRun: o["dry-run"],
+    const r = await tick({ vault, model, prompt, price: deps.price ?? feed?.price ?? solUsdt, receiptsPath, outcomesPath, dryRun: o["dry-run"],
       ...(o.harness ? { harness: o.harness } : {}), ...(facts ? { facts } : {}) });
     out({ tick: i + 1, network: net.id, model: model.ref, prompt_sha256: prompt.sha256, ...r, ...(r.tx ? { explorer: explorerTx(net, r.tx) } : {}) });
     if (r.stopped) { warn(`solana-arena: stopped at tick ${i + 1}: ${r.stopped}`); return 1; }
