@@ -9,7 +9,7 @@ import { boundedInt, redact } from "../config.js";
 import { makeModel, type Model } from "../models.js";
 import { nearAiModel } from "../attest/nearai.js";
 import { solUsdt, type RefPrice } from "../price.js";
-import { SolanaVault, type SolanaNet } from "./adapter.js";
+import { explorerTx, SolanaVault, type SolanaNet } from "./adapter.js";
 import { Keypair, Pubkey } from "./tx.js";
 import { WSOL } from "./vault.js";
 import { collectVault } from "./collect.js";
@@ -18,9 +18,9 @@ import { writeFileSync } from "node:fs";
 const HERE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
 export const SOLANA_NETS: Record<"solana-localnet" | "solana-devnet", Omit<SolanaNet, "rpc"> & { rpc: string }> = {
-  "solana-localnet": { id: "solana-localnet", rpc: "http://127.0.0.1:8899", base: WSOL.toString(), quote: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", explorer: "https://explorer.solana.com/tx/?cluster=custom&customUrl=http://127.0.0.1:8899&signature=" },
+  "solana-localnet": { id: "solana-localnet", rpc: "http://127.0.0.1:8899", base: WSOL.toString(), quote: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", explorer: "?cluster=custom&customUrl=http://127.0.0.1:8899" },
   // Orca's devnet SOL/devUSDC pool and its devUSDC mint.
-  "solana-devnet": { id: "solana-devnet", rpc: "https://api.devnet.solana.com", base: WSOL.toString(), quote: "BRjpCHtyQLNCo8gqRUr8jtdAj5AjPYQaoqbvcZiHok1k", explorer: "https://explorer.solana.com/tx/?cluster=devnet&signature=" },
+  "solana-devnet": { id: "solana-devnet", rpc: "https://api.devnet.solana.com", base: WSOL.toString(), quote: "BRjpCHtyQLNCo8gqRUr8jtdAj5AjPYQaoqbvcZiHok1k", explorer: "?cluster=devnet" },
 };
 export const DEFAULT_POOL: Record<keyof typeof SOLANA_NETS, string> = {
   "solana-localnet": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
@@ -94,7 +94,7 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
     if (i > 0) await sleep(intervalS * 1000);
     const r = await tick({ vault, model, prompt, price: deps.price ?? solUsdt, receiptsPath, outcomesPath, dryRun: o["dry-run"],
       ...(o.harness ? { harness: o.harness } : {}) });
-    out({ tick: i + 1, network: net.id, model: model.ref, prompt_sha256: prompt.sha256, ...r, ...(r.tx ? { explorer: net.explorer + r.tx } : {}) });
+    out({ tick: i + 1, network: net.id, model: model.ref, prompt_sha256: prompt.sha256, ...r, ...(r.tx ? { explorer: explorerTx(net, r.tx) } : {}) });
     if (r.stopped) { warn(`solana-arena: stopped at tick ${i + 1}: ${r.stopped}`); return 1; }
   }
   return 0;

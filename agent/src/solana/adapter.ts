@@ -12,6 +12,8 @@ export const GENESIS: Record<string, string> = {
 };
 
 export interface SolanaNet { id: "solana-devnet" | "solana-mainnet" | "solana-localnet"; rpc: string; base: string; quote: string; explorer: string }
+/** A transaction's page on the explorer: `explorer` holds the cluster query (e.g. `?cluster=devnet`). */
+export const explorerTx = (net: SolanaNet, signature: string) => `https://explorer.solana.com/tx/${signature}${net.explorer}`;
 
 const REFUSAL_MAP: Record<V.Refusal, RefusalCode> = {
   frozen: "frozen", unknown_pair: "pair_not_allowed", trade_cap: "trade_cap", day_cap: "daily_cap",
