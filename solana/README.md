@@ -47,9 +47,6 @@ A fixed band cannot follow the market, so a pair can also be checked against Pyt
 - A pair with `max_dev_bps = 0` has no price check. That is the only choice for a token Pyth does not price, and
   for such a token the caps are the protection: an agent that is wrong or fooled can lose up to the day's cap.
 
-| `oracle.rs` | The Pyth price account reader and the floor arithmetic (pure, unit-tested) |
-|---|---|
-
 ## A record that shows when something is missing
 
 Solana cuts a transaction's log off after 10 KB, so a log alone does not prove that it holds every event. The vault
@@ -83,6 +80,7 @@ The first version was written on 28 November 2026. These were added on 2 Decembe
 | `programs/sledgit-vault/src/lib.rs` | Instructions, accounts, events |
 | `programs/sledgit-vault/src/policy.rs` | Policy rules and usage accounting (pure, unit-tested) |
 | `programs/sledgit-vault/src/whirlpool.rs` | Orca Whirlpool pool reading and the swap CPI |
+| `programs/sledgit-vault/src/oracle.rs` | The Pyth price account reader and the price-check arithmetic (pure, unit-tested) |
 | `tests/` | LiteSVM tests on a mainnet snapshot of the Orca SOL/USDC pool (`fetch-fixtures.sh`) |
 | `scripts/local-validator.sh` | A local validator with the program, Orca and the pool snapshot |
 | `scripts/setup-vault.mts` | Create and fund a vault for an agent key |
