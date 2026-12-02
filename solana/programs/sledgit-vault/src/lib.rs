@@ -17,11 +17,12 @@ use solana_sha256_hasher::hashv;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, Transfer};
 
 pub mod error;
+pub mod oracle;
 pub mod policy;
 pub mod whirlpool;
 
 use error::VaultError;
-pub use policy::{Pair, Policy, Refusal, TokenLimit, Usage, HOUR_S, TIMELOCK_S};
+pub use policy::{Pair, Policy, PriceFeed, Refusal, TokenLimit, Usage, HOUR_S, TIMELOCK_S};
 
 declare_id!("AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2");
 
@@ -204,7 +205,17 @@ pub mod sledgit_vault {
         let vault = &mut ctx.accounts.vault;
         vault.usage.roll_to(now.div_euclid(HOUR_S));
         let checked = policy::check_request(&vault.policy, &vault.usage, vault.frozen, &mint_in, &mint_out, amount_in, min_out);
-        let (pair, threshold) = match checked {
+        // For a pair with a price check, the fill must also be within the policy's distance of the Pyth prices.
+        let checked = match checked {
+            Ok((pair, threshold)) if pair.max_dev_bps > 0 => match oracle_floor(&ctx.accounts, &pair, amount_in, now)? {
+                Ok(floor) => Ok((pair, threshold.max(floor), floor)),
+                Err(reason) => Err(reason),
+            },
+            Ok((pair, threshold)) => Ok((pair, threshold, 0)),
+            Err(reason) => Err(reason),
+        };
+        let vault = &mut ctx.accounts.vault;
+        let (pair, threshold, oracle_floor) = match checked {
             Ok(x) => x,
             Err(reason) => {
                 let (key, seq) = (vault.key(), vault.next_seq()?);
@@ -257,9 +268,22 @@ pub mod sledgit_vault {
         let seq = vault.next_seq()?;
         vault.record(TradeExecuted {
             vault: vault_key, seq, receipt_hash, pool: pair.pool, mint_in, mint_out,
-            amount_in: spent, amount_out: got, min_out, band_floor: pair.band_floor(amount_in).unwrap_or(0),
+            amount_in: spent, amount_out: got, min_out, band_floor: pair.band_floor(amount_in).unwrap_or(0), oracle_floor,
         })
     }
+}
+
+/// The least output Pyth's prices allow for this request, or the reason the prices cannot be used.
+fn oracle_floor(a: &RequestSwap, pair: &Pair, amount_in: u64, now: i64) -> Result<core::result::Result<u64, Refusal>> {
+    let policy = &a.vault.policy;
+    let feed_in = policy.feed(&pair.mint_in).ok_or(VaultError::BadPolicy)?;
+    let feed_out = policy.feed(&pair.mint_out).ok_or(VaultError::BadPolicy)?;
+    let p_in = oracle::read(a.price_in.as_ref().ok_or(VaultError::BadPriceAccount)?, feed_in)?;
+    let p_out = oracle::read(a.price_out.as_ref().ok_or(VaultError::BadPriceAccount)?, feed_out)?;
+    for p in [&p_in, &p_out] {
+        if let Err(reason) = oracle::usable(p, now, policy.oracle_max_age_s, policy.oracle_max_conf_bps) { return Ok(Err(reason)); }
+    }
+    Ok(oracle::floor(amount_in, &p_in, a.mint_in.decimals, &p_out, a.mint_out.decimals, pair.max_dev_bps))
 }
 
 #[account]
@@ -433,6 +457,16 @@ pub struct RequestSwap<'info> {
     #[account(address = whirlpool::WHIRLPOOL_PROGRAM)]
     pub whirlpool_program: UncheckedAccount<'info>,
     pub token_program: Program<'info, Token>,
+    /// The two mints, for their decimals.
+    #[account(address = vault_token_in.mint @ VaultError::BadTokenAccount)]
+    pub mint_in: Box<Account<'info, Mint>>,
+    #[account(address = vault_token_out.mint @ VaultError::BadTokenAccount)]
+    pub mint_out: Box<Account<'info, Mint>>,
+    /// CHECK: the input token's Pyth price account; address, owner and contents checked in `oracle::read`.
+    /// Only needed for a pair with a price check.
+    pub price_in: Option<UncheckedAccount<'info>>,
+    /// CHECK: the output token's Pyth price account, checked the same way.
+    pub price_out: Option<UncheckedAccount<'info>>,
 }
 
 #[event]
@@ -468,4 +502,6 @@ pub struct TradeRefused {
 pub struct TradeExecuted {
     pub vault: Pubkey, pub seq: u64, pub receipt_hash: [u8; 32], pub pool: Pubkey, pub mint_in: Pubkey, pub mint_out: Pubkey,
     pub amount_in: u64, pub amount_out: u64, pub min_out: u64, pub band_floor: u64,
+    /// The least output the Pyth prices allowed (0 when the pair has no price check).
+    pub oracle_floor: u64,
 }

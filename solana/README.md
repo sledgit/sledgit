@@ -16,8 +16,9 @@ deposit real funds.**
   - per-token cap per trade, and a rolling 24-hour cap (hourly buckets)
   - trades per clock hour
   - an owner-set price band per direction
+  - for pairs that set one, a price check against Pyth (below)
 - **Venue:** the Orca Whirlpool the policy fixes for that pair. The vault measures what it received from its own
-  balances and requires at least `max(band floor, agent's min_out)`.
+  balances and requires at least `max(band floor, price-check floor, agent's min_out)`.
 - **Refusals are events, not errors**, so every decision is on chain: a trade, a refusal, or a hold
   (`log_skip`, with a note of at most 280 bytes). A swap that fails at the venue reverts everything. The runner then
   records the decision as a hold with the note `failed:swap`.
@@ -32,6 +33,22 @@ deposit real funds.**
   - Readers attribute log lines to the executing program.
 
 On mainnet the program is meant to be deployed without an upgrade authority, so its code cannot change.
+
+## The price check
+
+A fixed band cannot follow the market, so a pair can also be checked against Pyth's prices:
+
+- The policy gives each token a price account of Pyth's receiver program and the feed id it must carry. The agent
+  cannot pass another account: the address, the owning program, full verification and the feed id are all checked.
+- The policy sets how far below the two prices a fill may land (`max_dev_bps` per pair), the oldest price accepted
+  (`oracle_max_age_s`) and the widest confidence interval accepted (`oracle_max_conf_bps`).
+- A price that is too old, too uncertain or not positive is a recorded refusal (`oracle_stale`, `oracle_conf`,
+  `oracle_price`). A fill below the floor reverts, like a fill below the band.
+- A pair with `max_dev_bps = 0` has no price check. That is the only choice for a token Pyth does not price, and
+  for such a token the caps are the protection: an agent that is wrong or fooled can lose up to the day's cap.
+
+| `oracle.rs` | The Pyth price account reader and the floor arithmetic (pure, unit-tested) |
+|---|---|
 
 ## A record that shows when something is missing
 
@@ -57,6 +74,7 @@ The first version was written on 28 November 2026. These were added on 2 Decembe
 | Token-account check after each swap | The vault signs the venue's call, so nothing may be left on its accounts |
 | `close_vault` removed | A closed vault could be created again at the same address with its numbering reset |
 | `agent_can_freeze` in the policy, off unless set | An agent that could always freeze could stop trading for the owner |
+| Price check against Pyth, per pair | A fixed band goes stale as the market moves |
 
 ## Layout
 

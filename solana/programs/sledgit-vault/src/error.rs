@@ -44,4 +44,6 @@ pub enum VaultError {
     Overflow,
     #[msg("a vault token account came back from the venue with a new owner, delegate or close authority")]
     TokenAccountChanged,
+    #[msg("price account is missing, or is not the policy's fully verified Pyth price for this token")]
+    BadPriceAccount,
 }

@@ -11,18 +11,35 @@ export const WSOL = new Pubkey("So11111111111111111111111111111111111111112");
 const enc = new TextEncoder();
 const disc = (prefix: string, name: string) => sha256(enc.encode(`${prefix}:${name}`)).slice(0, 8);
 
-export interface TokenLimit { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint }
-export interface Pair { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint }
-export interface Policy { tokens: TokenLimit[]; pairs: Pair[]; maxTradesPerHour: number; agentCanFreeze: boolean }
+/** Where a token's USD price is read: one account of Pyth's receiver program and the feed it must carry (32 bytes). */
+export interface PriceFeed { account: Pubkey; feedId: Uint8Array }
+export interface TokenLimit { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint; priceFeed: PriceFeed | null }
+/** `maxDevBps`: how far below the two tokens' Pyth prices a fill may land (0 = no price check for this pair). */
+export interface Pair { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint; maxDevBps: number }
+export interface Policy {
+  tokens: TokenLimit[]; pairs: Pair[]; maxTradesPerHour: number; agentCanFreeze: boolean;
+  /** For pairs with a price check: oldest price accepted (seconds) and widest confidence accepted (bps of the price). */
+  oracleMaxAgeS: number; oracleMaxConfBps: number;
+}
+export const PYTH_RECEIVER = new Pubkey("rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ");
+
+const u16le = (n: number) => { if (!Number.isInteger(n) || n < 0 || n > 0xffff) throw new Error(`not a u16: ${n}`); return Uint8Array.of(n & 0xff, n >> 8); };
+function encodeFeed(f: PriceFeed | null): Uint8Array {
+  if (!f) return u8(0);
+  if (f.feedId.length !== 32) throw new Error("feed id must be 32 bytes");
+  return concat(u8(1), f.account.bytes, f.feedId);
+}
 
 export function encodePolicy(p: Policy): Uint8Array {
   return concat(
     u32le(p.tokens.length),
-    ...p.tokens.map((t) => concat(t.mint.bytes, u64le(t.maxPerTrade), u64le(t.maxPerDay), u64le(t.depositCap))),
+    ...p.tokens.map((t) => concat(t.mint.bytes, u64le(t.maxPerTrade), u64le(t.maxPerDay), u64le(t.depositCap), encodeFeed(t.priceFeed))),
     u32le(p.pairs.length),
-    ...p.pairs.map((x) => concat(x.mintIn.bytes, x.mintOut.bytes, x.pool.bytes, u64le(x.minPriceNum), u64le(x.minPriceDen))),
+    ...p.pairs.map((x) => concat(x.mintIn.bytes, x.mintOut.bytes, x.pool.bytes, u64le(x.minPriceNum), u64le(x.minPriceDen), u16le(x.maxDevBps))),
     u8(p.maxTradesPerHour),
     u8(p.agentCanFreeze ? 1 : 0),
+    u16le(p.oracleMaxAgeS),
+    u16le(p.oracleMaxConfBps),
   );
 }
 
@@ -127,6 +144,8 @@ export const oracleAddress = (pool: Pubkey) => findProgramAddress([enc.encode("o
 export function requestSwap(o: {
   agent: Pubkey; vault: Pubkey; pool: Pubkey; poolState: PoolState; mintIn: Pubkey; mintOut: Pubkey;
   amountIn: bigint; minOut: bigint; receiptHash: Uint8Array;
+  /** The two tokens' Pyth price accounts from the policy, for a pair with a price check. */
+  priceIn?: Pubkey; priceOut?: Pubkey;
 }): Instruction {
   const aToB = o.poolState.mintA.equals(o.mintIn);
   if (!aToB && !o.poolState.mintB.equals(o.mintIn)) throw new Error("pool does not hold the input mint");
@@ -134,16 +153,18 @@ export function requestSwap(o: {
   return ix("request_swap", [
     r(o.agent, true), w(o.vault), w(vaultTokenAddress(o.vault, o.mintIn)), w(vaultTokenAddress(o.vault, o.mintOut)),
     w(o.pool), w(o.poolState.vaultA), w(o.poolState.vaultB), w(t[0]), w(t[1]), w(t[2]), w(oracleAddress(o.pool)),
-    r(WHIRLPOOL_PROGRAM), r(TOKEN_PROGRAM),
+    r(WHIRLPOOL_PROGRAM), r(TOKEN_PROGRAM), r(o.mintIn), r(o.mintOut),
+    // An optional account that is left out is passed as the program's own id.
+    r(o.priceIn ?? PROGRAM_ID), r(o.priceOut ?? PROGRAM_ID),
   ], concat(u64le(o.amountIn), u64le(o.minOut), hash32(o.receiptHash)));
 }
 
 // ---------- events ----------
 
-export const REFUSALS = ["frozen", "unknown_pair", "trade_cap", "day_cap", "rate_limit", "band", "zero_amount"] as const;
+export const REFUSALS = ["frozen", "unknown_pair", "trade_cap", "day_cap", "rate_limit", "band", "zero_amount", "oracle_stale", "oracle_conf", "oracle_price"] as const;
 
 export type VaultEvent =
-  | { event: "trade"; seq: bigint; receiptHash: string; pool: string; mintIn: string; mintOut: string; amountIn: bigint; amountOut: bigint; minOut: bigint; bandFloor: bigint }
+  | { event: "trade"; seq: bigint; receiptHash: string; pool: string; mintIn: string; mintOut: string; amountIn: bigint; amountOut: bigint; minOut: bigint; bandFloor: bigint; oracleFloor: bigint }
   | { event: "refused"; seq: bigint; receiptHash: string; reason: (typeof REFUSALS)[number]; mintIn: string; mintOut: string; amountIn: bigint; minOut: bigint }
   | { event: "skip"; seq: bigint; receiptHash: string; note: string }
   | { event: "init"; owner: string; agent: string; policy: Policy }
@@ -164,13 +185,14 @@ class Reader {
   i64() { return new DataView(this.bytes(8).buffer).getBigInt64(0, true); }
   u8() { return this.bytes(1)[0]; }
   u32() { return new DataView(this.bytes(4).buffer).getUint32(0, true); }
+  u16() { return new DataView(this.bytes(2).buffer).getUint16(0, true); }
   str() { return new TextDecoder("utf-8", { fatal: true }).decode(this.bytes(this.u32())); }
 }
 
 const EVENTS: [Uint8Array, (r: Reader) => VaultEvent][] = [
   [disc("event", "TradeExecuted"), (r) => {
     r.key(); const seq = r.u64(); const receiptHash = r.hex32(); const pool = r.key(); const mintIn = r.key(); const mintOut = r.key();
-    return { event: "trade", seq, receiptHash, pool, mintIn, mintOut, amountIn: r.u64(), amountOut: r.u64(), minOut: r.u64(), bandFloor: r.u64() };
+    return { event: "trade", seq, receiptHash, pool, mintIn, mintOut, amountIn: r.u64(), amountOut: r.u64(), minOut: r.u64(), bandFloor: r.u64(), oracleFloor: r.u64() };
   }],
   [disc("event", "TradeRefused"), (r) => {
     r.key(); const seq = r.u64(); const receiptHash = r.hex32(); const code = r.u8();
@@ -238,9 +260,10 @@ const MAX_TOKENS = 4;
 const WINDOW_HOURS = 24;
 
 function readPolicy(r: Reader): Policy {
-  const tokens = Array.from({ length: r.u32() }, () => ({ mint: new Pubkey(r.bytes(32)), maxPerTrade: r.u64(), maxPerDay: r.u64(), depositCap: r.u64() }));
-  const pairs = Array.from({ length: r.u32() }, () => ({ mintIn: new Pubkey(r.bytes(32)), mintOut: new Pubkey(r.bytes(32)), pool: new Pubkey(r.bytes(32)), minPriceNum: r.u64(), minPriceDen: r.u64() }));
-  return { tokens, pairs, maxTradesPerHour: r.u8(), agentCanFreeze: r.u8() === 1 };
+  const tokens = Array.from({ length: r.u32() }, () => ({ mint: new Pubkey(r.bytes(32)), maxPerTrade: r.u64(), maxPerDay: r.u64(), depositCap: r.u64(),
+    priceFeed: r.u8() === 1 ? { account: new Pubkey(r.bytes(32)), feedId: r.bytes(32) } : null }));
+  const pairs = Array.from({ length: r.u32() }, () => ({ mintIn: new Pubkey(r.bytes(32)), mintOut: new Pubkey(r.bytes(32)), pool: new Pubkey(r.bytes(32)), minPriceNum: r.u64(), minPriceDen: r.u64(), maxDevBps: r.u16() }));
+  return { tokens, pairs, maxTradesPerHour: r.u8(), agentCanFreeze: r.u8() === 1, oracleMaxAgeS: r.u16(), oracleMaxConfBps: r.u16() };
 }
 
 export function parseVault(data: Uint8Array): VaultState {
@@ -279,7 +302,10 @@ export function rolledUsage(u: UsageState, nowHour: bigint): { trades: number; s
 
 export type Refusal = (typeof REFUSALS)[number];
 
-/** The program's own checks (policy::check_request), run locally: a refusal here would be a refusal on chain. */
+/**
+ * The program's own checks (policy::check_request), run locally: a refusal here would be a refusal on chain.
+ * The Pyth price check is not repeated here: only the program reads the price accounts.
+ */
 export function checkRequest(v: VaultState, nowHour: bigint, mintIn: Pubkey, mintOut: Pubkey, amountIn: bigint, minOut: bigint):
   { ok: true; pair: Pair; threshold: bigint; bandFloor: bigint } | { ok: false; reason: Refusal } {
   if (v.frozen) return { ok: false, reason: "frozen" };

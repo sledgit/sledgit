@@ -62,15 +62,17 @@ const lo = BigInt(Math.floor(px * 0.9 * 1e6)); // band: within 10% of the pool's
 const hi = BigInt(Math.ceil(px * 1.1 * 1e6));
 const policy: V.Policy = {
   tokens: [
-    { mint: V.WSOL, maxPerTrade: 2n * SOL, maxPerDay: 5n * SOL, depositCap: 10n * SOL },
-    { mint: USDC, maxPerTrade: 200n * USD, maxPerDay: 500n * USD, depositCap: 1_000n * USD },
+    { mint: V.WSOL, maxPerTrade: 2n * SOL, maxPerDay: 5n * SOL, depositCap: 10n * SOL, priceFeed: null },
+    { mint: USDC, maxPerTrade: 200n * USD, maxPerDay: 500n * USD, depositCap: 1_000n * USD, priceFeed: null },
   ],
   pairs: [
-    { mintIn: V.WSOL, mintOut: USDC, pool: POOL, minPriceNum: lo, minPriceDen: SOL },     // micro-USDC per lamport
-    { mintIn: USDC, mintOut: V.WSOL, pool: POOL, minPriceNum: SOL * USD, minPriceDen: hi * USD }, // lamports per micro-USDC
+    { mintIn: V.WSOL, mintOut: USDC, pool: POOL, minPriceNum: lo, minPriceDen: SOL, maxDevBps: 0 },     // micro-USDC per lamport
+    { mintIn: USDC, mintOut: V.WSOL, pool: POOL, minPriceNum: SOL * USD, minPriceDen: hi * USD, maxDevBps: 0 }, // lamports per micro-USDC
   ],
   maxTradesPerHour: 3,
   agentCanFreeze: false,
+  oracleMaxAgeS: 0,
+  oracleMaxConfBps: 0,
 };
 
 const vault = V.vaultAddress(owner.publicKey, 1n);

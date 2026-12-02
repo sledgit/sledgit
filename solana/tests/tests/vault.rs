@@ -40,11 +40,13 @@ fn disc(prefix: &str, name: &str) -> [u8; 8] {
 
 // ---------- borsh mirrors of the program's types ----------
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
-struct TokenLimit { mint: [u8; 32], max_per_trade: u64, max_per_day: u64, deposit_cap: u64 }
+struct PriceFeed { account: [u8; 32], feed_id: [u8; 32] }
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
-struct Pair { mint_in: [u8; 32], mint_out: [u8; 32], pool: [u8; 32], min_price_num: u64, min_price_den: u64 }
+struct TokenLimit { mint: [u8; 32], max_per_trade: u64, max_per_day: u64, deposit_cap: u64, price_feed: Option<PriceFeed> }
 #[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
-struct Policy { tokens: Vec<TokenLimit>, pairs: Vec<Pair>, max_trades_per_hour: u8, agent_can_freeze: bool }
+struct Pair { mint_in: [u8; 32], mint_out: [u8; 32], pool: [u8; 32], min_price_num: u64, min_price_den: u64, max_dev_bps: u16 }
+#[derive(BorshSerialize, BorshDeserialize, Clone, Debug, PartialEq)]
+struct Policy { tokens: Vec<TokenLimit>, pairs: Vec<Pair>, max_trades_per_hour: u8, agent_can_freeze: bool, oracle_max_age_s: u16, oracle_max_conf_bps: u16 }
 #[derive(BorshDeserialize, Debug)]
 struct Usage { _hour: i64, _mints: [[u8; 32]; 4], _spent: [[u64; 24]; 4], _trades: u32 }
 /// The vault account after its 8-byte discriminator.
@@ -57,7 +59,7 @@ struct VaultState {
 #[derive(BorshDeserialize, Debug)]
 struct Traded {
     vault: [u8; 32], seq: u64, receipt_hash: [u8; 32], pool: [u8; 32], mint_in: [u8; 32], mint_out: [u8; 32],
-    amount_in: u64, amount_out: u64, min_out: u64, band_floor: u64,
+    amount_in: u64, amount_out: u64, min_out: u64, band_floor: u64, oracle_floor: u64,
 }
 #[derive(BorshDeserialize, Debug)]
 struct Refused {
@@ -73,22 +75,30 @@ const UNKNOWN_PAIR: u8 = 1;
 const TRADE_CAP: u8 = 2;
 const DAY_CAP: u8 = 3;
 const RATE_LIMIT: u8 = 4;
+const ORACLE_STALE: u8 = 7;
+const ORACLE_CONF: u8 = 8;
+const ORACLE_PRICE: u8 = 9;
+const PYTH_RECEIVER: &str = "rec5EKMGg6MxZYaMdyBfgwp4d5rB9T1VQH5pJv5LtFJ";
+const SOL_FEED: [u8; 32] = [0xef; 32];
+const USDC_FEED: [u8; 32] = [0xea; 32];
 
 fn policy() -> Policy {
     let (sol, usdc, pool) = (a(WSOL).to_bytes(), a(USDC).to_bytes(), a(POOL).to_bytes());
     Policy {
         tokens: vec![
-            TokenLimit { mint: sol, max_per_trade: 2 * SOL, max_per_day: 5 * SOL, deposit_cap: 20 * SOL },
-            TokenLimit { mint: usdc, max_per_trade: 200 * USD, max_per_day: 500 * USD, deposit_cap: 1_000 * USD },
+            TokenLimit { mint: sol, max_per_trade: 2 * SOL, max_per_day: 5 * SOL, deposit_cap: 20 * SOL, price_feed: None },
+            TokenLimit { mint: usdc, max_per_trade: 200 * USD, max_per_day: 500 * USD, deposit_cap: 1_000 * USD, price_feed: None },
         ],
         pairs: vec![
             // sell SOL for at least 60 USDC per SOL: micro-USDC per lamport = 60e6 / 1e9 = 6/100
-            Pair { mint_in: sol, mint_out: usdc, pool, min_price_num: 6, min_price_den: 100 },
+            Pair { mint_in: sol, mint_out: usdc, pool, min_price_num: 6, min_price_den: 100, max_dev_bps: 0 },
             // buy SOL at no worse than 80 USDC per SOL: lamports per micro-USDC = 1e9 / 80e6 = 25/2
-            Pair { mint_in: usdc, mint_out: sol, pool, min_price_num: 25, min_price_den: 2 },
+            Pair { mint_in: usdc, mint_out: sol, pool, min_price_num: 25, min_price_den: 2, max_dev_bps: 0 },
         ],
         max_trades_per_hour: 2,
         agent_can_freeze: false,
+        oracle_max_age_s: 0,
+        oracle_max_conf_bps: 0,
     }
 }
 
@@ -101,6 +111,8 @@ struct Env {
     vault_usdc: Address,
     owner_sol: Address,
     owner_usdc: Address,
+    /// Price accounts passed with each swap: (SOL's, USDC's). None passes none.
+    prices: Option<(Address, Address)>,
 }
 
 fn load_fixture(svm: &mut LiteSVM, key: &str) {
@@ -250,7 +262,7 @@ fn setup_with(policy: Policy) -> Env {
     let (owner_sol, owner_usdc) = (Address::new_unique(), Address::new_unique());
     token_account(&mut svm, owner_sol, a(WSOL), owner.pubkey(), 30 * SOL);
     token_account(&mut svm, owner_usdc, a(USDC), owner.pubkey(), 0);
-    let mut e = Env { svm, owner, agent, vault, vault_sol: opened[0], vault_usdc: opened[1], owner_sol, owner_usdc };
+    let mut e = Env { svm, owner, agent, vault, vault_sol: opened[0], vault_usdc: opened[1], owner_sol, owner_usdc, prices: None };
     let (os, vs) = (e.owner_sol, e.vault_sol);
     deposit(&mut e, os, vs, 10 * SOL).expect("deposit");
     e
@@ -284,7 +296,40 @@ fn swap_ix(e: &Env, signer: &Address, sell_sol: bool, amount_in: u64, min_out: u
         AccountMeta::new(pool, false), AccountMeta::new(a(POOL_VAULT_A), false), AccountMeta::new(a(POOL_VAULT_B), false),
         AccountMeta::new(t[0], false), AccountMeta::new(t[1], false), AccountMeta::new(t[2], false), AccountMeta::new(oracle, false),
         AccountMeta::new_readonly(a(WHIRLPOOL), false), AccountMeta::new_readonly(a(TOKEN_PROGRAM), false),
+        AccountMeta::new_readonly(a(if sell_sol { WSOL } else { USDC }), false), AccountMeta::new_readonly(a(if sell_sol { USDC } else { WSOL }), false),
+        // An optional account that is left out is passed as the program's own id.
+        AccountMeta::new_readonly(e.prices.map_or(a(PROGRAM), |(s, u)| if sell_sol { s } else { u }), false),
+        AccountMeta::new_readonly(e.prices.map_or(a(PROGRAM), |(s, u)| if sell_sol { u } else { s }), false),
     ])
+}
+
+/// A Pyth `PriceUpdateV2` account as the receiver program writes it (134 bytes).
+fn price_account(svm: &mut LiteSVM, key: Address, owner: &str, full: bool, feed: [u8; 32], price: i64, conf: u64, exponent: i32, publish_time: i64) {
+    let mut d = vec![0u8; 134];
+    d[..8].copy_from_slice(&disc("account", "PriceUpdateV2"));
+    d[40] = full as u8;
+    d[41..73].copy_from_slice(&feed);
+    d[73..81].copy_from_slice(&price.to_le_bytes());
+    d[81..89].copy_from_slice(&conf.to_le_bytes());
+    d[89..93].copy_from_slice(&exponent.to_le_bytes());
+    d[93..101].copy_from_slice(&publish_time.to_le_bytes());
+    svm.set_account(key, Account { lamports: svm.minimum_balance_for_rent_exemption(134), data: d, owner: a(owner), executable: false, rent_epoch: 0 }).unwrap();
+}
+
+/// A vault whose two pairs must fill within 1% of the Pyth prices, with SOL at `sol_price` (8 decimals) and USDC at 1.
+fn setup_priced(sol_price: i64) -> (Env, Address, Address) {
+    let (ps, pu) = (Address::new_unique(), Address::new_unique());
+    let mut p = policy();
+    p.tokens[0].price_feed = Some(PriceFeed { account: ps.to_bytes(), feed_id: SOL_FEED });
+    p.tokens[1].price_feed = Some(PriceFeed { account: pu.to_bytes(), feed_id: USDC_FEED });
+    for pair in p.pairs.iter_mut() { pair.max_dev_bps = 100; }
+    p.oracle_max_age_s = 60;
+    p.oracle_max_conf_bps = 100;
+    let mut e = setup_with(p);
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, true, SOL_FEED, sol_price, sol_price as u64 / 1_000, -8, T0);
+    price_account(&mut e.svm, pu, PYTH_RECEIVER, true, USDC_FEED, 100_000_000, 10_000, -8, T0);
+    e.prices = Some((ps, pu));
+    (e, ps, pu)
 }
 
 fn swap(e: &mut Env, sell_sol: bool, amount_in: u64, min_out: u64, receipt: [u8; 32]) -> Result<Vec<String>, String> {
@@ -312,6 +357,8 @@ fn sells_and_buys_on_the_real_pool() {
     assert_eq!(balance(&e.svm, &e.vault_usdc), t.amount_out);
     let cu: u64 = logs.iter().filter(|l| l.starts_with(&format!("Program {PROGRAM} consumed"))).filter_map(|l| l.split_whitespace().nth(3)?.parse().ok()).next().unwrap();
     assert!(cu < 200_000, "request_swap fits the default compute budget ({cu})");
+    // The agent's client tests read this transaction's log: SLEDGIT_WRITE_FIXTURE=<file> records it again.
+    if let Ok(path) = std::env::var("SLEDGIT_WRITE_FIXTURE") { fs::write(path, serde_json::to_string_pretty(&logs).unwrap() + "\n").unwrap(); }
     println!("sold 1 SOL for {px} USDC, {cu} compute units");
     if let Ok(path) = std::env::var("SLEDGIT_WRITE_LOGS") { fs::write(path, serde_json::to_string_pretty(&logs).unwrap()).unwrap(); }
 
@@ -592,4 +639,91 @@ fn a_swap_fails_if_a_vault_token_account_carries_a_delegate_or_close_authority()
         assert!(err.contains("TokenAccountChanged"), "{err}");
         assert_eq!(balance(&e.svm, &e.vault_sol), 10 * SOL, "nothing moved");
     }
+}
+
+// ---------- the price check (the snapshot pool trades at about 70.90 USDC per SOL) ----------
+
+#[test]
+fn a_fill_within_the_price_check_trades_and_the_event_carries_the_floor() {
+    let (mut e, _, _) = setup_priced(7_090_000_000);
+    let logs = swap(&mut e, true, SOL, 0, [1; 32]).unwrap();
+    let t = &events::<Traded>(&logs, "TradeExecuted")[0];
+    assert_eq!(t.oracle_floor, 70_191_000, "1 SOL at 70.90, less 1%");
+    assert!(t.amount_out >= t.oracle_floor && t.oracle_floor > t.band_floor);
+    set_time(&mut e.svm, T0 + 1);
+    let logs = swap(&mut e, false, 50 * USD, 0, [2; 32]).unwrap();
+    let t = &events::<Traded>(&logs, "TradeExecuted")[0];
+    assert_eq!(t.oracle_floor, (50 * 1_000_000_000u64 * 100 / 7_090) * 9_900 / 10_000, "50 USDC at 70.90, less 1%");
+    assert!(t.amount_out >= t.oracle_floor);
+}
+
+#[test]
+fn a_fill_worse_than_the_price_check_reverts_but_a_better_one_trades() {
+    // Pyth says 75: the pool pays about 5.5% less than that for SOL, which is outside 1%.
+    let (mut e, _, _) = setup_priced(7_500_000_000);
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).is_err(), "selling SOL below the price check fails");
+    assert_eq!((balance(&e.svm, &e.vault_sol), balance(&e.svm, &e.vault_usdc)), (10 * SOL, 0), "nothing moved");
+    assert_eq!(vault_state(&e).seq, 0);
+    // The same pool is cheap for a buyer, so buying SOL is inside the check. Fund USDC from a 70.90 vault first.
+    let (mut e, ps, pu) = setup_priced(7_090_000_000);
+    swap(&mut e, true, SOL, 0, [1; 32]).unwrap();
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, true, SOL_FEED, 7_500_000_000, 7_500_000, -8, T0 + 1);
+    set_time(&mut e.svm, T0 + 1);
+    swap(&mut e, false, 50 * USD, 0, [2; 32]).expect("buying SOL under the Pyth price trades");
+    // And at 66, buying is the side that fails.
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, true, SOL_FEED, 6_600_000_000, 6_600_000, -8, T0 + 3_600);
+    price_account(&mut e.svm, pu, PYTH_RECEIVER, true, USDC_FEED, 100_000_000, 10_000, -8, T0 + 3_600);
+    set_time(&mut e.svm, T0 + 3_600);
+    let before = (balance(&e.svm, &e.vault_sol), balance(&e.svm, &e.vault_usdc));
+    assert!(swap(&mut e, false, 10 * USD, 0, [3; 32]).is_err(), "buying SOL above the price check fails");
+    assert_eq!((balance(&e.svm, &e.vault_sol), balance(&e.svm, &e.vault_usdc)), before);
+}
+
+#[test]
+fn an_old_wide_or_negative_price_is_a_recorded_refusal() {
+    let (mut e, ps, pu) = setup_priced(7_090_000_000);
+    set_time(&mut e.svm, T0 + 61);
+    let logs = swap(&mut e, true, SOL, 0, [1; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, ORACLE_STALE);
+    // Only the output token's price is old.
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, true, SOL_FEED, 7_090_000_000, 7_090_000, -8, T0 + 61);
+    let logs = swap(&mut e, true, SOL, 0, [2; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, ORACLE_STALE);
+    price_account(&mut e.svm, pu, PYTH_RECEIVER, true, USDC_FEED, 100_000_000, 1_000_001, -8, T0 + 61);
+    let logs = swap(&mut e, true, SOL, 0, [3; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, ORACLE_CONF, "confidence just over 1%");
+    price_account(&mut e.svm, pu, PYTH_RECEIVER, true, USDC_FEED, -100_000_000, 0, -8, T0 + 61);
+    let logs = swap(&mut e, true, SOL, 0, [4; 32]).unwrap();
+    assert_eq!(events::<Refused>(&logs, "TradeRefused")[0].reason, ORACLE_PRICE);
+    assert_eq!((balance(&e.svm, &e.vault_sol), vault_state(&e).seq), (10 * SOL, 4), "four refusals, nothing moved");
+}
+
+#[test]
+fn the_agent_cannot_choose_the_price_account() {
+    let (mut e, ps, pu) = setup_priced(7_090_000_000);
+    // A look-alike account with a friendlier price, at another address.
+    let fake = Address::new_unique();
+    price_account(&mut e.svm, fake, PYTH_RECEIVER, true, SOL_FEED, 6_000_000_000, 0, -8, T0);
+    e.prices = Some((fake, pu));
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err().contains("BadPriceAccount"));
+    e.prices = Some((pu, ps));
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err().contains("BadPriceAccount"), "the two accounts swapped over");
+    e.prices = None;
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err().contains("BadPriceAccount"), "left out");
+    e.prices = Some((ps, pu));
+    // The policy's address, but not Pyth's account, not fully verified, or another feed.
+    price_account(&mut e.svm, ps, SYSTEM_PROGRAM, true, SOL_FEED, 7_090_000_000, 0, -8, T0);
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err().contains("BadPriceAccount"), "not owned by Pyth's receiver");
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, false, SOL_FEED, 7_090_000_000, 0, -8, T0);
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err().contains("BadPriceAccount"), "not fully verified");
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, true, USDC_FEED, 7_090_000_000, 0, -8, T0);
+    assert!(swap(&mut e, true, SOL, 0, [1; 32]).unwrap_err().contains("BadPriceAccount"), "another feed");
+    assert_eq!((balance(&e.svm, &e.vault_sol), vault_state(&e).seq), (10 * SOL, 0));
+    // A mint that is not the token account's mint is rejected too.
+    price_account(&mut e.svm, ps, PYTH_RECEIVER, true, SOL_FEED, 7_090_000_000, 0, -8, T0);
+    let agent = e.agent.insecure_clone();
+    let mut i = swap_ix(&e, &agent.pubkey(), true, SOL, 0, [1; 32], a(POOL));
+    i.accounts[13] = AccountMeta::new_readonly(a(USDC), false);
+    assert!(send(&mut e.svm, &agent, &[&agent], i).is_err(), "wrong mint for the decimals");
+    swap(&mut e, true, SOL, 0, [1; 32]).expect("and the right accounts trade");
 }

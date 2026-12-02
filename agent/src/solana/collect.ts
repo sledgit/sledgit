@@ -3,19 +3,24 @@
 // program's own log lines.
 import type { RawEvent } from "../league/types.js";
 import { Pubkey, type Rpc } from "./tx.js";
-import { eventsFromLogs, foldRecords, parseVault, rawEventsFromLogs, REFUSALS, type VaultEvent } from "./vault.js";
+import { eventsFromLogs, foldRecords, parseVault, rawEventsFromLogs, REFUSALS, type Policy, type VaultEvent } from "./vault.js";
 
 const REFUSE_CODE: Record<(typeof REFUSALS)[number], string> = {
   frozen: "frozen", unknown_pair: "pair_not_allowed", trade_cap: "trade_cap", day_cap: "daily_cap",
   rate_limit: "rate_limit", band: "unpriceable", zero_amount: "zero_amount",
+  // The league knows one code for "no usable price"; the event's `reason` keeps which of the three it was.
+  oracle_stale: "unpriceable", oracle_conf: "unpriceable", oracle_price: "unpriceable",
 };
 
 const str = (v: unknown): unknown => (typeof v === "bigint" ? v.toString() : v);
-const policyJson = (p: { tokens: { mint: Pubkey; maxPerTrade: bigint; maxPerDay: bigint; depositCap: bigint }[]; pairs: { mintIn: Pubkey; mintOut: Pubkey; pool: Pubkey; minPriceNum: bigint; minPriceDen: bigint }[]; maxTradesPerHour: number; agentCanFreeze: boolean }) => ({
-  tokens: p.tokens.map((t) => ({ token: t.mint.toString(), max_per_trade: str(t.maxPerTrade), max_per_day: str(t.maxPerDay), deposit_cap: str(t.depositCap) })),
-  pairs: p.pairs.map((x) => ({ token_in: x.mintIn.toString(), token_out: x.mintOut.toString(), pool: x.pool.toString(), min_price_num: str(x.minPriceNum), min_price_den: str(x.minPriceDen) })),
+const policyJson = (p: Policy) => ({
+  tokens: p.tokens.map((t) => ({ token: t.mint.toString(), max_per_trade: str(t.maxPerTrade), max_per_day: str(t.maxPerDay), deposit_cap: str(t.depositCap),
+    ...(t.priceFeed ? { price_feed: { account: t.priceFeed.account.toString(), feed_id: Buffer.from(t.priceFeed.feedId).toString("hex") } } : {}) })),
+  pairs: p.pairs.map((x) => ({ token_in: x.mintIn.toString(), token_out: x.mintOut.toString(), pool: x.pool.toString(), min_price_num: str(x.minPriceNum), min_price_den: str(x.minPriceDen), max_dev_bps: x.maxDevBps })),
   max_trades_per_hour: p.maxTradesPerHour,
   agent_can_freeze: p.agentCanFreeze,
+  oracle_max_age_s: p.oracleMaxAgeS,
+  oracle_max_conf_bps: p.oracleMaxConfBps,
 });
 
 /** One vault event as league events. A Solana trade is a request and its fill in one instruction, so it becomes both. */
@@ -25,12 +30,12 @@ export function toRaw(e: VaultEvent, at: { tx: string; slot: number; timeMs: num
     case "trade": {
       const common = { seq: Number(e.seq), receipt_hash: e.receiptHash, token_in: e.mintIn, token_out: e.mintOut, pool: e.pool, venue: "orca", amount_in: str(e.amountIn) };
       return [
-        { ...base, event: "request", data: { ...common, min_amount_out: str(e.minOut > e.bandFloor ? e.minOut : e.bandFloor) } },
-        { ...base, event: "trade", data: { ...common, amount_out: str(e.amountOut), min_amount_out: str(e.minOut), band_floor: str(e.bandFloor) } },
+        { ...base, event: "request", data: { ...common, min_amount_out: str([e.minOut, e.bandFloor, e.oracleFloor].reduce((a, b) => (a > b ? a : b))) } },
+        { ...base, event: "trade", data: { ...common, amount_out: str(e.amountOut), min_amount_out: str(e.minOut), band_floor: str(e.bandFloor), oracle_floor: str(e.oracleFloor) } },
       ];
     }
     case "refused":
-      return [{ ...base, event: "refuse", data: { seq: Number(e.seq), receipt_hash: e.receiptHash, code: REFUSE_CODE[e.reason], token_in: e.mintIn, token_out: e.mintOut, amount_in: str(e.amountIn) } }];
+      return [{ ...base, event: "refuse", data: { seq: Number(e.seq), receipt_hash: e.receiptHash, code: REFUSE_CODE[e.reason], reason: e.reason, token_in: e.mintIn, token_out: e.mintOut, amount_in: str(e.amountIn) } }];
     case "skip":
       return [{ ...base, event: "skip", data: { seq: Number(e.seq), receipt_hash: e.receiptHash, note: e.note } }];
     case "deposit": case "withdraw":

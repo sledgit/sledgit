@@ -18,6 +18,7 @@ export const explorerTx = (net: SolanaNet, signature: string) => `https://explor
 const REFUSAL_MAP: Record<V.Refusal, RefusalCode> = {
   frozen: "frozen", unknown_pair: "pair_not_allowed", trade_cap: "trade_cap", day_cap: "daily_cap",
   rate_limit: "rate_limit", band: "unpriceable", zero_amount: "zero_amount",
+  oracle_stale: "unpriceable", oracle_conf: "unpriceable", oracle_price: "unpriceable",
 };
 
 const nowHour = () => BigInt(Math.floor(Date.now() / 1000 / 3600));
@@ -131,9 +132,15 @@ export class SolanaVault implements TickVault {
     const poolState = V.parsePool(poolAcc.data);
     const mintIn = new Pubkey(tokenIn);
     const guard = V.guardMinOut(poolState, poolState.mintA.equals(mintIn), amountIn, this.slippageBps);
+    const mintOut = new Pubkey(tokenOut);
+    // A pair with a price check needs the two price accounts the policy names; the program rejects any other.
+    const policy = (await this.state()).policy;
+    const checked = (policy.pairs.find((p) => p.mintIn.equals(mintIn) && p.mintOut.equals(mintOut))?.maxDevBps ?? 0) > 0;
+    const feed = (m: Pubkey) => policy.tokens.find((t) => t.mint.equals(m))?.priceFeed?.account;
     const r = await this.send(V.requestSwap({
       agent: this.key().publicKey, vault: this.vault, pool: this.pool, poolState,
-      mintIn, mintOut: new Pubkey(tokenOut), amountIn, minOut: guard > minOut ? guard : minOut, receiptHash: hashBytes(receiptHash),
+      mintIn, mintOut, amountIn, minOut: guard > minOut ? guard : minOut, receiptHash: hashBytes(receiptHash),
+      ...(checked ? { priceIn: feed(mintIn), priceOut: feed(mintOut) } : {}),
     }));
     if (r.ok || r.tx) return r;
     const rec = await this.send(V.logSkip(this.key().publicKey, this.vault, hashBytes(receiptHash), "failed:swap"));

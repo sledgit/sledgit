@@ -34,15 +34,17 @@ const hi = BigInt(Math.ceil(px * (1 + band) * Number(quoteUnit)));
 const maxTrade = sol(o["max-trade-sol"]!), maxDay = sol(o["max-day-sol"]!);
 const policy: V.Policy = {
   tokens: [
-    { mint: V.WSOL, maxPerTrade: maxTrade, maxPerDay: maxDay, depositCap: sol(o["deposit-sol"]!) * 2n },
-    { mint: ps.mintB, maxPerTrade: BigInt(Math.ceil(px * Number(maxTrade))) * quoteUnit / SOL, maxPerDay: BigInt(Math.ceil(px * Number(maxDay))) * quoteUnit / SOL, depositCap: 0n },
+    { mint: V.WSOL, maxPerTrade: maxTrade, maxPerDay: maxDay, depositCap: sol(o["deposit-sol"]!) * 2n, priceFeed: null },
+    { mint: ps.mintB, maxPerTrade: BigInt(Math.ceil(px * Number(maxTrade))) * quoteUnit / SOL, maxPerDay: BigInt(Math.ceil(px * Number(maxDay))) * quoteUnit / SOL, depositCap: 0n, priceFeed: null },
   ],
   pairs: [
-    { mintIn: V.WSOL, mintOut: ps.mintB, pool, minPriceNum: lo, minPriceDen: SOL },
-    { mintIn: ps.mintB, mintOut: V.WSOL, pool, minPriceNum: SOL * quoteUnit, minPriceDen: hi * quoteUnit },
+    { mintIn: V.WSOL, mintOut: ps.mintB, pool, minPriceNum: lo, minPriceDen: SOL, maxDevBps: 0 },
+    { mintIn: ps.mintB, mintOut: V.WSOL, pool, minPriceNum: SOL * quoteUnit, minPriceDen: hi * quoteUnit, maxDevBps: 0 },
   ],
   maxTradesPerHour: Number(o["trades-per-hour"]),
   agentCanFreeze: false,
+  oracleMaxAgeS: 0,
+  oracleMaxConfBps: 0,
 };
 
 const ATA = new Pubkey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");

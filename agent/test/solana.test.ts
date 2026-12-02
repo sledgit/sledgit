@@ -59,7 +59,8 @@ test("request_swap lists the accounts in the program's order", () => {
   const vault = vaultAddress(creator, 1n);
   const p = parsePool(poolData());
   const ix = requestSwap({ agent, vault, pool: POOL, poolState: p, mintIn: WSOL, mintOut: USDC, amountIn: 10n ** 9n, minOut: 60_000_000n, receiptHash: new Uint8Array(32).fill(7) });
-  assert.equal(ix.keys.length, 13);
+  assert.equal(ix.keys.length, 17);
+  assert.deepEqual(ix.keys.slice(13).map((k) => k.pubkey.toString()), [WSOL, USDC, PROGRAM_ID, PROGRAM_ID].map(String), "mints, then no price accounts");
   assert.ok(ix.keys[0].isSigner && !ix.keys[0].isWritable);
   assert.equal(ix.keys[2].pubkey.toString(), vaultTokenAddress(vault, WSOL).toString());
   assert.equal(ix.keys[4].pubkey.toString(), POOL.toString());
@@ -69,10 +70,15 @@ test("request_swap lists the accounts in the program's order", () => {
 });
 
 test("policy encodes as borsh", () => {
-  const b = encodePolicy({ tokens: [{ mint: WSOL, maxPerTrade: 1n, maxPerDay: 2n, depositCap: 3n }], pairs: [], maxTradesPerHour: 2, agentCanFreeze: true });
-  assert.equal(b.length, 4 + (32 + 24) + 4 + 1 + 1);
+  const tok = { mint: WSOL, maxPerTrade: 1n, maxPerDay: 2n, depositCap: 3n };
+  const b = encodePolicy({ tokens: [{ ...tok, priceFeed: null }], pairs: [], maxTradesPerHour: 2, agentCanFreeze: true, oracleMaxAgeS: 60, oracleMaxConfBps: 258 });
+  assert.equal(b.length, 4 + (32 + 24 + 1) + 4 + 1 + 1 + 2 + 2);
   assert.deepEqual([...b.slice(0, 4)], [1, 0, 0, 0]);
-  assert.deepEqual([...b.slice(-2)], [2, 1]);
+  assert.deepEqual([...b.slice(-6)], [2, 1, 60, 0, 2, 1], "trades per hour, agent may freeze, max age and max confidence as u16 LE");
+  const withFeed = encodePolicy({ tokens: [{ ...tok, priceFeed: { account: USDC, feedId: new Uint8Array(32).fill(9) } }],
+    pairs: [{ mintIn: WSOL, mintOut: USDC, pool: POOL, minPriceNum: 1n, minPriceDen: 1n, maxDevBps: 100 }], maxTradesPerHour: 2, agentCanFreeze: false, oracleMaxAgeS: 60, oracleMaxConfBps: 100 });
+  assert.equal(withFeed.length, 4 + (32 + 24 + 1 + 64) + 4 + (96 + 16 + 2) + 1 + 1 + 4);
+  assert.throws(() => encodePolicy({ tokens: [{ ...tok, priceFeed: { account: USDC, feedId: new Uint8Array(31) } }], pairs: [], maxTradesPerHour: 2, agentCanFreeze: false, oracleMaxAgeS: 0, oracleMaxConfBps: 0 }), /32 bytes/);
 });
 
 test("events come only from the vault program's own log lines", () => {
@@ -136,9 +142,9 @@ function state(over: Partial<VaultState> = {}): VaultState {
   return {
     creator: k(7).toString(), vaultId: 1n, owner: k(7).toString(), proposedOwner: null, agent: k(8).toString(), frozen: false, seq: 0n,
     policy: {
-      tokens: [{ mint: k(1), maxPerTrade: 100n, maxPerDay: 250n, depositCap: 1_000n }, { mint: k(2), maxPerTrade: 10_000n, maxPerDay: 20_000n, depositCap: 0n }],
-      pairs: [{ mintIn: k(1), mintOut: k(2), pool: k(9), minPriceNum: 70n, minPriceDen: 1n }],
-      maxTradesPerHour: 2, agentCanFreeze: false,
+      tokens: [{ mint: k(1), maxPerTrade: 100n, maxPerDay: 250n, depositCap: 1_000n, priceFeed: null }, { mint: k(2), maxPerTrade: 10_000n, maxPerDay: 20_000n, depositCap: 0n, priceFeed: null }],
+      pairs: [{ mintIn: k(1), mintOut: k(2), pool: k(9), minPriceNum: 70n, minPriceDen: 1n, maxDevBps: 0 }],
+      maxTradesPerHour: 2, agentCanFreeze: false, oracleMaxAgeS: 0, oracleMaxConfBps: 0,
     },
     pending: null,
     records: 0n, recordHead: "00".repeat(32),

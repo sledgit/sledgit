@@ -9,6 +9,9 @@ pub const MAX_TRADES_PER_HOUR: u8 = 12;
 pub const WINDOW_HOURS: usize = 24;
 pub const HOUR_S: i64 = 3_600;
 pub const TIMELOCK_S: i64 = 24 * HOUR_S;
+pub const MAX_DEV_BPS: u16 = 5_000;
+pub const MAX_ORACLE_AGE_S: u16 = 3_600;
+pub const MAX_ORACLE_CONF_BPS: u16 = 1_000;
 
 /// Per-token limits, in the mint's smallest unit. Caps apply over a rolling 24 hours.
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq, InitSpace)]
@@ -18,6 +21,15 @@ pub struct TokenLimit {
     pub max_per_day: u64,
     /// Most the owner may hold in the vault after a deposit (0 = no deposits of this token).
     pub deposit_cap: u64,
+    /// The token's Pyth price, if it has one. Needed by any pair that sets `max_dev_bps`.
+    pub price_feed: Option<PriceFeed>,
+}
+
+/// Where a token's USD price is read: one fixed account of Pyth's receiver program, and the feed it must carry.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq, InitSpace)]
+pub struct PriceFeed {
+    pub account: Pubkey,
+    pub feed_id: [u8; 32],
 }
 
 /// One allowed direction of trade. The owner fixes the pool that prices it and the worst accepted price,
@@ -31,6 +43,9 @@ pub struct Pair {
     /// Worst accepted price, in smallest units: amount_out >= ceil(amount_in * min_price_num / min_price_den).
     pub min_price_num: u64,
     pub min_price_den: u64,
+    /// How far below the two tokens' Pyth prices a fill may land, in basis points (0 = no price check for this
+    /// pair; then only the fixed band above applies).
+    pub max_dev_bps: u16,
 }
 
 #[derive(AnchorSerialize, AnchorDeserialize, Clone, Debug, PartialEq, Eq, InitSpace)]
@@ -42,6 +57,10 @@ pub struct Policy {
     pub max_trades_per_hour: u8,
     /// Whether the agent key may freeze the vault. Off, a hostile agent cannot stop trading for the owner.
     pub agent_can_freeze: bool,
+    /// For pairs with a price check: the oldest price accepted, in seconds, and the widest confidence interval
+    /// accepted, in basis points of the price.
+    pub oracle_max_age_s: u16,
+    pub oracle_max_conf_bps: u16,
 }
 
 impl Policy {
@@ -52,18 +71,29 @@ impl Policy {
             require!(t.mint != Pubkey::default(), VaultError::BadPolicy);
             require!(t.max_per_trade <= t.max_per_day, VaultError::BadPolicy);
             require!(self.tokens[..i].iter().all(|u| u.mint != t.mint), VaultError::BadPolicy);
+            require!(t.price_feed.as_ref().is_none_or(|f| f.account != Pubkey::default()), VaultError::BadPolicy);
         }
         for (i, p) in self.pairs.iter().enumerate() {
             require!(p.mint_in != p.mint_out, VaultError::BadPolicy);
             require!(p.min_price_den > 0 && p.min_price_num > 0, VaultError::BadPolicy);
             require!(self.limit(&p.mint_in).is_some() && self.limit(&p.mint_out).is_some(), VaultError::BadPolicy);
             require!(self.pairs[..i].iter().all(|q| (q.mint_in, q.mint_out) != (p.mint_in, p.mint_out)), VaultError::BadPolicy);
+            if p.max_dev_bps > 0 {
+                require!(p.max_dev_bps <= MAX_DEV_BPS, VaultError::BadPolicy);
+                require!(self.feed(&p.mint_in).is_some() && self.feed(&p.mint_out).is_some(), VaultError::BadPolicy);
+                require!((1..=MAX_ORACLE_AGE_S).contains(&self.oracle_max_age_s), VaultError::BadPolicy);
+                require!((1..=MAX_ORACLE_CONF_BPS).contains(&self.oracle_max_conf_bps), VaultError::BadPolicy);
+            }
         }
         Ok(())
     }
 
     pub fn limit(&self, mint: &Pubkey) -> Option<&TokenLimit> {
         self.tokens.iter().find(|t| &t.mint == mint)
+    }
+
+    pub fn feed(&self, mint: &Pubkey) -> Option<&PriceFeed> {
+        self.limit(mint).and_then(|t| t.price_feed.as_ref())
     }
 
     pub fn pair(&self, mint_in: &Pubkey, mint_out: &Pubkey) -> Option<&Pair> {
@@ -146,6 +176,12 @@ pub enum Refusal {
     RateLimit,
     Band,
     ZeroAmount,
+    /// The price is older than the policy allows.
+    OracleStale,
+    /// The price's confidence interval is wider than the policy allows.
+    OracleConf,
+    /// The price is not positive, or the amount cannot be priced without overflow.
+    OraclePrice,
 }
 
 /// The checks that turn a request into a trade or a refusal; no side effects.
@@ -178,12 +214,14 @@ mod tests {
     fn policy() -> Policy {
         Policy {
             tokens: vec![
-                TokenLimit { mint: k(1), max_per_trade: 100, max_per_day: 250, deposit_cap: 1_000 },
-                TokenLimit { mint: k(2), max_per_trade: 10_000, max_per_day: 20_000, deposit_cap: 0 },
+                TokenLimit { mint: k(1), max_per_trade: 100, max_per_day: 250, deposit_cap: 1_000, price_feed: None },
+                TokenLimit { mint: k(2), max_per_trade: 10_000, max_per_day: 20_000, deposit_cap: 0, price_feed: None },
             ],
-            pairs: vec![Pair { mint_in: k(1), mint_out: k(2), pool: k(9), min_price_num: 70, min_price_den: 1 }],
+            pairs: vec![Pair { mint_in: k(1), mint_out: k(2), pool: k(9), min_price_num: 70, min_price_den: 1, max_dev_bps: 0 }],
             max_trades_per_hour: 2,
             agent_can_freeze: false,
+            oracle_max_age_s: 0,
+            oracle_max_conf_bps: 0,
         }
     }
 
@@ -199,8 +237,31 @@ mod tests {
     }
 
     #[test]
+    fn a_price_check_needs_feeds_for_both_tokens_and_sane_limits() {
+        let feed = |n| Some(PriceFeed { account: k(n), feed_id: [n; 32] });
+        let with = || {
+            let mut p = policy();
+            p.tokens[0].price_feed = feed(20);
+            p.tokens[1].price_feed = feed(21);
+            p.pairs[0].max_dev_bps = 100;
+            p.oracle_max_age_s = 60;
+            p.oracle_max_conf_bps = 100;
+            p
+        };
+        assert!(with().validate().is_ok());
+        let mut p = with(); p.tokens[1].price_feed = None; assert!(p.validate().is_err(), "one token has no feed");
+        let mut p = with(); p.pairs[0].max_dev_bps = 5_001; assert!(p.validate().is_err());
+        let mut p = with(); p.oracle_max_age_s = 0; assert!(p.validate().is_err());
+        let mut p = with(); p.oracle_max_age_s = 3_601; assert!(p.validate().is_err());
+        let mut p = with(); p.oracle_max_conf_bps = 0; assert!(p.validate().is_err());
+        let mut p = with(); p.oracle_max_conf_bps = 1_001; assert!(p.validate().is_err());
+        let mut p = with(); p.tokens[0].price_feed = Some(PriceFeed { account: Pubkey::default(), feed_id: [1; 32] }); assert!(p.validate().is_err());
+        let mut p = policy(); p.tokens[0].price_feed = feed(20); assert!(p.validate().is_ok(), "a feed without a price check is allowed");
+    }
+
+    #[test]
     fn band_floor_rounds_up_and_overflow_is_none() {
-        let p = Pair { mint_in: k(1), mint_out: k(2), pool: k(9), min_price_num: 7, min_price_den: 2 };
+        let p = Pair { mint_in: k(1), mint_out: k(2), pool: k(9), min_price_num: 7, min_price_den: 2, max_dev_bps: 0 };
         assert_eq!(p.band_floor(3), Some(11)); // 10.5 -> 11
         let big = Pair { min_price_num: u64::MAX, min_price_den: 1, ..p };
         assert_eq!(big.band_floor(2), None);
