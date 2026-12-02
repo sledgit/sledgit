@@ -9,6 +9,8 @@ import { redact } from "./config.js";
 import { modelErrorCode, type Model } from "./models.js";
 import { PriceError, type RefPrice } from "./price.js";
 import type { TickVault, Outcome, Policy, Preview } from "./vault.js";
+import { grade, type Grade } from "./coingecko/claims.js";
+import type { Facts } from "./coingecko/facts.js";
 import { legs, type Pair } from "./pairs.js";
 
 export interface Prompt { text: string; sha256: string; path: string }
@@ -34,6 +36,11 @@ export interface TickDeps {
   market?: () => Promise<Json>;
   /** On-chain state for rule-based agents (decision history, slot block); recorded in the inputs as `chain`. */
   chain?: Json;
+  /**
+   * CoinGecko's figures for the pool being traded, recorded in the inputs as `coingecko`. With this set, the model may
+   * cite the figures it relied on (`claims`) and every decision is graded against these same figures.
+   */
+  facts?: () => Promise<Facts>;
   /** Staked vaults: the staking token, its balance and redemption rate are read and recorded too. */
   stake?: NonNullable<Pair["stake"]>;
 }
@@ -62,6 +69,8 @@ export interface TickResult {
   decision_error?: string;
   /** Redacted detail for the operator's terminal only; never stored or sent on chain. */
   decision_detail?: string;
+  /** How the decision's cited figures compare with the CoinGecko figures it was given (only when `facts` is set). */
+  grade?: Grade;
   preview?: Preview;
   local_refusal?: string;
   tx?: string;
@@ -144,6 +153,16 @@ export async function tick(d: TickDeps): Promise<TickResult> {
       detail = (e as Error).message;
     }
   }
+  let facts: Facts | undefined;
+  if (!decisionError && d.facts) {
+    try {
+      facts = await d.facts();
+    } catch (e) {
+      // The status code only: the error never carries the key, and nothing else of it is recorded.
+      decisionError = "price_error:coingecko";
+      detail = (e as Error).message;
+    }
+  }
   const dec: Record<string, number> = { [base]: decBase, [quote]: decQuote, ...(st ? { [st.token]: decStake } : {}) };
   const bal: Record<string, bigint> = { [base]: balBase, [quote]: balQuote, ...(st ? { [st.token]: balStake } : {}) };
   const human = Object.fromEntries(Object.entries(bal).map(([t, v]) => [t, fromUnits(v, dec[t])]));
@@ -159,6 +178,7 @@ export async function tick(d: TickDeps): Promise<TickResult> {
     // historySize 0: no local history at all (house rules read their history from chain instead).
     history: d.historySize === 0 ? [] : readHistory(d.outcomesPath, vault.id, modelKey, d.historySize ?? 5),
     ...(market !== undefined ? { market } : {}),
+    ...(facts !== undefined ? { coingecko: facts as unknown as Json } : {}),
     ...(d.chain !== undefined ? { chain: d.chain } : {}),
   };
   // Raw chain values too, so a verifier does not have to trust the conversion above.
@@ -180,7 +200,7 @@ export async function tick(d: TickDeps): Promise<TickResult> {
   const evidence = "takeEvidence" in model ? (model as { takeEvidence(): TeeBundle | undefined }).takeEvidence() : undefined;
   const attestation = evidence ? saveBundle(d.receiptsPath, evidence) : undefined;
   if (!decisionError) {
-    const p = parseDecision(output, { stake: model.ref.provider === "rules" });
+    const p = parseDecision(output, { stake: model.ref.provider === "rules", claims: d.facts !== undefined });
     if (p.ok) decision = { ...p.decision, reason: redact(p.decision.reason) };
     else { decisionError = `invalid_output:${p.code}`; detail = p.error; }
   }
@@ -200,6 +220,8 @@ export async function tick(d: TickDeps): Promise<TickResult> {
     }
   }
   if (decisionError) decision = { action: "hold", amount_in: "0", reason: decisionError };
+  // Graded against the figures the model was given, which are in the receipt: anyone can repeat the grading.
+  const graded = facts && !decisionError ? grade(decision.claims ?? [], facts) : undefined;
 
   const ts = new Date().toISOString();
   const { line, hash } = sealReceipt({
@@ -211,6 +233,7 @@ export async function tick(d: TickDeps): Promise<TickResult> {
   appendLine(d.receiptsPath, line);
 
   const result: TickResult = { receipt_hash: hash, decision, decision_error: decisionError, outcome: { status: "dry_run" },
+    ...(graded ? { grade: graded } : {}),
     ...(detail ? { decision_detail: redact(detail).slice(0, 500) } : {}) };
   let sent: { method: string; venue?: string; min_amount_out?: string; note?: string } | undefined;
   if (!d.dryRun) {
@@ -243,7 +266,7 @@ export async function tick(d: TickDeps): Promise<TickResult> {
   }
   appendLine(d.outcomesPath, canonical({
     ts, vault: vault.id, network: vault.net.id, chain_id: vault.chainId, model: modelKey, receipt_hash: hash,
-    decision, decision_error: decisionError, preview: result.preview, local_refusal: result.local_refusal,
+    decision, decision_error: decisionError, grade: graded as unknown as Json, preview: result.preview, local_refusal: result.local_refusal,
     sent, tx: result.tx, outcome: result.outcome,
   }));
   return result;

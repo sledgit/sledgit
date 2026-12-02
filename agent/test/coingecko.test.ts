@@ -4,6 +4,16 @@ import { test } from "node:test";
 import { CoinGecko, CoinGeckoError, COINGECKO_API, type Fetch } from "../src/coingecko/client.js";
 import { METRICS, poolFacts } from "../src/coingecko/facts.js";
 import { checkClaim, grade, parseClaims, TOLERANCE } from "../src/coingecko/claims.js";
+import { fetchFacts } from "../src/coingecko/facts.js";
+import { mkdtempSync, readFileSync as read } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { tick, type TickDeps } from "../src/arena.js";
+import { parseDecision } from "../src/decision.js";
+import { sha256Hex } from "../src/receipt.js";
+import { NETWORKS } from "../src/config.js";
+import type { Model } from "../src/models.js";
+import type { TickVault } from "../src/vault.js";
 
 const fixture = (n: string) => JSON.parse(readFileSync(new URL(`./fixtures/${n}`, import.meta.url), "utf8"));
 const POOL = "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9";
@@ -63,6 +73,7 @@ test("grading: a claim is right only within its tolerance of the real figure", (
 test("grading: an invented metric, a missing figure and a non-number are all wrong", () => {
   const f = facts();
   assert.equal(checkClaim({ metric: "rsi_14", value: 55 }, f).why, "unknown_metric");
+  assert.equal(checkClaim({ metric: "price_usd", value: null }, f).why, "not_a_number");
   assert.equal(checkClaim({ metric: "price_usd", value: NaN }, f).why, "not_a_number");
   const bare = poolFacts("solana", pool, {}, AS_OF);
   assert.equal(checkClaim({ metric: "holders", value: 1_000_000 }, bare).why, "no_figure", "the agent cannot have read it from CoinGecko");
@@ -86,7 +97,8 @@ test("grading: the score is the share of claims that were right", () => {
 test("claims from a model: a short list of { metric, value }, nothing else", () => {
   assert.deepEqual(parseClaims(undefined), []);
   assert.deepEqual(parseClaims([{ metric: "price_usd", value: 1 }]), [{ metric: "price_usd", value: 1 }]);
-  assert.ok(Number.isNaN(parseClaims([{ metric: "price_usd", value: "1" }])[0].value), "a string is not a number");
+  assert.equal(parseClaims([{ metric: "price_usd", value: "1" }])[0].value, null, "a string is not a number");
+  assert.equal(parseClaims([{ metric: "price_usd", value: 1e400 }])[0].value, null);
   assert.throws(() => parseClaims({}), /array/);
   assert.throws(() => parseClaims([null]), /object/);
   assert.throws(() => parseClaims([{ metric: "price_usd", value: 1, note: "x" }]), /only metric and value/);
@@ -111,4 +123,86 @@ test("client: the key goes only in the header to CoinGecko's host, and never int
   await assert.rejects(async () => cg.pool("solana", "../../key"), /bad address/);
   await assert.rejects(async () => cg.pool("solana/../x", POOL), /bad network/);
   assert.equal(calls.length, 2, "a bad address or network never reaches the network");
+});
+
+// ---------- a decision that cites figures, graded inside the tick ----------
+
+test("a decision may carry claims only when the run asks for them", () => {
+  const out = JSON.stringify({ action: "hold", amount_in: "0", reason: "thin volume", claims: [{ metric: "volume_1h_usd", value: 11_000 }] });
+  const p = parseDecision(out, { claims: true });
+  assert.ok(p.ok && p.decision.claims?.length === 1 && p.decision.claims[0].metric === "volume_1h_usd");
+  const plain = parseDecision(out);
+  assert.ok(!plain.ok && plain.code === "unexpected_fields", "runs without CoinGecko data are unchanged");
+  const none = parseDecision(JSON.stringify({ action: "hold", amount_in: "0", reason: "x" }), { claims: true });
+  assert.ok(none.ok && none.decision.claims?.length === 0);
+  const bad = parseDecision(JSON.stringify({ action: "hold", amount_in: "0", reason: "x", claims: "price is 2" }), { claims: true });
+  assert.ok(!bad.ok && bad.code === "bad_claims");
+});
+
+function tickWith(output: string, factsDep: TickDeps["facts"]) {
+  const calls: string[] = [];
+  const tx = (method: string, status: string) => async () => { calls.push(method); return { tx: `tx-${method}`, ok: true, events: [], outcome: { status } as never }; };
+  const vault = {
+    id: "vault1", agentId: "agent1", chainId: "test", net: NETWORKS.testnet,
+    config: async () => ({ agent_id: "agent1", frozen: false, seq: 1 }),
+    policy: async () => ({ tokens: [], pairs: [], max_trades_per_hour: 2, max_slippage_bps: 0 }),
+    usage: async () => ({ hour: "1", trades: 0, spent: [] }),
+    intents: async () => ({ open_intent: null }), inFlight: async () => null,
+    decimals: async () => 6, balance: async () => 5_000_000n,
+    preview: async () => ({ ok: true, pool_id: 0, band_floor: "1" }),
+    logSkip: tx("log_skip", "skipped"), requestSwap: tx("request_swap", "traded"),
+  } as unknown as TickVault;
+  const model: Model = { ref: { provider: "echo", id: "scripted" }, complete: async () => output };
+  const dir = mkdtempSync(join(tmpdir(), "sledgit-cg-"));
+  const deps: TickDeps = {
+    vault, model, prompt: { text: "PROMPT", sha256: sha256Hex("PROMPT"), path: "p" },
+    price: async () => ({ source: "test", symbol: "SOLUSDT", price: "70", fetched_at: "t" }),
+    receiptsPath: join(dir, "receipts.jsonl"), outcomesPath: join(dir, "outcomes.jsonl"), ...(factsDep ? { facts: factsDep } : {}),
+  };
+  return { deps, calls, lines: (p: string) => read(p, "utf8").trim().split("\n").map((l) => JSON.parse(l)) };
+}
+
+test("tick: the model is given CoinGecko's figures, and its cited figures are graded and recorded", async () => {
+  const f = facts();
+  const output = JSON.stringify({ action: "sell", amount_in: "1", reason: "heavy selling in the last hour", claims: [
+    { metric: "sells_1h", value: f.figures.sells_1h }, { metric: "liquidity_usd", value: 5_000_000 }, { metric: "whale_score", value: 9 },
+  ] });
+  const t = tickWith(output, async () => f);
+  const r = await tick(t.deps);
+  assert.deepEqual([r.grade?.right, r.grade?.total], [1, 3]);
+  assert.deepEqual(r.grade?.checked.map((c) => c.why), ["ok", "off", "unknown_metric"]);
+  assert.deepEqual(t.calls, ["request_swap"], "a wrong figure is graded, not blocked: the vault's limits decide what trades");
+  const [receipt] = t.lines(t.deps.receiptsPath);
+  assert.equal(receipt.inputs.coingecko.pool, POOL, "the figures the model saw are in the sealed receipt");
+  assert.equal(receipt.decision.claims.length, 3);
+  const [outcome] = t.lines(t.deps.outcomesPath);
+  assert.equal(outcome.grade.right, 1);
+  assert.equal(outcome.receipt_hash, r.receipt_hash);
+});
+
+test("tick: a claim that is not a number is recorded as null and graded wrong", async () => {
+  const output = '{"action":"hold","amount_in":"0","reason":"x","claims":[{"metric":"price_usd","value":"cheap"}]}';
+  const t = tickWith(output, async () => facts());
+  const r = await tick(t.deps);
+  assert.deepEqual([r.grade?.right, r.grade?.total, r.grade?.checked[0].why], [0, 1, "not_a_number"]);
+  assert.equal(t.lines(t.deps.receiptsPath)[0].decision.claims[0].value, null);
+});
+
+test("tick: without CoinGecko data the decision is a recorded hold, and nothing of the error is stored", async () => {
+  const t = tickWith('{"action":"sell","amount_in":"1","reason":"x"}', async () => { throw new Error("CoinGecko 401 for /onchain/secret-path"); });
+  const r = await tick(t.deps);
+  assert.equal(r.decision_error, "price_error:coingecko");
+  assert.equal(r.grade, undefined);
+  assert.deepEqual(t.calls, ["log_skip"]);
+  const stored = read(t.deps.receiptsPath, "utf8") + read(t.deps.outcomesPath, "utf8");
+  assert.ok(!stored.includes("secret-path") && !stored.includes("401"));
+});
+
+test("fetchFacts: the pool first, then its own base token", async () => {
+  const seen: string[] = [];
+  const cg = { pool: async (n: string, p: string) => { seen.push(`pool ${n} ${p}`); return pool; }, tokenInfo: async (n: string, t: string) => { seen.push(`info ${n} ${t}`); return info; } };
+  const f = await fetchFacts(cg, "solana", POOL, () => AS_OF);
+  assert.deepEqual(seen, [`pool solana ${POOL}`, `info solana ${BONK}`]);
+  assert.equal(f.as_of_ms, AS_OF);
+  await assert.rejects(fetchFacts({ ...cg, pool: async () => ({ data: {} }) }, "solana", POOL), /no base token/);
 });

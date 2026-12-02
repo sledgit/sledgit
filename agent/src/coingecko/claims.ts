@@ -2,8 +2,9 @@
 // moment. A claim is right only if the figure exists and the claim is within that figure's tolerance. An unknown
 // metric, a figure CoinGecko did not give, or a non-number is wrong: the agent cited something it could not have read.
 import { METRICS, type Facts, type Metric } from "./facts.js";
+import type { Claim } from "../decision.js";
+export { parseClaims, MAX_CLAIMS, type Claim } from "../decision.js";
 
-export interface Claim { metric: string; value: number }
 
 /** How far a claim may be from the figure. `rel` is a fraction of the figure; `abs` is in the figure's own unit. */
 export const TOLERANCE: Record<Metric, { rel?: number; abs?: number }> = {
@@ -49,23 +50,4 @@ export function grade(claims: Claim[], facts: Facts): Grade {
   const checked = claims.map((c) => checkClaim(c, facts));
   const right = checked.filter((c) => c.ok).length;
   return { checked, right, total: checked.length, grounded: checked.length ? right / checked.length : null };
-}
-
-export const MAX_CLAIMS = 12;
-
-/** The `claims` array of a model's decision: at most 12 `{ metric, value }` objects, one per metric. Anything else throws. */
-export function parseClaims(v: unknown): Claim[] {
-  if (v === undefined) return [];
-  if (!Array.isArray(v)) throw new Error("claims must be an array");
-  if (v.length > MAX_CLAIMS) throw new Error(`at most ${MAX_CLAIMS} claims`);
-  const seen = new Set<string>();
-  return v.map((c) => {
-    if (!c || typeof c !== "object" || Array.isArray(c)) throw new Error("a claim must be an object");
-    const { metric, value, ...rest } = c as Record<string, unknown>;
-    if (Object.keys(rest).length) throw new Error("a claim has only metric and value");
-    if (typeof metric !== "string" || metric.length > 40) throw new Error("claim metric must be a short string");
-    if (seen.has(metric)) throw new Error(`metric ${metric} claimed twice`);
-    seen.add(metric);
-    return { metric, value: typeof value === "number" ? value : NaN };
-  });
 }

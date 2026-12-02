@@ -89,3 +89,12 @@ export function poolFacts(network: string, poolJson: unknown, infoJson: unknown,
     },
   };
 }
+
+/** The two CoinGecko calls behind a pool's facts: the pool, then its base token's info. */
+export async function fetchFacts(cg: { pool(network: string, pool: string): Promise<unknown>; tokenInfo(network: string, token: string): Promise<unknown> },
+  network: string, pool: string, now: () => number = Date.now): Promise<Facts> {
+  const poolJson = await cg.pool(network, pool);
+  const baseId = obj(obj(obj(obj(obj(poolJson).data).relationships).base_token).data).id;
+  if (typeof baseId !== "string" || !baseId.startsWith(`${network}_`)) throw new Error("pool response names no base token");
+  return poolFacts(network, poolJson, await cg.tokenInfo(network, baseId.slice(network.length + 1)), now());
+}

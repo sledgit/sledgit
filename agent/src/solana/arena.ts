@@ -13,6 +13,8 @@ import { explorerTx, SolanaVault, type SolanaNet } from "./adapter.js";
 import { Keypair, Pubkey } from "./tx.js";
 import { WSOL } from "./vault.js";
 import { collectVault } from "./collect.js";
+import { CoinGecko } from "../coingecko/client.js";
+import { fetchFacts } from "../coingecko/facts.js";
 import { writeFileSync } from "node:fs";
 
 const HERE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
@@ -30,7 +32,10 @@ export const DEFAULT_POOL: Record<keyof typeof SOLANA_NETS, string> = {
 export const SOLANA_USAGE = `sledgit solana-arena --network solana-localnet|solana-devnet --vault <address> --agent-key <keypair.json>
     [--pool <whirlpool>] [--rpc <url>] [--provider anthropic|ollama|... --model <id> | --attest tee --model <id>]
     [--prompt <file>] [--ticks N] [--interval S] [--receipts <file>] [--outcomes <file>] [--dry-run]
-  One arena tick per interval on a Solana vault. The agent key is a Solana CLI keypair file (mode 0600).`;
+    [--facts-pool <Solana mainnet pool address>]
+  One arena tick per interval on a Solana vault. The agent key is a Solana CLI keypair file (mode 0600).
+  With --facts-pool, the agent is given CoinGecko's figures for that pool (COINGECKO_API_KEY in the environment),
+  must cite the ones it relied on, and every decision is graded against them. Data provided by CoinGecko.`;
 
 export interface SolanaDeps {
   env?: NodeJS.ProcessEnv;
@@ -39,6 +44,7 @@ export interface SolanaDeps {
   makeModel?: (provider: string, model: string, env: NodeJS.ProcessEnv) => Model;
   makeAttested?: (model: string, env: NodeJS.ProcessEnv) => Model;
   price?: () => Promise<RefPrice>;
+  makeCoinGecko?: (env: NodeJS.ProcessEnv) => Pick<CoinGecko, "pool" | "tokenInfo">;
   sleep?: (ms: number) => Promise<void>;
   makeVault?: (net: SolanaNet, id: string, pool: Pubkey, key: Keypair) => SolanaVault;
 }
@@ -64,6 +70,7 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
       provider: { type: "string", default: "anthropic" }, model: { type: "string" }, attest: { type: "string" }, prompt: { type: "string" },
       ticks: { type: "string", default: "1" }, interval: { type: "string", default: "3600" }, receipts: { type: "string" }, outcomes: { type: "string" },
       "dry-run": { type: "boolean", default: false }, harness: { type: "string" }, help: { type: "boolean", short: "h" },
+      "facts-pool": { type: "string" },
     },
   });
   if (o.help) { log(SOLANA_USAGE); return 0; }
@@ -85,7 +92,12 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
 
   const model = o.attest === "tee" ? (deps.makeAttested ?? nearAiModel)(o.model!, env)
     : (deps.makeModel ?? makeModel)(o.provider!, o.model ?? (deps.defaultModel ?? ((p: string) => { throw new Error(`--model is required for ${p}`); }))(o.provider!), env);
-  const prompt = loadPrompt(o.prompt ?? join(HERE, "prompts", "arena-solana-v1.md"));
+  // CoinGecko's data is for mainnet pools. On devnet or a local validator the trades happen on a test pool, and the
+  // figures describe the mainnet pool named here.
+  const cg = o["facts-pool"] ? (deps.makeCoinGecko ?? ((e) => new CoinGecko(e.COINGECKO_API_KEY)))(env) : undefined;
+  const factsPool = o["facts-pool"];
+  const facts = cg && factsPool ? () => fetchFacts(cg, "solana", new Pubkey(factsPool).toString()) : undefined;
+  const prompt = loadPrompt(o.prompt ?? join(HERE, "prompts", facts ? "arena-solana-v2.md" : "arena-solana-v1.md"));
   const dir = join(HERE, "receipts", net.id);
   const receiptsPath = o.receipts ?? join(dir, `${vault.id}.jsonl`);
   const outcomesPath = o.outcomes ?? join(dir, `${vault.id}.outcomes.jsonl`);
@@ -93,7 +105,7 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
   for (let i = 0; i < ticks; i++) {
     if (i > 0) await sleep(intervalS * 1000);
     const r = await tick({ vault, model, prompt, price: deps.price ?? solUsdt, receiptsPath, outcomesPath, dryRun: o["dry-run"],
-      ...(o.harness ? { harness: o.harness } : {}) });
+      ...(o.harness ? { harness: o.harness } : {}), ...(facts ? { facts } : {}) });
     out({ tick: i + 1, network: net.id, model: model.ref, prompt_sha256: prompt.sha256, ...r, ...(r.tx ? { explorer: explorerTx(net, r.tx) } : {}) });
     if (r.stopped) { warn(`solana-arena: stopped at tick ${i + 1}: ${r.stopped}`); return 1; }
   }
