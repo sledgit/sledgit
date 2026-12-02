@@ -1,0 +1,91 @@
+// The figures an agent may cite about a pool and its token, taken from CoinGecko's on-chain data at one moment.
+// An agent's decision is graded against these (claims.ts), so nothing here is estimated or filled in: a figure
+// CoinGecko did not give is absent, and a claim about it cannot be marked right.
+
+/** Every figure is a number in the unit its name says. Percentages are 0–100. */
+export const METRICS = [
+  "price_usd", "liquidity_usd", "fdv_usd", "market_cap_usd",
+  "volume_1h_usd", "volume_24h_usd", "price_change_1h_pct", "price_change_24h_pct",
+  "buys_1h", "sells_1h", "buys_24h", "sells_24h", "traders_24h",
+  "pool_age_days", "holders", "top10_holder_pct", "gt_score",
+] as const;
+export type Metric = (typeof METRICS)[number];
+
+export interface Facts {
+  network: string;
+  pool: string;
+  token: string;
+  symbol: string;
+  dex: string;
+  as_of_ms: number;
+  /** Only the metrics CoinGecko returned a finite number for. */
+  figures: Partial<Record<Metric, number>>;
+  /** "yes" | "no" | "unknown", as CoinGecko reports them. */
+  flags: { mint_authority: string; freeze_authority: string; honeypot: string };
+  source: { pool: string; token: string; attribution: string };
+}
+
+type Obj = Record<string, unknown>;
+const obj = (v: unknown): Obj => (v && typeof v === "object" && !Array.isArray(v) ? (v as Obj) : {});
+const num = (v: unknown): number | undefined => {
+  if (typeof v !== "number" && typeof v !== "string") return undefined;
+  if (typeof v === "string" && v.trim() === "") return undefined;
+  const n = Number(v);
+  return Number.isFinite(n) ? n : undefined;
+};
+const flag = (v: unknown): string => (v === "yes" || v === "no" || v === true || v === false ? (v === true ? "yes" : v === false ? "no" : v) : "unknown");
+
+/** Facts from a pool response (`CoinGecko.pool`) and its base token's info response (`CoinGecko.tokenInfo`). */
+export function poolFacts(network: string, poolJson: unknown, infoJson: unknown, asOfMs: number): Facts {
+  const data = obj(obj(poolJson).data);
+  const a = obj(data.attributes);
+  const pool = typeof a.address === "string" ? a.address : "";
+  if (!pool) throw new Error("not a CoinGecko pool response");
+  const rel = obj(data.relationships);
+  const id = (k: string) => { const v = obj(obj(rel[k]).data).id; return typeof v === "string" ? v : ""; };
+  const token = id("base_token").replace(`${network}_`, "");
+  const info = obj(obj(obj(infoJson).data).attributes);
+  if (info.address !== undefined && info.address !== token) throw new Error("token info is for another token than the pool's base token");
+  const included = Array.isArray(obj(poolJson).included) ? (obj(poolJson).included as unknown[]).map(obj) : [];
+  const base = obj(included.find((i) => i.id === id("base_token"))?.attributes);
+  const vol = obj(a.volume_usd), chg = obj(a.price_change_percentage), tx = obj(a.transactions);
+  const h1 = obj(tx.h1), h24 = obj(tx.h24);
+  const holders = obj(info.holders);
+  const created = typeof a.pool_created_at === "string" ? Date.parse(a.pool_created_at) : NaN;
+
+  const all: Record<Metric, number | undefined> = {
+    price_usd: num(a.base_token_price_usd),
+    liquidity_usd: num(a.reserve_in_usd),
+    fdv_usd: num(a.fdv_usd),
+    market_cap_usd: num(a.market_cap_usd),
+    volume_1h_usd: num(vol.h1),
+    volume_24h_usd: num(vol.h24),
+    price_change_1h_pct: num(chg.h1),
+    price_change_24h_pct: num(chg.h24),
+    buys_1h: num(h1.buys),
+    sells_1h: num(h1.sells),
+    buys_24h: num(h24.buys),
+    sells_24h: num(h24.sells),
+    traders_24h: num(h24.unique_traders),
+    pool_age_days: Number.isFinite(created) && created <= asOfMs ? (asOfMs - created) / 86_400_000 : undefined,
+    holders: num(holders.count),
+    top10_holder_pct: num(obj(holders.distribution_percentage).top_10),
+    gt_score: num(info.gt_score),
+  };
+  const figures: Partial<Record<Metric, number>> = {};
+  for (const m of METRICS) if (all[m] !== undefined) figures[m] = all[m];
+
+  return {
+    network, pool, token,
+    symbol: typeof base.symbol === "string" ? base.symbol : typeof info.symbol === "string" ? info.symbol : "",
+    dex: id("dex"),
+    as_of_ms: asOfMs,
+    figures,
+    flags: { mint_authority: flag(info.mint_authority), freeze_authority: flag(info.freeze_authority), honeypot: flag(info.is_honeypot) },
+    source: {
+      pool: `https://www.geckoterminal.com/${network}/pools/${pool}`,
+      token: `https://www.geckoterminal.com/${network}/tokens/${token}`,
+      attribution: "Data provided by CoinGecko",
+    },
+  };
+}
