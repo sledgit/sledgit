@@ -10,6 +10,7 @@ import { makeModel, type Model } from "./models.js";
 import { nearUsdt, type RefPrice } from "./price.js";
 import { tick, loadPrompt, attestationsDir } from "./arena.js";
 import { solanaArena, solanaCollect } from "./solana/arena.js";
+import { reportCard } from "./coingecko/report.js";
 import { HOUSE_RULES, houseRule } from "./strategies/house.js";
 import { PAIRS } from "./pairs.js";
 import { dailyCandles } from "./strategies/market.js";
@@ -164,6 +165,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   // Solana has its own options (network, keypair file, pool); see src/solana/arena.ts.
   if (argv[0] === "solana-arena") return solanaArena(argv.slice(1), { env, log, warn, defaultModel });
   if (argv[0] === "solana-collect") return solanaCollect(argv.slice(1), { env, log, warn });
+  if (argv[0] === "report-card") return reportCard(argv.slice(1), { log });
 
   const { values: o, positionals } = parseArgs({
     args: argv,

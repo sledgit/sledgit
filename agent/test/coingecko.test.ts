@@ -5,6 +5,7 @@ import { CoinGecko, CoinGeckoError, COINGECKO_API, type Fetch } from "../src/coi
 import { METRICS, poolFacts } from "../src/coingecko/facts.js";
 import { checkClaim, grade, parseClaims, TOLERANCE } from "../src/coingecko/claims.js";
 import { fetchFacts } from "../src/coingecko/facts.js";
+import { buildReportCard } from "../src/coingecko/report.js";
 import { mkdtempSync, readFileSync as read } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -205,4 +206,36 @@ test("fetchFacts: the pool first, then its own base token", async () => {
   assert.deepEqual(seen, [`pool solana ${POOL}`, `info solana ${BONK}`]);
   assert.equal(f.as_of_ms, AS_OF);
   await assert.rejects(fetchFacts({ ...cg, pool: async () => ({ data: {} }) }, "solana", POOL), /no base token/);
+});
+
+// ---------- the report card ----------
+
+test("report card: decisions, refusals and cited figures per agent, never ranked by profit", () => {
+  const ok = (metric: string) => ({ metric, claimed: 1, actual: 1, allowed: 0.1, ok: true, why: "ok" });
+  const off = (metric: string) => ({ metric, claimed: 9, actual: 1, allowed: 0.1, ok: false, why: "off" });
+  const base = { vault: "V1", network: "solana-devnet", model: "openai-compatible:m1", receipt_hash: "ab".repeat(32) };
+  const rows = [
+    { ...base, ts: "2026-12-02T10:00:00Z", decision: { action: "buy", amount_in: "1", reason: "a" }, grade: { checked: [ok("price_usd"), off("liquidity_usd")] }, outcome: { status: "traded" }, tx: "sig1" },
+    { ...base, ts: "2026-12-02T11:00:00Z", decision: { action: "sell", amount_in: "9", reason: "b" }, grade: { checked: [] }, preview: { ok: false, code: "trade_cap" }, outcome: { status: "skipped" } },
+    { ...base, ts: "2026-12-02T12:00:00Z", decision: { action: "hold", amount_in: "0", reason: "model_error:timeout" }, decision_error: "model_error:timeout", outcome: { status: "skipped" } },
+    { ...base, ts: "2026-12-02T13:00:00Z", decision: { action: "hold", amount_in: "0", reason: "c" }, grade: { checked: [ok("price_usd")] }, outcome: { status: "skipped" } },
+    { ...base, ts: "2026-12-02T14:00:00Z", decision: { action: "sell", amount_in: "1", reason: "d" }, local_refusal: "insufficient_balance", outcome: { status: "skipped" } },
+    { ...base, ts: "2026-12-02T09:00:00Z", decision: { action: "buy", amount_in: "1", reason: "dry" }, outcome: { status: "dry_run" } },
+    { ...base, model: "openai-compatible:m2", ts: "2026-12-02T10:30:00Z", decision: { action: "hold", amount_in: "0", reason: "e" }, outcome: { status: "skipped" } },
+    "not a row", { vault: "V1" },
+  ];
+  const card = buildReportCard(rows, "2026-12-02T15:00:00Z");
+  assert.equal(card.schema, "sledgit.report-card/1");
+  assert.match(card.attribution, /CoinGecko/);
+  assert.deepEqual(card.agents.map((a) => a.model), ["openai-compatible:m1", "openai-compatible:m2"], "by number of decisions");
+  const a = card.agents[0];
+  assert.deepEqual([a.decisions, a.trades, a.holds, a.refused, a.errors, a.failed], [5, 1, 1, 2, 1, 0], "the dry run is left out");
+  assert.deepEqual(a.refusals, { trade_cap: 1, insufficient_balance: 1 });
+  assert.deepEqual([a.claims_right, a.claims_total, a.grounded, a.graded, a.cited_nothing], [2, 3, 2 / 3, 3, 1]);
+  assert.deepEqual(a.recent.map((d) => d.result), ["refused", "held", "error", "refused", "traded"], "newest first");
+  assert.equal(a.recent[4].tx, "sig1");
+  assert.ok(!("graded" in a.recent[0]));
+  const b = card.agents[1];
+  assert.deepEqual([b.grounded, b.graded, b.claims_total], [null, 0, 0], "an agent that was never graded has no score, not a perfect one");
+  assert.ok(!JSON.stringify(card).includes("profit") && !JSON.stringify(card).includes("pnl"));
 });

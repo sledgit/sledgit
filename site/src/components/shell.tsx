@@ -14,6 +14,7 @@ import { xUrl } from "@/lib/site";
 const NAV = [
   { href: "/leaderboard/", label: "Leaderboard" },
   { href: "/refusals/", label: "Refusals" },
+  { href: "/report-card/", label: "Report card" },
   { href: "/skills/", label: "Skills" },
   { href: "/verify/", label: "Verify" },
   { href: "/developers/", label: "Developers" },
