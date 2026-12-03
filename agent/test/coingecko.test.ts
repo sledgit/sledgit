@@ -272,3 +272,18 @@ test("pair feed: a pool for another pair is never shown under this pair's name",
   noPrice.data.attributes.base_token_price_quote_token = null;
   await assert.rejects(pairFeed({ pool: async () => noPrice, tokenInfo: async () => info }, "solana", POOL, BONK, WSOL_MINT).price(), /no price/);
 });
+
+test("report card: a vault's model proof is shown only as its check found it", async () => {
+  const { buildReportCard, modelProof } = await import("../src/coingecko/report.js");
+  const row = (vault: string) => ({ vault, network: "solana-devnet", model: "nearai-tee:m", ts: "2026-12-03T00:00:00Z", receipt_hash: "aa", decision: { action: "hold", amount_in: "0", reason: "r" }, outcome: { status: "skipped" } });
+  const pass = { vault: "V1", tee_pill: true, problems: [], decisions: [{ seq: 1, attested: true, failed: [] }, { seq: 2, attested: true, exempt: true, failed: [] }] };
+  const fail = { vault: "V2", tee_pill: false, problems: [], decisions: [{ seq: 1, attested: false, failed: [{ name: "gateway: compose pinned", ok: false }] }] };
+  const card = buildReportCard([row("V1"), row("V2"), row("V3")], "t", [pass, fail, null, { vault: "V3" }]);
+  const by = Object.fromEntries(card.agents.map((a) => [a.vault, a.proof]));
+  assert.deepEqual(by.V1, { proven: true, needed: 1, accepted: 1, failing: [] });
+  assert.deepEqual(by.V2, { proven: false, needed: 1, accepted: 0, failing: ["gateway: compose pinned"] });
+  assert.equal(by.V3, undefined);
+  // A result that says "proven" while a decision failed is not believed.
+  assert.equal(modelProof({ ...fail, tee_pill: true })!.proof.proven, false);
+  assert.equal(modelProof({ vault: "V", tee_pill: true, decisions: [] })!.proof.proven, false);
+});

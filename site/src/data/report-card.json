@@ -1,6 +1,6 @@
 {
   "schema": "sledgit.report-card/1",
-  "generated_at": "2026-12-03T01:49:31.644Z",
+  "generated_at": "2026-12-03T04:59:33.241Z",
   "attribution": "Data provided by CoinGecko",
   "agents": [
     {
@@ -8,20 +8,49 @@
       "network": "solana-devnet",
       "model": "openai-compatible:qwen3:8b",
       "first_ts": "2026-12-02T14:18:19.187Z",
-      "last_ts": "2026-12-03T01:46:19.496Z",
-      "decisions": 12,
-      "trades": 8,
+      "last_ts": "2026-12-03T02:52:45.325Z",
+      "decisions": 13,
+      "trades": 9,
       "holds": 2,
       "refused": 0,
       "refusals": {},
       "errors": 2,
       "failed": 0,
-      "claims_right": 20,
-      "claims_total": 20,
+      "claims_right": 22,
+      "claims_total": 22,
       "grounded": 1,
       "cited_nothing": 0,
-      "graded": 10,
+      "graded": 11,
       "recent": [
+        {
+          "ts": "2026-12-03T02:52:45.325Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "High 24h volume suggests potential rebound after price decline.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 69707007.1110824,
+              "allowed": 10456051.06666236,
+              "claimed": 69707007.1110824,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": -1.947,
+              "allowed": 2,
+              "claimed": -1.947,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "3ssQYUPkBXWMsmd9QLjYimcFrnemPnpETRVJ7wzcVwsEn2hhRYUKUjqPua5Po3BZz4NBiwVTPSAVo8PJAD4jFVq5",
+          "receipt_hash": "ae679c572f4d3e53779dbd7980d7bbdc103aca095130a0879550d928be46766c"
+        },
         {
           "ts": "2026-12-03T01:46:19.496Z",
           "action": "hold",
@@ -345,23 +374,53 @@
       "network": "solana-devnet",
       "model": "openai-compatible:qwen3:14b",
       "first_ts": "2026-12-02T14:40:53.236Z",
-      "last_ts": "2026-12-03T01:49:29.349Z",
-      "decisions": 11,
+      "last_ts": "2026-12-03T02:54:31.744Z",
+      "decisions": 12,
       "trades": 6,
       "holds": 0,
-      "refused": 4,
+      "refused": 5,
       "refusals": {
-        "daily_cap": 3,
+        "daily_cap": 4,
         "insufficient_balance": 1
       },
       "errors": 1,
       "failed": 0,
-      "claims_right": 20,
-      "claims_total": 20,
+      "claims_right": 22,
+      "claims_total": 22,
       "grounded": 1,
       "cited_nothing": 0,
-      "graded": 10,
+      "graded": 11,
       "recent": [
+        {
+          "ts": "2026-12-03T02:54:31.744Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "refused",
+          "refusal": "daily_cap",
+          "checked": [
+            {
+              "actual": 71.08328074485772,
+              "allowed": 1.4216656148971543,
+              "claimed": 71.08328074485772,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 69465842.1197271,
+              "allowed": 10419876.317959065,
+              "claimed": 69465842.1197271,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "4rxs1fLR7TyDAyHSmJWM7pEzoyNpLaYUBBH9n6XqnFrv48BFQKTon9LP2p1qD7JXBEacxzZeTovkXU3kSaUh4dLD",
+          "receipt_hash": "77a0d3abf310b47e0475e42e07d58108aab86786d534ec11c0cb2d01e5502533"
+        },
         {
           "ts": "2026-12-03T01:49:29.349Z",
           "action": "sell",
@@ -668,6 +727,85 @@
           "total": 2,
           "tx": "5m5z16XyY6ha6o63N7GS5MaF7sa21v6Yena2PGU9mepS5GCtDFS3om38J3J8XK98PggPpEUogWxYq37gqFX4VD7t",
           "receipt_hash": "ce7cb4f82003e34a269cd535a16a2063a9c0749bb8f8444c928493c31b65df6f"
+        }
+      ]
+    },
+    {
+      "vault": "H6wgVSFwFEgiHr38Cue1fcUFhsfnLE8F4p71utk7BzG2",
+      "network": "solana-devnet",
+      "model": "nearai-tee:Qwen/Qwen3.6-35B-A3B-FP8",
+      "first_ts": "2026-12-03T04:54:27.572Z",
+      "last_ts": "2026-12-03T04:54:27.572Z",
+      "decisions": 1,
+      "trades": 1,
+      "holds": 0,
+      "refused": 0,
+      "refusals": {},
+      "errors": 0,
+      "failed": 0,
+      "claims_right": 4,
+      "claims_total": 4,
+      "grounded": 1,
+      "cited_nothing": 0,
+      "graded": 1,
+      "proof": {
+        "proven": false,
+        "needed": 1,
+        "accepted": 0,
+        "failing": [
+          "gateway: compose pinned",
+          "gateway: images pinned",
+          "model[0]: compose pinned",
+          "model[0]: OS image pinned",
+          "model[0]: boot measurements (MRTD, RTMR0-2) pinned for that OS image",
+          "model[0]: images pinned"
+        ]
+      },
+      "recent": [
+        {
+          "ts": "2026-12-03T04:54:27.572Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Selling 25% of SOL balance to accumulate stablecoins amid elevated 1h selling pressure and 24h price decline.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 70.4935757322272,
+              "allowed": 1.409871514644544,
+              "claimed": 70.4935757322272,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": -3.405,
+              "allowed": 2,
+              "claimed": -3.405,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 1813,
+              "allowed": 453.25,
+              "claimed": 1813,
+              "metric": "sells_1h",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 1386,
+              "allowed": 346.5,
+              "claimed": 1386,
+              "metric": "buys_1h",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 4,
+          "total": 4,
+          "tx": "2p847tWdmqRZPhcPGQEYcLv5Too23cEwuEYg5t5UkNJ3M7KCA1JFpw3PJAE6T7TDCbhMcPg6r8FpmbmWPLQPQMr9",
+          "receipt_hash": "67ce96d8f2ea41bd4cdcae1d81376b9c2b37e0a6c3792ccf1d782551e4c57983"
         }
       ]
     },

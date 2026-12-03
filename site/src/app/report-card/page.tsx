@@ -16,6 +16,7 @@ interface Decision {
 interface Agent {
   vault: string; network: string; model: string; decisions: number; trades: number; holds: number; refused: number; errors: number; failed: number;
   claims_right: number; claims_total: number; grounded: number | null; cited_nothing: number; graded: number; recent: Decision[];
+  proof?: { proven: boolean; needed: number; accepted: number; failing: string[] };
 }
 const card = data as unknown as { generated_at: string; attribution: string; agents: Agent[] };
 
@@ -27,7 +28,8 @@ const WHY: Record<string, string> = {
   not_a_number: "not a number",
 };
 const short = (s: string) => (s.length > 14 ? `${s.slice(0, 6)}…${s.slice(-4)}` : s);
-const modelName = (m: string) => m.replace(/^[a-z-]+:/, "");
+// "provider:Vendor/Model" -> "Model"
+const modelName = (m: string) => m.replace(/^[a-z-]+:/, "").replace(/^.*\//, "");
 const num = (v: number | null) => (v === null ? "n/a" : Math.abs(v) >= 1000 ? v.toLocaleString("en-US", { maximumFractionDigits: 0 }) : String(Number(v.toPrecision(6))));
 const pct = (g: number | null) => (g === null ? "n/a" : `${Math.round(g * 100)}%`);
 const explorer = (network: string, tx: string) => `https://explorer.solana.com/tx/${tx}${network === "solana-devnet" ? "?cluster=devnet" : ""}`;
@@ -37,6 +39,14 @@ const account = (network: string, a: string) => `https://explorer.solana.com/add
 const place = (network: string) => (network === "solana-devnet" ? "Solana devnet" : "Solana");
 const FRAMES = ["#D4FF3A", "#7FD1FF", "#FFB547", "#C792FF", "#5EF2C1", "#FF7AB6"];
 const RESULT: Record<string, string> = { traded: "traded", refused: "refused", error: "no decision", failed: "swap failed" };
+
+/** Foil and "Model proven" only when every decision that needed a proof passed every check. */
+const mark = (a: Agent) => (a.proof?.proven ? { label: "Model proven", proven: true } : a.proof ? { label: "Proof pending", proven: false } : { label: "Model unproven", proven: false });
+function ProofNote({ a }: { a: Agent }) {
+  if (!a.proof) return <p className="note">The model is named by whoever runs it. It is not proven on this card.</p>;
+  if (a.proof.proven) return <p className="note ok">Every decision carries a proof that this model, running in a sealed enclave, produced it: {a.proof.accepted} of {a.proof.needed} checked.</p>;
+  return <p className="note">This model runs in a sealed enclave and signs each reply, but the proof is not accepted yet: {a.proof.accepted} of {a.proof.needed} decisions pass every check.</p>;
+}
 
 function Back({ a }: { a: Agent }) {
   return (
@@ -52,7 +62,7 @@ function Back({ a }: { a: Agent }) {
         <dt>Figures right</dt><dd>{a.claims_total ? `${a.claims_right} of ${a.claims_total}` : "none cited"}</dd>
         <dt>Cited nothing</dt><dd>{a.cited_nothing}</dd>
       </dl>
-      <p className="note">The model is named by whoever runs it. It is not proven on this card.</p>
+      <ProofNote a={a} />
       <div><h4>Latest</h4><ul>
         {a.recent.slice(0, 4).map((d) => (
           <li key={d.receipt_hash + d.ts}>
@@ -96,7 +106,7 @@ export default function ReportCard() {
         {card.agents.map((a, i) => (
           <AgentCard key={a.vault + a.model} name={modelName(a.model)} corner={pct(a.grounded)} kind="AI agent" place={place(a.network)} frame={FRAMES[i % FRAMES.length]}
             stats={[[String(a.decisions), "Decisions"], [a.claims_total ? `${a.claims_right}/${a.claims_total}` : "n/a", "Figures right"], [String(a.refused), "Refused"]]}
-            serial={`SG-${a.vault.slice(0, 4).toUpperCase()}`} mark={{ label: "Model unproven", proven: false }}
+            serial={`SG-${a.vault.slice(0, 4).toUpperCase()}`} mark={mark(a)}
             decisions={a.recent.map((d) => ({ ts: d.ts, result: d.result, right: d.right, total: d.total }))} back={<Back a={a} />} />))}
       </div>
       <p className="muted" style={{ margin: "-8px 0 20px", fontSize: 12.5 }}>

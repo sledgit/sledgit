@@ -47,7 +47,24 @@ export interface AgentCard {
   cited_nothing: number;
   /** Graded decisions (those made with CoinGecko's figures in front of the agent). */
   graded: number;
+  /** Present only for a vault whose model-proof check was supplied (`verify-attestation` on its receipts). */
+  proof?: ModelProof;
   recent: CardDecision[];
+}
+
+/** The result of checking a vault's model proofs: `proven` only when every decision that needed a proof passed every check. */
+export interface ModelProof { proven: boolean; needed: number; accepted: number; failing: string[] }
+
+/** A `verify-attestation <receipts.jsonl>` result, reduced to what the card shows. Anything malformed proves nothing. */
+export function modelProof(season: unknown): { vault: string; proof: ModelProof } | undefined {
+  const r = obj(season), vault = str(r.vault, 80);
+  if (!vault || !Array.isArray(r.decisions)) return undefined;
+  const needed = (r.decisions as unknown[]).map(obj).filter((d) => d.exempt !== true);
+  const failing = new Set<string>();
+  for (const d of needed) for (const c of Array.isArray(d.failed) ? d.failed.map(obj) : []) failing.add(str(c.name, 80));
+  for (const pr of Array.isArray(r.problems) ? r.problems : []) failing.add(str(pr, 80));
+  const accepted = needed.filter((d) => d.attested === true).length;
+  return { vault, proof: { proven: r.tee_pill === true && needed.length > 0 && accepted === needed.length, needed: needed.length, accepted, failing: [...failing].slice(0, 6) } };
 }
 
 export interface ReportCard { schema: typeof REPORT_SCHEMA; generated_at: string; attribution: string; agents: AgentCard[] }
@@ -70,7 +87,8 @@ function classify(r: Row): { result: CardDecision["result"]; refusal?: string; e
 }
 
 /** Outcome lines (any order, any mix of vaults and models) -> one card per vault and model. Dry runs are left out. */
-export function buildReportCard(rows: unknown[], generatedAt: string): ReportCard {
+export function buildReportCard(rows: unknown[], generatedAt: string, proofs: unknown[] = []): ReportCard {
+  const proofOf = new Map(proofs.map(modelProof).filter((x) => x !== undefined).map((x) => [x.vault, x.proof]));
   const by = new Map<string, { head: Pick<AgentCard, "vault" | "network" | "model">; list: CardDecision[] }>();
   for (const raw of rows) {
     const r = obj(raw);
@@ -101,6 +119,7 @@ export function buildReportCard(rows: unknown[], generatedAt: string): ReportCar
       trades: count("traded"), holds: count("held"), refused: count("refused"), refusals, errors: count("error"), failed: count("failed"),
       claims_right: right, claims_total: total, grounded: total ? right / total : null,
       cited_nothing: graded.filter((d) => d.total === 0).length, graded: graded.length,
+      ...(proofOf.has(head.vault) ? { proof: proofOf.get(head.vault)! } : {}),
       recent: list.slice(-RECENT).reverse().map(({ ...d }) => { delete (d as { graded?: boolean }).graded; return d; }),
     });
   }
@@ -120,15 +139,17 @@ export function readOutcomes(paths: string[]): unknown[] {
   return rows;
 }
 
-export const REPORT_USAGE = `sledgit report-card --outcomes <file.outcomes.jsonl> [--outcomes <file> ...] [--out <file>]
+export const REPORT_USAGE = `sledgit report-card --outcomes <file.outcomes.jsonl> [--outcomes <file> ...] [--proof <season.json> ...] [--out <file>]
   The report card for the agents in those outcome files: decisions, refusals, and how many cited figures matched CoinGecko.`;
 
 export function reportCard(argv: string[], deps: { log?: (s: string) => void; now?: () => Date } = {}): number {
   const log = deps.log ?? ((s: string) => console.log(s));
-  const { values: o } = parseArgs({ args: argv, options: { outcomes: { type: "string", multiple: true }, out: { type: "string" }, help: { type: "boolean", short: "h" } } });
+  const { values: o } = parseArgs({ args: argv, options: { outcomes: { type: "string", multiple: true }, proof: { type: "string", multiple: true }, out: { type: "string" }, help: { type: "boolean", short: "h" } } });
   if (o.help) { log(REPORT_USAGE); return 0; }
   if (!o.outcomes?.length) throw new Error(`--outcomes is required\n${REPORT_USAGE}`);
-  const card = buildReportCard(readOutcomes(o.outcomes), (deps.now ?? (() => new Date()))().toISOString());
+  // A proof file that is missing or unreadable proves nothing; the card is still built.
+  const proofs = (o.proof ?? []).map((f) => { try { return JSON.parse(readFileSync(f, "utf8")) as unknown; } catch { return undefined; } });
+  const card = buildReportCard(readOutcomes(o.outcomes), (deps.now ?? (() => new Date()))().toISOString(), proofs);
   const text = JSON.stringify(card, null, 2) + "\n";
   if (o.out) { writeFileSync(o.out, text); log(`${card.agents.length} agents, ${card.agents.reduce((a, c) => a + c.decisions, 0)} decisions -> ${o.out}`); }
   else log(text);

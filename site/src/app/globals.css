@@ -561,4 +561,5 @@ a.tc-mark::after{content:"↗";font-size:1.1em;line-height:1}
 .tc-scroll li small{display:block;color:#8D958F;font-family:var(--mono);font-size:.82em}
 .tc-scroll a{color:#D4FF3A}
 .tc-scroll .note{color:#B7BEB8;border-left:2px solid #FFB547;padding-left:3cqw;margin:0;font-size:.92em}
+.tc-scroll .note.ok{border-left-color:#D4FF3A}
 @media (prefers-reduced-motion: reduce){.tc-rot{transition:none}}
