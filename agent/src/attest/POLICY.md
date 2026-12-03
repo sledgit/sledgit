@@ -47,6 +47,18 @@ TDX quote `UpToDate`, debug off, report_data, RTMR3, MRCONFIGID, NVIDIA GPU verd
 The images match NEAR's published repositories on Docker Hub (`nearaidev/*`). We have **not** cryptographically
 verified their build provenance (Sigstore).
 
+Added on 2026-12-03, from the bundles of recorded decisions (19 November to 3 December) and a keyless report the same
+day. Each bundle passed the hardware checks; each image digest exists in its public Docker Hub repository; application
+ids, key provider and the model's signer are unchanged.
+- gateway: seven configurations (`3acd…`, `53cd…`, `1787…`, `a1c3…`, `c808…`, `9798…`, `df34…`), which differ in the
+  `cloud-api`, `cvm-ingress` and telemetry collector images, one new setting and telemetry configuration
+- model enclave: configurations `e390…` and `e4b8…`, OS image `3bb7…` (MRTD `e107…`), new `compose-manager` and launcher
+  images, and NEAR's own telemetry collector image, which the launcher may replace while the machine runs (this widens
+  gap 2 below)
+
+The gateway is redeployed every few days, so this list goes stale quickly; decisions made on an unlisted release get no
+pill until it is added.
+
 ## Refreshing
 
 When NEAR AI redeploys, new decisions lose the pill (fail closed) until the list is refreshed:
