@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AgentCard } from "@/components/agent-card";
 import { Kpi, PageHead } from "@/components/ui";
 import data from "@/data/report-card.json";
+import allowData from "@/data/allowed-pools.json";
 
 export const metadata: Metadata = {
   title: "Report card",
@@ -19,6 +20,10 @@ interface Agent {
   proof?: { proven: boolean; needed: number; accepted: number; failing: string[] };
 }
 const card = data as unknown as { generated_at: string; attribution: string; agents: Agent[] };
+
+interface AllowedPool { pool: string; base_symbol: string; quote_symbol: string; reserve_usd: number; volume_24h_usd: number; created_at: string; money: string }
+const allow = allowData as unknown as { generated_at: string; rules: { minReserveUsd: number; minVolume24hUsd: number; minAgeHours: number }; pools: AllowedPool[]; dropped: { why: string }[] };
+const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 
 const WHY: Record<string, string> = {
   ok: "matches CoinGecko",
@@ -152,6 +157,26 @@ export default function ReportCard() {
             </tbody>
           </table></div>
         </div>))}
+      <div className="panel" style={{ marginBottom: 20 }}>
+        <div className="ph"><span>Pools an agent may be pointed at</span><span className="r">{allow.pools.length} of {allow.pools.length + allow.dropped.length} that passed CoinGecko&apos;s filter</span></div>
+        <div className="tblwrap"><table className="tbl">
+          <thead><tr><th>Pair</th><th>Paid with</th><th className="r">Liquidity</th><th className="r">24 h volume</th><th className="r hide-s">Pool since</th><th className="hide-s">Pool</th></tr></thead>
+          <tbody>
+            {allow.pools.map((p) => (
+              <tr key={p.pool}>
+                <td><b style={{ color: "var(--strong)", fontWeight: 600 }}>{p.base_symbol}/{p.quote_symbol}</b></td>
+                <td>{p.money}</td>
+                <td className="r">{usd(p.reserve_usd)}</td>
+                <td className="r">{usd(p.volume_24h_usd)}</td>
+                <td className="r hide-s">{p.created_at.slice(0, 10)}</td>
+                <td className="hide-s"><a href={"https://www.geckoterminal.com/solana/pools/" + p.pool} target="_blank" rel="noopener noreferrer"><code>{short(p.pool)}</code></a></td>
+              </tr>))}
+          </tbody>
+        </table></div>
+      </div>
+      <p className="muted" style={{ margin: "-8px 0 20px", fontSize: 12.5 }}>
+        Orca pools on Solana mainnet with at least {usd(allow.rules.minReserveUsd)} of liquidity, {usd(allow.rules.minVolume24hUsd)} of volume in 24 hours and {Math.round(allow.rules.minAgeHours / 24)} days of age, that pass CoinGecko&apos;s quality checks, and that a vault can hold (one side SOL or USDC, standard tokens only). The list says a pool is established. It does not say its token is a good buy. Updated {when(allow.generated_at)}.
+      </p>
       <p className="muted" style={{ fontSize: 12.5 }}>
         {card.attribution}. Figures come from the CoinGecko API (GeckoTerminal on-chain data) at the moment of each decision, and are sealed in that decision's receipt, so the grading can be repeated by anyone. Updated {when(card.generated_at)}.
       </p>

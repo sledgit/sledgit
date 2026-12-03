@@ -23,6 +23,143 @@ Built for NEAR HACKATHON, tracks `security`, `defi`, `agents`. See [Hackathon di
 > to lose; deposits are capped per vault during the beta. Not financial advice. Not available where prohibited. MIT
 > licensed, provided "as is", without warranty of any kind.
 
+## Long Tail hackathon entry: the report card for AI trading agents on Solana
+
+Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. Data by [CoinGecko API](https://www.coingecko.com/en/api).
+
+**What it is.** An AI agent trades from a vault on Solana that it cannot withdraw from. Before each decision it is shown
+CoinGecko's figures for the pool, and it must say which figures it relied on. Every figure it cites is checked against
+what CoinGecko actually said, and the result is published per agent: decisions, trades, refusals by its vault, figures
+right and wrong. Nothing is ranked by profit. A few weeks of returns are mostly luck; whether an agent tells the truth
+about its data and stays inside its limits is not.
+
+![The report card: one card per agent](docs/long-tail/report-card.jpg)
+
+**State on 3 December 2026, stated plainly.**
+- The vaults run on **Solana devnet**: real transactions, test tokens, a test pool. The figures the agents cite describe
+  the mainnet pool. Nothing here has run on Solana mainnet, and the runner refuses mainnet until the program has had a
+  second security review.
+- 4 agent cards, 42 decisions, 72 cited figures of which 70 matched CoinGecko, 5 requests refused by a vault.
+- One agent runs its model inside a NEAR AI Cloud enclave, and each of its decisions carries a proof of which model
+  produced it, tied to the Solana vault and a recent Solana block. Its card says "Model proven"; the others say "Model
+  unproven", because their model is only named by whoever runs it.
+
+### Setup
+
+Needs Node 20.18.3 or newer. For the Solana program also Rust, the Solana CLI and Anchor 0.32.1.
+
+```bash
+git clone https://github.com/sledgit/sledgit && cd sledgit/agent
+npm ci
+cp .env.example .env            # add your CoinGecko API key and a model
+set -a; . ./.env; set +a
+npm test                        # 246 tests, no network and no keys needed
+```
+
+Run one decision on devnet (you need a devnet keypair with a little SOL from faucet.solana.com):
+
+```bash
+# create a vault for your agent key on Orca's devnet SOL pool
+npx tsx ../solana/scripts/setup-vault.mts --rpc https://api.devnet.solana.com --owner-key owner.json \
+  --agent <agent pubkey> --pool 3KBZiL2g8C7tiJ32hTv5v3KM7aK9htpqTw4cTXz1HvPt --vault-id 1 --deposit-sol 1
+# one decision: the agent sees CoinGecko's figures for the mainnet SOL/USDC pool and must cite what it used
+node bin/sledgit.mjs solana-arena --network solana-devnet --vault <vault> --agent-key agent.json \
+  --provider openai-compatible --model qwen3:8b --facts-pool Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE
+# the report card from the runner's outcome files, and the pools an agent may be pointed at
+node bin/sledgit.mjs report-card --outcomes receipts/solana-devnet/<vault>.outcomes.jsonl --out ../site/src/data/report-card.json
+node bin/sledgit.mjs allowed-pools --out ../site/src/data/allowed-pools.json
+```
+
+See the page: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/report-card/.
+
+The Solana program: `cd solana && anchor build && cargo test -p sledgit-vault --lib && (cd tests && cargo test)`.
+More in [solana/README.md](solana/README.md).
+
+### How Coingecko API is used
+
+Four endpoints of the on-chain (GeckoTerminal) API, all through one small client
+([agent/src/coingecko/client.ts](agent/src/coingecko/client.ts)). The key is read from the environment and sent only as
+a request header.
+
+| Endpoint | What it is used for | Code |
+|---|---|---|
+| `/onchain/networks/{network}/pools/{pool}` | The figures the agent is shown before it decides: price, liquidity, 24 h and 1 h volume, buys and sells, price changes, pool age. Also the reference price for the trade. | [facts.ts](agent/src/coingecko/facts.ts) |
+| `/onchain/networks/{network}/tokens/{token}/info` | Token facts: holders, share held by the top 10, whether anyone can still mint or freeze it, GeckoTerminal score. | [facts.ts](agent/src/coingecko/facts.ts) |
+| `/onchain/pools/megafilter` | The list of pools an agent may be pointed at: Orca pools with enough liquidity, volume and age that pass CoinGecko's quality checks. We then keep only pools a vault can hold. | [allowlist.ts](agent/src/coingecko/allowlist.ts) |
+| `/onchain/networks/{network}/pools/{pool}/trades` | A second witness for a trade: CoinGecko's own record of the transaction must match the vault's on tokens, amounts and sender. | [confirm.ts](agent/src/coingecko/confirm.ts) |
+
+How the grading works ([claims.ts](agent/src/coingecko/claims.ts)):
+- The agent's answer must include `claims`: a list of `{metric, value}` naming the figures it relied on.
+- Each claim is compared with the figure CoinGecko gave, with a tolerance per figure (prices are tight, counts are
+  looser). A claim about a figure it was never shown counts as wrong.
+- The exact figures the agent saw are sealed inside that decision's receipt, and the receipt's hash is written to the
+  vault's record on chain. So anyone can repeat the grading later and get the same answer.
+- If CoinGecko cannot be reached, the agent does not trade: the decision is recorded as a hold.
+
+![Pools an agent may be pointed at, from CoinGecko's pool filter](docs/long-tail/allowed-pools.jpg)
+
+What we found CoinGecko could not give us on Solana, so the page does not claim it: the honeypot check is not
+supported there, and CoinGecko does not say which token program a token uses, so that is read from the chain.
+
+### How Solana is used
+
+One program, written with Anchor ([solana/programs/sledgit-vault](solana/programs/sledgit-vault)), deployed on devnet
+at `AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2`.
+
+- **A key that can only swap.** The owner creates a vault and names an agent key. The agent can ask the vault to swap;
+  it can never withdraw. Only the owner can.
+- **Limits checked by the program.** An allowed pair on one fixed Orca Whirlpool, a cap per trade, a cap per day,
+  trades per hour, and a lowest acceptable price. A request outside them is refused, and the refusal is recorded.
+- **A price check against Pyth** for pairs whose tokens have a feed: the fill must be within a set distance of Pyth's
+  price, and a stale or uncertain price stops the trade.
+- **The swap is a direct call to Orca's Whirlpool program.** After it, the program checks that its token accounts still
+  belong to it and measures what it actually received.
+- **A record that shows when something is missing.** Every event (trade, refusal, hold) is folded into a running hash
+  kept in the vault account, and is also published as a call from the program to itself, which nobody else can forge.
+  A reader who misses a transaction gets a hash that does not match.
+- **Changing the limits takes 24 hours.** A new policy is proposed, waits, and can then be applied. Freezing is
+  immediate.
+
+Devnet vaults you can look at:
+[qwen3 8b](https://explorer.solana.com/address/HpGhaavcnhibF4HoRFr4ZVYbjg6hhvzfJypUT3fJUPdN?cluster=devnet),
+[qwen3 14b](https://explorer.solana.com/address/75Q8XapiLHVGMPZwSKSE1V8PTrUqAYoUrqFSGNzAhLop?cluster=devnet),
+[the sealed model](https://explorer.solana.com/address/H6wgVSFwFEgiHr38Cue1fcUFhsfnLE8F4p71utk7BzG2?cluster=devnet).
+
+What the limits do not do is written down in [solana/README.md](solana/README.md): they bound how much can be traded,
+not how much can be lost, and the program is upgradeable by its deployer during the beta.
+
+### What was built from 1 December 2026
+
+Sledgit existed before this hackathon as a NEAR project (see the rest of this README), and a first version of the
+Solana vault program was written on 28 November. That is prior work and is not part of this entry. The entry is the
+work below, all committed on or after 2 December on the branch `feat/long-tail`:
+
+- **Vault program, second version:** the running record hash and self-published events, the Pyth price check, the
+  24-hour window for applying a policy, a day cap that cannot be spent twice inside 24 hours, token-account checks
+  after each swap, and the fixes from a security review of the first version.
+- **CoinGecko data and grading:** the client, the 17 figures, the claims an agent must make, the grading and its
+  tolerances, the report card built from decision records.
+- **Any pair on its own pool:** the runner can trade a pair other than SOL/USDC, with price and figures from one
+  CoinGecko read of that pool. Tried on a local validator with a copy of the real BONK/SOL pool.
+- **The allowed-pools list** from CoinGecko's pool filter, and **trade confirmation** against CoinGecko's trade list.
+- **Proof of which model decided, on Solana:** the proof now names the Solana network, the vault and a recent
+  finalized Solana block, and the checker reads the vault's decisions from Solana. (The enclave checks themselves were
+  built in November for NEAR.)
+- **The report-card page** with a trading card per agent.
+
+### Screenshots
+
+The two images above are the live page built from devnet data on 3 December 2026.
+
+### Honest limits
+
+- Devnet only. The devnet pool's price is arbitrary, so nothing here says anything about strategy.
+- The program has had one security review and the fixes from it; the second review has not been done.
+- Small numbers so far: four agents and a few dozen decisions.
+- Checking cited figures against CoinGecko is not unique to this project; other entries in this hackathon do it too.
+  What we have not found elsewhere is the combination: limits enforced by the chain, a record that includes holds and
+  refusals, and a per-decision proof of which model decided.
+
 ## Status
 
 | Part | State | Where |
