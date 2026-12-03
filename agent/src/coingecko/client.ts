@@ -31,6 +31,21 @@ export class CoinGecko {
     return this.get(`/onchain/networks/${network}/pools/${pool}?include=base_token,quote_token,dex`);
   }
 
+  /** Pools on one exchange that pass size, age and CoinGecko's own quality checks, largest volume first (20 a page). */
+  pools(o: { network: string; dex: string; minReserveUsd: number; minVolume24hUsd: number; minAgeHours: number; page?: number }): Promise<unknown> {
+    if (!NETWORK.test(o.network) || !NETWORK.test(o.dex)) throw new Error("bad network or exchange id");
+    const n = (v: number) => { if (!Number.isFinite(v) || v < 0) throw new Error("bad filter value"); return Math.floor(v); };
+    const page = n(o.page ?? 1) || 1;
+    return this.get(`/onchain/pools/megafilter?networks=${o.network}&dexes=${o.dex}&reserve_in_usd_min=${n(o.minReserveUsd)}&h24_volume_usd_min=${n(o.minVolume24hUsd)}` +
+      `&pool_created_hour_min=${n(o.minAgeHours)}&checks=good_gt_score,on_coingecko&sort=h24_volume_usd_desc&include=base_token,quote_token&page=${page}`);
+  }
+
+  /** A pool's latest trades (up to 300 from the last 24 hours), each with its transaction and the account that sent it. */
+  trades(network: string, pool: string): Promise<unknown> {
+    check(network, pool);
+    return this.get(`/onchain/networks/${network}/pools/${pool}/trades`);
+  }
+
   /** One token: holders, mint and freeze authority, honeypot flag, GeckoTerminal score. */
   tokenInfo(network: string, token: string): Promise<unknown> {
     check(network, token);

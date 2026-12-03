@@ -11,6 +11,9 @@ import { nearUsdt, type RefPrice } from "./price.js";
 import { tick, loadPrompt, attestationsDir } from "./arena.js";
 import { solanaArena, solanaCollect } from "./solana/arena.js";
 import { reportCard } from "./coingecko/report.js";
+import { allowedPools } from "./coingecko/allowlist.js";
+import { fetchConfirmation } from "./coingecko/confirm.js";
+import { CoinGecko } from "./coingecko/client.js";
 import { HOUSE_RULES, houseRule } from "./strategies/house.js";
 import { PAIRS } from "./pairs.js";
 import { dailyCandles } from "./strategies/market.js";
@@ -166,6 +169,15 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   if (argv[0] === "solana-arena") return solanaArena(argv.slice(1), { env, log, warn, defaultModel });
   if (argv[0] === "solana-collect") return solanaCollect(argv.slice(1), { env, log, warn });
   if (argv[0] === "report-card") return reportCard(argv.slice(1), { log });
+  if (argv[0] === "allowed-pools") return allowedPools(argv.slice(1), env, { log });
+  if (argv[0] === "confirm-trade") {
+    // confirm-trade <pool> <tx> <token_in> <token_out> <amount_in> <amount_out>: CoinGecko's record of a mainnet trade.
+    const [pool, tx, token_in, token_out, amount_in, amount_out] = argv.slice(1);
+    if (!amount_out) throw new Error("confirm-trade <pool> <tx> <token_in> <token_out> <amount_in> <amount_out>");
+    const c = await fetchConfirmation(new CoinGecko(env.COINGECKO_API_KEY), "solana", pool, { tx, token_in, token_out, amount_in, amount_out });
+    log(JSON.stringify(c, null, 2));
+    return c.status === "confirmed" ? 0 : 1;
+  }
 
   const { values: o, positionals } = parseArgs({
     args: argv,

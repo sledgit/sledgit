@@ -287,3 +287,58 @@ test("report card: a vault's model proof is shown only as its check found it", a
   assert.equal(modelProof({ ...fail, tee_pill: true })!.proof.proven, false);
   assert.equal(modelProof({ vault: "V", tee_pill: true, decisions: [] })!.proof.proven, false);
 });
+
+// ---- allowed pools and trade confirmation
+const SOL_MINT = "So11111111111111111111111111111111111111112", USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const BONK_MINT = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263", PUMP_MINT = "pumpCmXqMfrsAkQ5r49WcJnRayYRqmXz6ae8H7H9Dfn";
+const poolRow = (address: string, base: string, quote: string, over: Record<string, unknown> = {}) => ({
+  attributes: { address, name: "x", pool_created_at: "2025-01-01T00:00:00Z", reserve_in_usd: "500000", volume_usd: { h24: "90000" }, ...over },
+  relationships: { base_token: { data: { id: `solana_${base}` } }, quote_token: { data: { id: `solana_${quote}` } } } });
+const included = [[SOL_MINT, "SOL"], [USDC_MINT, "USDC"], [BONK_MINT, "Bonk"], [PUMP_MINT, "<img src=x>"]].map(([address, symbol]) => ({ id: `solana_${address}`, attributes: { address, symbol } }));
+
+test("allowed pools: only pools a vault can hold are listed, and every dropped pool says why", async () => {
+  const { buildAllowList, DEFAULT_RULES, CLASSIC_TOKEN_PROGRAM } = await import("../src/coingecko/allowlist.js");
+  const P = (n: number) => `${"1".repeat(31)}${"ABCDEFGH"[n]}`;
+  const page = { included, data: [
+    poolRow(P(0), BONK_MINT, SOL_MINT),
+    poolRow(P(1), SOL_MINT, USDC_MINT),
+    poolRow(P(2), PUMP_MINT, SOL_MINT),
+    poolRow(P(3), BONK_MINT, PUMP_MINT),
+    poolRow(P(4), BONK_MINT, USDC_MINT, { reserve_in_usd: "10" }),
+    poolRow("not an address", BONK_MINT, SOL_MINT),
+    poolRow(P(0), BONK_MINT, SOL_MINT),
+  ] };
+  const asked: number[] = [];
+  const cg = { pools: async (o: { page?: number }) => { asked.push(o.page ?? 1); return page; } };
+  const program = async (m: string) => (m === PUMP_MINT ? "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" : CLASSIC_TOKEN_PROGRAM);
+  const list = await buildAllowList(cg, program, DEFAULT_RULES, new Date("2026-12-03T00:00:00Z"));
+  assert.deepEqual(asked, [1], "a short page is the last page");
+  assert.deepEqual(list.pools.map((p) => [p.pool, p.base_symbol, p.money]), [[P(0), "Bonk", "SOL"]]);
+  assert.deepEqual(list.dropped.map((d) => d.why).sort(), ["below_threshold", "both_sides_money", "malformed", "no_sol_or_usdc_side", "token_program"]);
+  assert.ok(!JSON.stringify(list).includes("<img"), "a symbol that is not a plain ticker is not kept");
+  assert.equal(list.attribution, "Data provided by CoinGecko");
+});
+
+test("allowed pools: the filter request carries only numbers and plain ids", async () => {
+  const { CoinGecko } = await import("../src/coingecko/client.js");
+  const urls: string[] = [];
+  const cg = new CoinGecko("k", async (url) => { urls.push(url); return { status: 200, ok: true, json: async () => ({}) }; });
+  await cg.pools({ network: "solana", dex: "orca", minReserveUsd: 100000.9, minVolume24hUsd: 5, minAgeHours: 720 });
+  assert.match(urls[0], /megafilter\?networks=solana&dexes=orca&reserve_in_usd_min=100000&h24_volume_usd_min=5&pool_created_hour_min=720&checks=good_gt_score,on_coingecko/);
+  assert.throws(() => cg.pools({ network: "solana&x=1", dex: "orca", minReserveUsd: 1, minVolume24hUsd: 1, minAgeHours: 1 }), /bad network/);
+  assert.throws(() => cg.pools({ network: "solana", dex: "orca", minReserveUsd: NaN, minVolume24hUsd: 1, minAgeHours: 1 }), /bad filter/);
+  assert.ok(!urls.join().includes("k&") && !urls.join().includes("=k"), "the key is never in a URL");
+});
+
+test("confirm: CoinGecko's record of a trade must match ours on tokens, amounts and sender", async () => {
+  const { confirmTrade } = await import("../src/coingecko/confirm.js");
+  const row = (over: Record<string, unknown> = {}) => ({ attributes: { tx_hash: "TX1", tx_from_address: "AGENT", from_token_address: USDC_MINT, to_token_address: SOL_MINT,
+    from_token_amount: "1010.965052", to_token_amount: "15.652158281", volume_in_usd: "1012.81", block_timestamp: "2026-12-03T11:45:46Z", ...over } });
+  const ours = { tx: "TX1", sender: "AGENT", token_in: USDC_MINT, token_out: SOL_MINT, amount_in: "1010.965052", amount_out: "15.652158281" };
+  assert.deepEqual(confirmTrade(ours, { data: [row({ tx_hash: "OTHER" }), row()] }), { status: "confirmed", volume_usd: 1012.81, block_time: "2026-12-03T11:45:46Z" });
+  assert.deepEqual(confirmTrade(ours, { data: [row({ tx_hash: "OTHER" })] }), { status: "not_listed", trades_seen: 1 });
+  assert.equal(confirmTrade(ours, { data: [row({ to_token_amount: "15.0" })] }).status, "mismatch");
+  assert.deepEqual(confirmTrade(ours, { data: [row({ tx_from_address: "SOMEONE" })] }), { status: "mismatch", field: "sender", theirs: "SOMEONE" });
+  assert.deepEqual(confirmTrade({ ...ours, token_in: SOL_MINT, token_out: USDC_MINT }, { data: [row()] }).status, "mismatch");
+  assert.deepEqual(confirmTrade(ours, "garbage"), { status: "not_listed", trades_seen: 0 });
+});

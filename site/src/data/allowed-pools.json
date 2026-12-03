@@ -1,0 +1,279 @@
+{
+  "schema": "sledgit.allowed-pools/1",
+  "generated_at": "2026-12-03T11:48:38.256Z",
+  "attribution": "Data provided by CoinGecko",
+  "rules": {
+    "network": "solana",
+    "dex": "orca",
+    "minReserveUsd": 100000,
+    "minVolume24hUsd": 50000,
+    "minAgeHours": 720,
+    "maxPages": 3
+  },
+  "pools": [
+    {
+      "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+      "base": "cbbtcf3aa214zXHbiAZQwf4122FBYbraNdFqgw4iMij",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "cbBTC",
+      "quote_symbol": "USDC",
+      "reserve_usd": 3215272.4658,
+      "volume_24h_usd": 19902217.6255844,
+      "created_at": "2026-05-01T00:00:05Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+      "base": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "WETH",
+      "quote_symbol": "SOL",
+      "reserve_usd": 3656745.0821,
+      "volume_24h_usd": 12642422.9378709,
+      "created_at": "2026-05-01T00:00:04Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+      "base": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "WBTC",
+      "quote_symbol": "SOL",
+      "reserve_usd": 1393116.7191,
+      "volume_24h_usd": 8740474.59871087,
+      "created_at": "2026-05-01T00:00:02Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "5BQCndqT4ZHv4PDqVX4kXD2rZNLfDb64akKd1ATrVwsz",
+      "base": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "STONK",
+      "quote_symbol": "USDC",
+      "reserve_usd": 112345.143,
+      "volume_24h_usd": 6887349.51180303,
+      "created_at": "2026-10-04T05:57:40Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+      "base": "6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "STONK",
+      "quote_symbol": "SOL",
+      "reserve_usd": 651192.338,
+      "volume_24h_usd": 3712557.38539245,
+      "created_at": "2026-08-05T03:58:13Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+      "base": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "HYPE",
+      "quote_symbol": "SOL",
+      "reserve_usd": 2634095.509,
+      "volume_24h_usd": 3121757.92390663,
+      "created_at": "2025-10-18T01:52:31Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+      "base": "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "JitoSOL",
+      "quote_symbol": "SOL",
+      "reserve_usd": 3590124.688,
+      "volume_24h_usd": 1985512.37819748,
+      "created_at": "2023-07-05T14:33:05Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+      "base": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "JUP",
+      "quote_symbol": "SOL",
+      "reserve_usd": 440644.5729,
+      "volume_24h_usd": 1101124.62468052,
+      "created_at": "2026-05-01T00:00:03Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+      "base": "pSo1f9nQXWgXibFtKf7NWYxb5enAM4qfP6UJSiXRQfL",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "PSOL",
+      "quote_symbol": "SOL",
+      "reserve_usd": 955279.3447,
+      "volume_24h_usd": 792979.209763193,
+      "created_at": "2025-05-06T22:48:04Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "4fuUiYxTQ6QCrdSq9ouBYcTM7bqSwYTSyLueGZLTy4T4",
+      "base": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "quote": "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",
+      "base_symbol": "USDC",
+      "quote_symbol": "USDT",
+      "reserve_usd": 621687.9627,
+      "volume_24h_usd": 668431.318684718,
+      "created_at": "2026-05-01T00:01:48Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "Ckp1kwZqosaLU1h3zWtuaMBubyWM7LX3cxYezRVin7p2",
+      "base": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "TRUMP",
+      "quote_symbol": "SOL",
+      "reserve_usd": 102601.6011,
+      "volume_24h_usd": 466446.083746281,
+      "created_at": "2026-05-01T00:00:07Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+      "base": "METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "MPLX",
+      "quote_symbol": "USDC",
+      "reserve_usd": 736463.5045,
+      "volume_24h_usd": 370272.563211362,
+      "created_at": "2026-05-01T00:03:45Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "5azLWnTEGdETPwjiXb55x6MUuqpK9QQAazNqihCxtcgq",
+      "base": "98sMhvDwXj1RQi5c5Mndm3vPe9cBqPrbLaufMXFNMh5g",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "HYPE",
+      "quote_symbol": "USDC",
+      "reserve_usd": 288950.5305,
+      "volume_24h_usd": 220678.347246778,
+      "created_at": "2025-11-14T01:21:03Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+      "base": "6p6xgHyF7AeE6TZkSmFsko444wqoP15icUSqi2jfGiPN",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "TRUMP",
+      "quote_symbol": "USDC",
+      "reserve_usd": 582280.8074,
+      "volume_24h_usd": 211684.647952909,
+      "created_at": "2025-08-06T16:49:01Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+      "base": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
+      "quote": "So11111111111111111111111111111111111111112",
+      "base_symbol": "CARDS",
+      "quote_symbol": "SOL",
+      "reserve_usd": 652617.4817,
+      "volume_24h_usd": 203770.239709195,
+      "created_at": "2025-09-03T23:31:54Z",
+      "money": "SOL"
+    },
+    {
+      "pool": "AU971DrPyhhrpRnmEBp5pDTWL2ny7nofb5vYBjDJkR2E",
+      "base": "7vfCXTUXx5WJV5JADk17DUJ4ksgau7utNKj4b963voxs",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "WETH",
+      "quote_symbol": "USDC",
+      "reserve_usd": 133768.2339,
+      "volume_24h_usd": 142958.952969215,
+      "created_at": "2026-05-01T00:01:14Z",
+      "money": "USDC"
+    },
+    {
+      "pool": "55BrDTCLWayM16GwrMEQU57o4PTm6ceF9wavSdNZcEiy",
+      "base": "3NZ9JMVBmGAqocybic2c7LQCJScmgsAZ6vQqTDzcqmJh",
+      "quote": "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+      "base_symbol": "WBTC",
+      "quote_symbol": "USDC",
+      "reserve_usd": 105346.3919,
+      "volume_24h_usd": 101569.083731574,
+      "created_at": "2023-07-05T14:38:01Z",
+      "money": "USDC"
+    }
+  ],
+  "dropped": [
+    {
+      "pool": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+      "pair": "SOL/USDC",
+      "why": "both_sides_money"
+    },
+    {
+      "pool": "9tXiuRRw7kbejLhZXtxDxYs2REe43uH2e7k1kocgdM9B",
+      "pair": "PYUSD/USDC",
+      "why": "token_program"
+    },
+    {
+      "pool": "BofA2ViUSudPBTUms2KRuG6AHNeMawjNfwqTJDgx5BKW",
+      "pair": "PUMP/SOL",
+      "why": "token_program"
+    },
+    {
+      "pool": "5KqohoeGjTjyHAFJJywK4J7fkFuK82PfMyuseGgLKZu2",
+      "pair": "USDG/SOL",
+      "why": "token_program"
+    },
+    {
+      "pool": "9RqDTfwCx2SgxsvKpspQHc38HUo3B6hRd3oR9JR966Ps",
+      "pair": "USDG/USDC",
+      "why": "token_program"
+    },
+    {
+      "pool": "3wijQvPKm6jHQrAkfPpok5o8WjCWPm1DGG17NmeW8q1w",
+      "pair": "CASH/USDC",
+      "why": "token_program"
+    },
+    {
+      "pool": "9R9nmGDRdLLwWjc9raRjaRoZZNXiXQBEPGFRj6SfSkPQ",
+      "pair": "PYUSD/PRIME",
+      "why": "no_sol_or_usdc_side"
+    },
+    {
+      "pool": "5p58XYzEUuvceAb4momaQ943rTPLgigdBXtJNdnZTDJ9",
+      "pair": "USDG/USDe",
+      "why": "no_sol_or_usdc_side"
+    },
+    {
+      "pool": "FpCMFDFGYotvufJ7HrFHsWEiiQCGbkLCtwHiDnh7o28Q",
+      "pair": "SOL/USDC",
+      "why": "both_sides_money"
+    },
+    {
+      "pool": "FXPopoKVLHeXonysHMEonZZJ4nsUdFqr4RpFuAvLUvFB",
+      "pair": "USDe/PYUSD",
+      "why": "no_sol_or_usdc_side"
+    },
+    {
+      "pool": "EGZ7tiLeH62TPV1gL8WwbXGzEPa9zmcpVnnkPKKnrE2U",
+      "pair": "SOL/USDC",
+      "why": "both_sides_money"
+    },
+    {
+      "pool": "AWwk9TQTpp45Zpjr13PxeFsbgATJHYhb1UpGuw7QVKAV",
+      "pair": "USDG/sUSD.infra",
+      "why": "no_sol_or_usdc_side"
+    },
+    {
+      "pool": "7qbRF6YsyGuLUVs6Y1q64bdVrfe4ZcUUz1JRdoVNUJnm",
+      "pair": "SOL/USDC",
+      "why": "both_sides_money"
+    },
+    {
+      "pool": "4AFAkCSkSNmra64irggEFd8ZtF4WCtFe51qVaFFNBL2D",
+      "pair": "PUMP/USDC",
+      "why": "token_program"
+    },
+    {
+      "pool": "J6h5bf3iohBXtsRNRFAqFc5FeBCh3yAjxXGuiE1sTc5Q",
+      "pair": "USDG/USX",
+      "why": "no_sol_or_usdc_side"
+    }
+  ]
+}
