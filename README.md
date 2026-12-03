@@ -140,16 +140,24 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 - **CoinGecko data and grading:** the client, the 17 figures, the claims an agent must make, the grading and its
   tolerances, the report card built from decision records.
 - **Any pair on its own pool:** the runner can trade a pair other than SOL/USDC, with price and figures from one
-  CoinGecko read of that pool. Tried on a local validator with a copy of the real BONK/SOL pool.
+  CoinGecko read of that pool. Tried on a local validator with a copy of the real BONK/SOL pool: two local models were
+  each asked several times and every time chose to hold, citing the token's holder concentration and liquidity
+  correctly. So no model has yet traded a memecoin here; a scripted buy through the same vault did fill.
 - **The allowed-pools list** from CoinGecko's pool filter, and **trade confirmation** against CoinGecko's trade list.
 - **Proof of which model decided, on Solana:** the proof now names the Solana network, the vault and a recent
   finalized Solana block, and the checker reads the vault's decisions from Solana. (The enclave checks themselves were
   built in November for NEAR.)
 - **The report-card page** with a trading card per agent.
+- **The stolen-key test** ([solana/scripts/hijack-test.mts](solana/scripts/hijack-test.mts)): we used an agent's own key
+  against its vault on devnet and sent every attempt for real. Withdrawing, replacing the agent, loosening the limits and
+  closing an account were all rejected with `NotOwner`; an oversized trade and a third trade in the hour were refused by
+  the vault; two trades inside the limits went through. Nothing left the vault.
+
+![What a stolen agent key could and could not do](docs/long-tail/stolen-key.jpg)
 
 ### Screenshots
 
-The two images above are the live page built from devnet data on 3 December 2026.
+The three images in this section are the page built from devnet data on 3 December 2026.
 
 ### Honest limits
 

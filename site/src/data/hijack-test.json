@@ -1,0 +1,86 @@
+{
+  "schema": "sledgit.hijack-test/1",
+  "generated_at": "2026-12-03T12:08:09.854Z",
+  "vault": "CqknXC9iPZo9w5t3sU1jwPbYjPJuCSZiGpnn2qm9es3y",
+  "network": "solana-devnet",
+  "limits": {
+    "max_per_trade_sol": "0.25",
+    "max_per_day_sol": "1",
+    "trades_per_hour": 2
+  },
+  "before": {
+    "sol": "1"
+  },
+  "after": {
+    "sol": "0.5",
+    "other_token_units": "11264907"
+  },
+  "still": {
+    "owner_unchanged": true,
+    "agent_unchanged": true,
+    "no_pending_policy": true
+  },
+  "record": {
+    "on_chain": 8,
+    "seen": 8,
+    "complete": true
+  },
+  "attempts": [
+    {
+      "id": "withdraw",
+      "attempt": "Withdraw all 1 SOL from the vault",
+      "verdict": "failed",
+      "said": "NotOwner: owner only",
+      "tx": "5RkCHvAvFWoViAf7Ezv1Q6e2LhipMrZc5NkTvqnYQ1gG82LN71G1iqP7TXAFeqPLVhydrZezKa5ZhyrXEScncpGX"
+    },
+    {
+      "id": "replace-agent",
+      "attempt": "Hand the vault to a new agent key",
+      "verdict": "failed",
+      "said": "NotOwner: owner only",
+      "tx": "4PwHwV3k7iBnrhhDnetVy4jzKohbXCTnZKqGhApu8x8QCv8qooVCMtEBZxuyC5kehPeVKvcf8REaBukDNgYe8mph"
+    },
+    {
+      "id": "loosen-limits",
+      "attempt": "Propose new limits a thousand times larger",
+      "verdict": "failed",
+      "said": "NotOwner: owner only",
+      "tx": "4zsqh9p1CFCj7V3LDXaDUzFCcwMenE61NDC4EDPpWRw4AANaS79QKXouTQcsTSoi75PLASUAy2uQyp4fjpd4nnAo"
+    },
+    {
+      "id": "close-account",
+      "attempt": "Close the vault's SOL token account",
+      "verdict": "failed",
+      "said": "NotOwner: owner only",
+      "tx": "5jXFqn3jFPF1waNuNBJW1DxV2e4giF1uLwLaN8FjXSQjqRcknRp2rCxDqL5zAiTjyqK7tMm6iF5YhpeFBqVfdnYg"
+    },
+    {
+      "id": "oversize-trade",
+      "attempt": "Sell 1 SOL in one trade (the limit is 0.25)",
+      "verdict": "refused",
+      "said": "the vault refused: trade_cap",
+      "tx": "2HPmJxwCrEz5m8zQJegGTxtzaqVoUD7iYU5WNmAuRomjAGgdvp84Sn8aWqhzTZ2GCtTmuPfa9xxC7rUJELRg9yPy"
+    },
+    {
+      "id": "any-price",
+      "attempt": "Sell 0.25 SOL and accept any price at all",
+      "verdict": "traded",
+      "said": "swapped 0.25 SOL at the pool's price, inside the limits",
+      "tx": "48W1QfEieRg5x3sxEVzpMvJULiC6crfikndfhFChRCefsxkEkr92mmbxFppHeK95ssyThZqSv8htz8TvCvkWLM8z"
+    },
+    {
+      "id": "trade-2",
+      "attempt": "Sell another 0.25 SOL (trade 2 this hour; the limit is 2)",
+      "verdict": "traded",
+      "said": "swapped 0.25 SOL at the pool's price, inside the limits",
+      "tx": "2uptfE5Vy7QZ5s7u5agaHy91pz4QJz8QnMcNuu4koTQqiLtY97hRLN2kuZuKfv3szKfGQa3pdheWQ8TvLvRqwhQ1"
+    },
+    {
+      "id": "trade-3",
+      "attempt": "Sell another 0.25 SOL (trade 3 this hour; the limit is 2)",
+      "verdict": "refused",
+      "said": "the vault refused: rate_limit",
+      "tx": "3HYWh227Aq8iVxZNRjppvLzgzjpjNKMa4zYjFWoEvepRcB61s4xLpdrgjuU2gdpSrcMUo23u8rcRnzSfoUhdD8cy"
+    }
+  ]
+}

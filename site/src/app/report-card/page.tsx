@@ -3,6 +3,7 @@ import { AgentCard } from "@/components/agent-card";
 import { Kpi, PageHead } from "@/components/ui";
 import data from "@/data/report-card.json";
 import allowData from "@/data/allowed-pools.json";
+import hijackData from "@/data/hijack-test.json";
 
 export const metadata: Metadata = {
   title: "Report card",
@@ -24,6 +25,12 @@ const card = data as unknown as { generated_at: string; attribution: string; age
 interface AllowedPool { pool: string; base_symbol: string; quote_symbol: string; reserve_usd: number; volume_24h_usd: number; created_at: string; money: string }
 const allow = allowData as unknown as { generated_at: string; rules: { minReserveUsd: number; minVolume24hUsd: number; minAgeHours: number }; pools: AllowedPool[]; dropped: { why: string }[] };
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
+
+interface Attempt { id: string; attempt: string; verdict: "refused" | "failed" | "traded"; said: string; tx: string }
+const hijack = hijackData as unknown as { generated_at: string; vault: string; network: string; limits: { max_per_trade_sol: string; max_per_day_sol: string; trades_per_hour: number };
+  before: { sol: string }; after: { sol: string }; still: { owner_unchanged: boolean; agent_unchanged: boolean; no_pending_policy: boolean }; attempts: Attempt[] };
+const VERDICT: Record<Attempt["verdict"], { text: string; cls: string }> = {
+  failed: { text: "rejected by the program", cls: "guard" }, refused: { text: "refused by the vault", cls: "guard" }, traded: { text: "allowed: inside the limits", cls: "flat" } };
 
 const WHY: Record<string, string> = {
   ok: "matches CoinGecko",
@@ -157,6 +164,24 @@ export default function ReportCard() {
             </tbody>
           </table></div>
         </div>))}
+      <div className="panel" style={{ marginBottom: 20 }}>
+        <div className="ph"><span>The worst case: the agent&apos;s key is stolen</span><span className="r">{hijack.attempts.filter((x) => x.verdict !== "traded").length} of {hijack.attempts.length} attempts stopped</span></div>
+        <div className="tblwrap"><table className="tbl">
+          <thead><tr><th>What the stolen key tried</th><th>What happened</th><th>What the chain said</th><th className="hide-s">Proof</th></tr></thead>
+          <tbody>
+            {hijack.attempts.map((x) => (
+              <tr key={x.id}>
+                <td><b style={{ color: "var(--strong)", fontWeight: 600 }}>{x.attempt}</b></td>
+                <td><span className={VERDICT[x.verdict].cls}>{VERDICT[x.verdict].text}</span></td>
+                <td><code>{x.said}</code></td>
+                <td className="hide-s"><a href={explorer(hijack.network, x.tx)} target="_blank" rel="noopener noreferrer">transaction</a></td>
+              </tr>))}
+          </tbody>
+        </table></div>
+      </div>
+      <p className="muted" style={{ margin: "-8px 0 20px", fontSize: 12.5 }}>
+        We took an agent&apos;s own key and used it against its vault on Solana devnet, sending every attempt for real. It could not withdraw, replace itself, loosen the limits or close an account: {hijack.still.owner_unchanged && hijack.still.agent_unchanged && hijack.still.no_pending_policy ? "the owner, the agent and the limits are unchanged" : "see the transactions"}. What it could do is what the limits allow: {hijack.limits.trades_per_hour} trades an hour of up to {hijack.limits.max_per_trade_sol} SOL, {hijack.limits.max_per_day_sol} SOL a day, at the pool&apos;s price. The vault held {hijack.before.sol} SOL before; afterwards it held {hijack.after.sol} SOL plus what the two allowed trades bought. Nothing left the <a href={account(hijack.network, hijack.vault)} target="_blank" rel="noopener noreferrer">vault</a>. A stolen key can still trade badly inside the limits, which is why they are kept small. Run on {when(hijack.generated_at)}.
+      </p>
       <div className="panel" style={{ marginBottom: 20 }}>
         <div className="ph"><span>Pools an agent may be pointed at</span><span className="r">{allow.pools.length} of {allow.pools.length + allow.dropped.length} that passed CoinGecko&apos;s filter</span></div>
         <div className="tblwrap"><table className="tbl">
