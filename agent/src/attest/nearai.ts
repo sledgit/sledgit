@@ -6,7 +6,7 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { registerSecret, NETWORKS, type NetworkId } from "../config.js";
 import { ModelError, MAX_RESPONSE_BYTES, type Model } from "../models.js";
-import { deriveNonce, completionText, templateRequest, boundUserMessage, type TeeBundle, type TeeBinding, type NearReport,
+import { deriveNonce, completionText, templateRequest, boundUserMessage, isSolanaNetwork, type BindingNetwork, type TeeBundle, type TeeBinding, type NearReport,
   type ResponseSignature } from "./evidence.js";
 
 export const NEARAI_API = "https://cloud-api.near.ai/v1";
@@ -20,7 +20,9 @@ export interface NearAiDeps {
   sleep?: (ms: number) => Promise<void>;
   salt?: () => string;
   /** A recent final block of the network (default: the network's RPC). */
-  anchor?: (network: NetworkId) => Promise<{ block_height: number; block_hash: string }>;
+  anchor?: (network: BindingNetwork) => Promise<{ block_height: number; block_hash: string }>;
+  /** The vault's network when its id does not say (a Solana address). It needs `anchor` for that network. */
+  network?: BindingNetwork;
 }
 
 /** Named accounts carry their network's suffix (config.ts), so the vault id says which chain anchors the call. */
@@ -75,7 +77,8 @@ export function nearAiModel(id: string, env: NodeJS.ProcessEnv, deps: NearAiDeps
   const f = deps.fetch ?? fetch;
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const salt = deps.salt ?? (() => randomBytes(16).toString("hex"));
-  const anchor = deps.anchor ?? ((n: NetworkId) => rpcAnchor(n, f));
+  if (deps.network && isSolanaNetwork(deps.network) && !deps.anchor) throw new Error(`an attested call on ${deps.network} needs that network's anchor`);
+  const anchor = deps.anchor ?? ((n: BindingNetwork) => rpcAnchor(n as NetworkId, f));
   const auth = { authorization: `Bearer ${key}`, accept: "application/json" };
   let evidence: TeeBundle | undefined;
 
@@ -112,7 +115,7 @@ export function nearAiModel(id: string, env: NodeJS.ProcessEnv, deps: NearAiDeps
       evidence = undefined;
       const vault = ctx?.vault ?? "";
       if (!vault) throw new ModelError("unbound", "an attested call needs the vault it decides for");
-      const network = networkOf(vault);
+      const network = deps.network ?? networkOf(vault);
       const s = salt();
       const binding: TeeBinding = { network, vault, salt: s, ...(await anchor(network)) };
       // Built once; these exact bytes are hashed into the nonce and signed by the TEE. The binding rides inside them.

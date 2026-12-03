@@ -57,7 +57,7 @@ export function deps(): CollectDeps {
       let code = 1;
       for (let i = 0; i < 3 && !(code === 0 && res.tee_pill); i++) {
         code = await runVerifyAttestation("season.jsonl", text, attestDir, (v) => { res = v as typeof res; },
-          { deps: { nras: nrasOnline }, fromSeq, chain });
+          { deps: { nras: nrasOnline }, fromSeq, ...(chain ? { chain: (n: string) => chain(n as NetworkId) } : {}) });
       }
       const n = res.decisions?.length ?? 0, ok = res.decisions?.filter((x) => x.attested).length ?? 0;
       return code === 0 && res.tee_pill

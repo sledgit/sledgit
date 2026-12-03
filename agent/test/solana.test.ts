@@ -246,3 +246,29 @@ test("sandwich guard: the pool's own quote less the slippage, in both directions
   assert.equal(guardMinOut(p, true, 10n ** 9n, 100), spotOut(p, true, 10n ** 9n) * 9_900n / 10_000n);
   assert.throws(() => guardMinOut(p, true, 1n, 1_001), /slippage/);
 });
+
+// ---- the model-proof checker's view of Solana (src/solana/proof.ts)
+test("proof: the anchor is the newest finalized slot that has a block, and an empty slot is not a block", async () => {
+  const { solanaAnchor, solanaBlockAt } = await import("../src/solana/proof.js");
+  const blocks: Record<number, { blockhash: string; blockTime: number | null }> = { 98: { blockhash: "hash98", blockTime: 1_000 }, 97: { blockhash: "hash97", blockTime: null } };
+  const rpc = { call: async (method: string, params: unknown[]) => {
+    if (method === "getSlot") return 100;
+    const slot = params[0] as number;
+    if (slot === 100) throw new Error("RPC getBlock: -32007 Slot 100 was skipped, or missing due to ledger jump to recent snapshot");
+    return blocks[slot] ?? null;
+  } } as never;
+  assert.deepEqual(await solanaAnchor(rpc), { block_height: 98, block_hash: "hash98" });
+  assert.deepEqual(await solanaBlockAt(rpc, 98), { hash: "hash98", time_secs: 1_000 });
+  await assert.rejects(solanaBlockAt(rpc, 99), /no block at slot 99/);
+  await assert.rejects(solanaBlockAt(rpc, 97), /has no time/);
+});
+
+test("proof: an account the vault program does not own is not a vault", async () => {
+  const { solanaSeasonChain } = await import("../src/solana/proof.js");
+  const chain = solanaSeasonChain({ account: async () => ({ owner: "11111111111111111111111111111111", lamports: 1, data: new Uint8Array(0) }) } as never);
+  const p = await chain.provenance("H6wgVSFwFEgiHr38Cue1fcUFhsfnLE8F4p71utk7BzG2");
+  assert.equal(p.sledgit_vault, false);
+  assert.match(p.reason, /not the vault program/);
+  const none = solanaSeasonChain({ account: async () => null } as never);
+  assert.equal((await none.provenance("H6wgVSFwFEgiHr38Cue1fcUFhsfnLE8F4p71utk7BzG2")).sledgit_vault, false);
+});

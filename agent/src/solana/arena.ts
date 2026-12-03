@@ -8,6 +8,7 @@ import { tick, loadPrompt } from "../arena.js";
 import { boundedInt, redact } from "../config.js";
 import { makeModel, type Model } from "../models.js";
 import { nearAiModel } from "../attest/nearai.js";
+import { solanaAnchor } from "./proof.js";
 import { solUsdt, type RefPrice } from "../price.js";
 import { explorerTx, SolanaVault, type SolanaNet } from "./adapter.js";
 import { Keypair, Pubkey } from "./tx.js";
@@ -96,7 +97,10 @@ export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultMo
   await vault.assertChain();
   await vault.assertAgent();
 
-  const model = o.attest === "tee" ? (deps.makeAttested ?? nearAiModel)(o.model!, env)
+  // A proof names the network and a recent finalized block of it; a local validator has no block anyone else can check.
+  if (o.attest === "tee" && o.network !== "solana-devnet" && !deps.makeAttested) throw new Error("--attest tee needs --network solana-devnet");
+  const attested = deps.makeAttested ?? ((m: string, e: NodeJS.ProcessEnv) => nearAiModel(m, e, { network: "solana-devnet", anchor: () => solanaAnchor(vault.rpc) }));
+  const model = o.attest === "tee" ? attested(o.model!, env)
     : (deps.makeModel ?? makeModel)(o.provider!, o.model ?? (deps.defaultModel ?? ((p: string) => { throw new Error(`--model is required for ${p}`); }))(o.provider!), env);
   // CoinGecko's data is for mainnet pools. On devnet or a local validator the trades happen on a test pool, and the
   // figures describe the mainnet pool named here.

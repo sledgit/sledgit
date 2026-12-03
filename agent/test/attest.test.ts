@@ -21,6 +21,8 @@ import { sealReceipt } from "../src/receipt.js";
 import { tick, attestationsDir } from "../src/arena.js";
 import { classify, eventsFromLogs, type Vault, type TxResult } from "../src/vault.js";
 import { NETWORKS } from "../src/config.js";
+import { PAIRS } from "../src/pairs.js";
+import { expectedDecision } from "../src/attest/pill.js";
 import { sha256Hex, type Receipt } from "../src/receipt.js";
 import { FIXTURE } from "./fixtures/nearai/fixture.js";
 
@@ -344,14 +346,16 @@ const HOLD = '{"action":"hold","amount_in":"0","reason":"flat market"}';
 const ANCHOR = { block_height: 275000000, block_hash: "8Zq7nX4e1YbR3uV6tK2wQmPd9sLhJcAaB5fG7hNzE2xT" };
 const anchorBlock = () => ({ hash: ANCHOR.block_hash, time_secs: Math.floor(Date.now() / 1000) - 5 });
 
-async function attestedTick(reply = HOLD, opts: { sigMisses?: number; log?: unknown[] } = {}) {
+const SOLANA_VAULT = "H6wgVSFwFEgiHr38Cue1fcUFhsfnLE8F4p71utk7BzG2";
+async function attestedTick(reply = HOLD, opts: { sigMisses?: number; log?: unknown[]; solana?: boolean } = {}) {
   const enclave = wallet();
   const gw = wallet();
   const cloud = fakeCloud(enclave, gw, reply, opts);
   const model = nearAiModel(MODEL, { NEAR_AI_CLOUD_API_KEY: "test-key-not-real" }, { fetch: cloud.f, sleep: async () => undefined,
-    anchor: async () => ANCHOR });
+    anchor: async () => ANCHOR, ...(opts.solana ? { network: "solana-devnet" as const } : {}) });
   const dir = mkdtempSync(join(tmpdir(), "it-tee-"));
-  const d = { vault: fakeVault(), model, prompt: { text: "PROMPT", sha256: sha256Hex("PROMPT"), path: "p" },
+  const vault = opts.solana ? { ...fakeVault(), id: SOLANA_VAULT, net: { ...NETWORKS.testnet, id: "solana-devnet", base: PAIRS["solana-devnet"].base, quote: PAIRS["solana-devnet"].quote } } as unknown as Vault : fakeVault();
+  const d = { vault, model, prompt: { text: "PROMPT", sha256: sha256Hex("PROMPT"), path: "p" },
     price: async () => ({ source: "test", symbol: "NEARUSDT", price: "2.50", fetched_at: "t" }),
     receiptsPath: join(dir, "receipts.jsonl"), outcomesPath: join(dir, "outcomes.jsonl") };
   const r = await tick(d);
@@ -756,4 +760,41 @@ test("A12: a junk-suffixed hex address no longer compares equal to the real one"
   const r = await verifyBundle(junk, synthDeps(junk, enclave, gw));
   assert.equal(r.pill, false);
   assert.ok(failing(r).includes("EIP-191 signer = signing_address"));
+});
+
+test("pill: a Solana vault's attested tick verifies the same way, and its proof names its network", async () => {
+  const { line, receipt, load, enclave, gw } = await attestedTick(HOLD, { solana: true });
+  const sha = receipt.attestation!.bundle_sha256;
+  const b = load(sha);
+  assert.equal(receipt.network, "solana-devnet");
+  assert.deepEqual(b.binding, { network: "solana-devnet", vault: SOLANA_VAULT, salt: b.salt, ...ANCHOR });
+  assert.deepEqual(bindingChecks(receipt, b).filter((c) => !c.ok), []);
+  const seen: string[] = [];
+  const deps = synthDeps(b, enclave, gw);
+  const r = await verifyBundle(b, { ...deps, block: async (n, h) => { seen.push(n); return deps.block!(n, h); } });
+  assert.deepEqual(failing(r), []);
+  assert.equal(r.pill, true);
+  assert.deepEqual(seen, ["solana-devnet"], "the anchor is looked up on the network the proof names");
+  const st = stubbed(load, enclave, gw);
+  const a = await attestDecision(line, st.get, st.deps(sha), { event: eventFor(line, st.get(sha)) });
+  assert.deepEqual(failing(a), []);
+  // The same proof under a receipt that claims another network is refused.
+  assert.ok(bindingChecks({ ...receipt, network: "mainnet" as never }, b).some((c) => c.name === "bundle network = receipt's" && !c.ok));
+});
+
+test("pill: a Solana vault's proof cannot be anchored on another chain, and a NEAR name cannot claim a Solana network", async () => {
+  assert.throws(() => nearAiModel(MODEL, { NEAR_AI_CLOUD_API_KEY: "test-key-not-real" }, { network: "solana-devnet" }), /needs that network's anchor/);
+  const { receipt, load, enclave, gw } = await attestedTick();
+  const b = load(receipt.attestation!.bundle_sha256);
+  const moved = { ...b, binding: { ...b.binding!, network: "solana-devnet" as const } };
+  const r = await verifyBundle(moved, synthDeps(moved, enclave, gw));
+  assert.equal(r.pill, false);
+  assert.ok(r.checks.some((c) => c.name.startsWith("signed request carries") && c.ok !== true));
+});
+
+test("pill: a decision made with CoinGecko's figures must carry the claims the reply made", () => {
+  const out = '{"action":"hold","amount_in":"0","reason":"flat","claims":[{"metric":"price_usd","value":72.5}]}';
+  const withFigures = expectedDecision({ model_output: out, network: "solana-devnet", inputs: { coingecko: {} } });
+  assert.deepEqual(withFigures.claims, [{ metric: "price_usd", value: 72.5 }]);
+  assert.equal(expectedDecision({ model_output: '{"action":"hold","amount_in":"0","reason":"flat"}', network: "testnet", inputs: {} }).claims, undefined);
 });

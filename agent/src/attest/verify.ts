@@ -9,7 +9,7 @@ import * as dcap from "@phala/dcap-qvl";
 import { secp256k1 } from "@noble/curves/secp256k1.js";
 import { keccak_256 } from "@noble/hashes/sha3.js";
 import { canonical } from "../receipt.js";
-import { deriveNonce, bundleRequest, bundleResponse, templateRequest, BINDING_KEY, type TeeBundle, type TeeBinding, type NearReport,
+import { deriveNonce, bundleRequest, bundleResponse, templateRequest, BINDING_KEY, isSolanaNetwork, type TeeBundle, type TeeBinding, type NearReport,
   type ResponseSignature } from "./evidence.js";
 import { nearAiPolicy, policyChecks, validatePolicy, PROVES, type MeasurementPolicy } from "./policy.js";
 
@@ -252,13 +252,18 @@ function templateMessages(req: unknown): { system: string; user: string } | null
   return { system: a.content, user: b.content };
 }
 
-const NETWORKS_OK = ["testnet", "mainnet"];
+const NETWORKS_OK = ["testnet", "mainnet", "solana-devnet"];
+const SOLANA_ADDRESS = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+/** A NEAR vault's network is in its name. A Solana vault is an address: the binding names the network, and the anchor
+ * block (checked against that network) is what holds it to it. */
+const networkFits = (network: string, vault: string): boolean =>
+  isSolanaNetwork(network) ? SOLANA_ADDRESS.test(vault) : network === (vault.endsWith(".testnet") ? "testnet" : "mainnet");
 
 /** The binding a v2 bundle claims, if well-formed and consistent with the bundle's own vault and salt. */
 function bindingOk(b: TeeBundle): boolean {
   const x = b.binding as TeeBinding | undefined;
   return !!x && typeof x === "object" && Object.keys(x).sort().join() === "block_hash,block_height,network,salt,vault"
-    && NETWORKS_OK.includes(x.network) && x.network === (b.vault.endsWith(".testnet") ? "testnet" : "mainnet")
+    && NETWORKS_OK.includes(x.network) && networkFits(x.network, b.vault)
     && x.vault === b.vault && x.salt === b.salt && /^[0-9a-f]{32}$/.test(x.salt)
     && Number.isSafeInteger(x.block_height) && x.block_height > 0 && typeof x.block_hash === "string" && /^[1-9A-HJ-NP-Za-km-z]{32,64}$/.test(x.block_hash);
 }

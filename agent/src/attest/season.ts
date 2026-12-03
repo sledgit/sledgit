@@ -7,6 +7,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { sha256Hex, type Receipt } from "../receipt.js";
 import { cachedProvenance, type Provenance } from "../provenance.js";
+import { isSolanaNetwork } from "./evidence.js";
+import { solanaSeasonChain } from "../solana/proof.js";
+import { Rpc } from "../solana/tx.js";
 import type { NetworkId } from "../config.js";
 import { sealBundle, bundleResponse, type TeeBundle } from "./evidence.js";
 import { verifyBundle, nrasOnline, type VerifyDeps, type Check } from "./verify.js";
@@ -156,15 +159,24 @@ export function chainFor(net: NetworkId, f: typeof fetch = fetch): SeasonChain &
     decisions: (v) => vaultDecisions(net, v, f),
     seq: (v) => vaultSeq(net, v, f),
     decimals: (t) => dec.get(t) ?? (dec.set(t, tokenDecimals(net, t, f)), dec.get(t)!),
-    block: (n, h) => blockAt(n, h, f),
+    block: (n, h) => blockAt(n as NetworkId, h, f),
   };
+}
+
+type ProofChain = SeasonChain & { block: NonNullable<VerifyDeps["block"]> };
+const SOLANA_RPC: Record<string, string> = { "solana-devnet": "https://api.devnet.solana.com" };
+/** The chain that holds a receipt's vault: NEAR by default, Solana when the receipt's network says so. */
+function defaultChain(net: string): ProofChain {
+  if (!isSolanaNetwork(net)) return chainFor(net === "mainnet" ? "mainnet" : "testnet");
+  if (!Object.hasOwn(SOLANA_RPC, net)) throw new Error(`no chain reader for ${net}`);
+  return solanaSeasonChain(new Rpc(SOLANA_RPC[net]), { pauseMs: 120 });
 }
 
 /** verify-attestation: one bundle (.json), or a season (.jsonl) checked against the chain. Exit 0 only with the pill. */
 export async function runVerifyAttestation(path: string, text: string, attestationsDir: string, out: (v: unknown) => void,
-  opts: { deps?: VerifyDeps; chain?: (net: NetworkId) => SeasonChain & { block: NonNullable<VerifyDeps["block"]> }; fromSeq?: number } = {}): Promise<number> {
+  opts: { deps?: VerifyDeps; chain?: (net: string) => ProofChain; fromSeq?: number } = {}): Promise<number> {
   const deps: VerifyDeps = opts.deps ?? { nras: nrasOnline };
-  const chainOf = opts.chain ?? ((n: NetworkId) => chainFor(n));
+  const chainOf = opts.chain ?? defaultChain;
   if (!path.endsWith(".jsonl")) {
     let b: TeeBundle;
     try {
@@ -173,7 +185,8 @@ export async function runVerifyAttestation(path: string, text: string, attestati
       out({ pill: false, checks: [{ name: "bundle is JSON", ok: false, detail: (e as Error).message.slice(0, 120) }] });
       return 1;
     }
-    const net: NetworkId = String(b?.vault ?? "").endsWith(".testnet") ? "testnet" : "mainnet";
+    const named = String(b?.binding?.network ?? "");
+    const net = isSolanaNetwork(named) ? named : String(b?.vault ?? "").endsWith(".testnet") ? "testnet" : "mainnet";
     const r = await verifyBundle(b, { ...deps, block: deps.block ?? chainOf(net).block });
     out(r);
     return r.pill ? 0 : 1;
@@ -188,9 +201,10 @@ export async function runVerifyAttestation(path: string, text: string, attestati
     }
   };
   const first = text.split("\n").find((l) => l.trim());
-  let net: NetworkId = "testnet";
+  let net = "testnet";
   try {
-    net = (JSON.parse(first ?? "{}") as Receipt).network === "mainnet" ? "mainnet" : "testnet";
+    const named = String((JSON.parse(first ?? "{}") as Receipt).network);
+    net = named === "mainnet" || isSolanaNetwork(named) ? named : "testnet";
   } catch {
     /* reported by verifySeason */
   }

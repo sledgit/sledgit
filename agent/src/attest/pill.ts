@@ -24,8 +24,10 @@ type Inputs = { vault?: { base?: string; quote?: string } } & Record<string, unk
  * The decision the arena records for `model_output` (arena.ts tick): parsed, or a fixed invalid_output code. The token
  * and its decimals come from the network's pinned pair, so editing the receipt's inputs can't change the answer.
  */
-export function expectedDecision(r: Pick<Receipt, "model_output" | "network"> & { model?: { provider?: string } }): Record<string, string> {
-  const p = parseDecision(r.model_output, { stake: r.model?.provider === "rules" });
+export function expectedDecision(r: Pick<Receipt, "model_output" | "network"> & { model?: { provider?: string }; inputs?: unknown }): Record<string, unknown> {
+  // The runner asks for claims exactly when it showed the agent CoinGecko's figures (arena.ts).
+  const claims = ((r.inputs ?? {}) as { coingecko?: unknown }).coingecko !== undefined;
+  const p = parseDecision(r.model_output, { stake: r.model?.provider === "rules", claims });
   const hold = (code: string) => ({ action: "hold", amount_in: "0", reason: code, error: code });
   if (!p.ok) return hold(`invalid_output:${p.code}`);
   const d = p.decision;
@@ -40,7 +42,7 @@ export function expectedDecision(r: Pick<Receipt, "model_output" | "network"> & 
       return hold("invalid_output:amount_precision");
     }
   }
-  return { action: d.action, amount_in: d.amount_in, reason: d.reason };
+  return { action: d.action, amount_in: d.amount_in, reason: d.reason, ...(d.claims !== undefined ? { claims: d.claims } : {}) };
 }
 
 /** The receipt's recorded pair must be the network's pinned pair (the operator writes the inputs). */
@@ -58,6 +60,7 @@ export function bindingChecks(r: Receipt, b: TeeBundle | undefined): Check[] {
   if (!b) return [{ name: "bundle file present", ok: false, detail: `attestations/${a.bundle_sha256}.json missing` }];
   const out: Check[] = [];
   out.push({ name: "bundle sha256 = receipt.attestation.bundle_sha256", ok: sealBundle(b).sha256 === a.bundle_sha256 });
+  if (b.v === 2) out.push({ name: "bundle network = receipt's", ok: b.binding?.network === r.network, detail: String(b.binding?.network) });
   out.push({ name: "bundle vault/model/chat = receipt's", ok: b.vault === r.vault && b.model === r.model.id && r.model.provider === "nearai-tee" && b.chat_id === a.chat_id });
   try {
     const req = JSON.parse(bundleRequest(b).toString("utf8")) as { messages?: { role: string; content: string }[] };

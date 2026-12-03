@@ -32,8 +32,13 @@ export interface ResponseSignature {
  * chain, all inside the signed user message. A reply can't be moved to another vault, and wasn't requested before
  * that block existed.
  */
+export type BindingNetwork = "testnet" | "mainnet" | "solana-devnet";
+/** The network a vault id belongs to by its form alone: NEAR accounts by suffix; a Solana address has no suffix, so its
+ * network is whatever the binding says and the anchor block must exist on that network. */
+export const isSolanaNetwork = (n: string): boolean => n.startsWith("solana-");
+
 export interface TeeBinding {
-  network: "testnet" | "mainnet";
+  network: BindingNetwork;
   vault: string;
   salt: string;
   block_height: number;
