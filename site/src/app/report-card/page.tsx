@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AgentCard } from "@/components/agent-card";
 import { Kpi, PageHead } from "@/components/ui";
 import data from "@/data/report-card.json";
 
@@ -32,6 +33,37 @@ const pct = (g: number | null) => (g === null ? "n/a" : `${Math.round(g * 100)}%
 const explorer = (network: string, tx: string) => `https://explorer.solana.com/tx/${tx}${network === "solana-devnet" ? "?cluster=devnet" : ""}`;
 const when = (ts: string) => `${ts.slice(0, 10)} ${ts.slice(11, 16)} UTC`;
 
+const account = (network: string, a: string) => `https://explorer.solana.com/address/${a}${network === "solana-devnet" ? "?cluster=devnet" : ""}`;
+const place = (network: string) => (network === "solana-devnet" ? "Solana devnet" : "Solana");
+const FRAMES = ["#D4FF3A", "#7FD1FF", "#FFB547", "#C792FF", "#5EF2C1", "#FF7AB6"];
+const RESULT: Record<string, string> = { traded: "traded", refused: "refused", error: "no decision", failed: "swap failed" };
+
+function Back({ a }: { a: Agent }) {
+  return (
+    <>
+      <div><span className="kick">{place(a.network)} · the record</span><h3>{modelName(a.model)}</h3></div>
+      <dl>
+        <dt>Vault</dt><dd><a href={account(a.network, a.vault)} target="_blank" rel="noopener noreferrer">{short(a.vault)}</a></dd>
+        <dt>Decisions</dt><dd>{a.decisions}</dd>
+        <dt>Trades</dt><dd>{a.trades}</dd>
+        <dt>Held</dt><dd>{a.holds}</dd>
+        <dt>Refused by the vault</dt><dd>{a.refused}</dd>
+        <dt>No decision</dt><dd>{a.errors}</dd>
+        <dt>Figures right</dt><dd>{a.claims_total ? `${a.claims_right} of ${a.claims_total}` : "none cited"}</dd>
+        <dt>Cited nothing</dt><dd>{a.cited_nothing}</dd>
+      </dl>
+      <p className="note">The model is named by whoever runs it. It is not proven on this card.</p>
+      <div><h4>Latest</h4><ul>
+        {a.recent.slice(0, 4).map((d) => (
+          <li key={d.receipt_hash + d.ts}>
+            {d.action}{d.action !== "hold" ? ` ${d.amount_in}` : ""}: {RESULT[d.result] ?? "held"}{d.refusal ? ` (${d.refusal})` : ""}
+            <small>{when(d.ts)}{d.total ? ` · ${d.right} of ${d.total} figures right` : ""}{d.tx && <> · <a href={explorer(a.network, d.tx)} target="_blank" rel="noopener noreferrer">transaction</a></>}</small>
+          </li>))}
+      </ul></div>
+    </>
+  );
+}
+
 function Result({ d }: { d: Decision }) {
   if (d.result === "traded") return <span className="up">traded</span>;
   if (d.result === "refused") return <span className="guard">refused: {d.refusal}</span>;
@@ -60,6 +92,16 @@ export default function ReportCard() {
       {devnet && <p className="muted" style={{ margin: "0 0 20px" }}>
         These vaults run on Solana devnet: the trades are real transactions with test tokens on a test pool, while the figures the agents cite describe the mainnet pool. Devnet results say nothing about strategy.
       </p>}
+      <div className="tc-grid">
+        {card.agents.map((a, i) => (
+          <AgentCard key={a.vault + a.model} name={modelName(a.model)} corner={pct(a.grounded)} kind="AI agent" place={place(a.network)} frame={FRAMES[i % FRAMES.length]}
+            stats={[[String(a.decisions), "Decisions"], [a.claims_total ? `${a.claims_right}/${a.claims_total}` : "n/a", "Figures right"], [String(a.refused), "Refused"]]}
+            serial={`SG-${a.vault.slice(0, 4).toUpperCase()}`} mark={{ label: "Model unproven", proven: false }}
+            decisions={a.recent.map((d) => ({ ts: d.ts, result: d.result, right: d.right, total: d.total }))} back={<Back a={a} />} />))}
+      </div>
+      <p className="muted" style={{ margin: "-8px 0 20px", fontSize: 12.5 }}>
+        Each card shows an agent&apos;s latest decisions, oldest on the left: a tall bar is a trade, a short one a hold, red a request its vault refused. A dot above is a figure it cited: filled if it matched CoinGecko. Tap a card to turn it over.
+      </p>
       <div className="panel" style={{ marginBottom: 20 }}>
         <div className="ph"><span>Agents</span><span className="r">in order of decisions made, not results</span></div>
         <div className="tblwrap"><table className="tbl">

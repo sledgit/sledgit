@@ -1,8 +1,676 @@
 {
   "schema": "sledgit.report-card/1",
-  "generated_at": "2026-12-02T14:27:13.793Z",
+  "generated_at": "2026-12-03T01:49:31.644Z",
   "attribution": "Data provided by CoinGecko",
   "agents": [
+    {
+      "vault": "HpGhaavcnhibF4HoRFr4ZVYbjg6hhvzfJypUT3fJUPdN",
+      "network": "solana-devnet",
+      "model": "openai-compatible:qwen3:8b",
+      "first_ts": "2026-12-02T14:18:19.187Z",
+      "last_ts": "2026-12-03T01:46:19.496Z",
+      "decisions": 12,
+      "trades": 8,
+      "holds": 2,
+      "refused": 0,
+      "refusals": {},
+      "errors": 2,
+      "failed": 0,
+      "claims_right": 20,
+      "claims_total": 20,
+      "grounded": 1,
+      "cited_nothing": 0,
+      "graded": 10,
+      "recent": [
+        {
+          "ts": "2026-12-03T01:46:19.496Z",
+          "action": "hold",
+          "amount_in": "0",
+          "reason": "model_error:no_content",
+          "result": "error",
+          "error": "model_error:no_content",
+          "checked": [],
+          "right": 0,
+          "total": 0,
+          "tx": "5Q6ie8xwkRuacoiDZ6g6DNdeMwAnuSD4KaExXpmNQToHHHMMJPNqSom39xgwVFHcoXnKRXmBLUQhM99xghdMS9HX",
+          "receipt_hash": "fb995490b8558b5b44235a5a7a303b4f0788e54b9b8818435fd76395771e7cff"
+        },
+        {
+          "ts": "2026-12-03T00:37:59.208Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "High 24h volume suggests potential rebound after price decline",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 70304724.5410866,
+              "allowed": 10545708.681162989,
+              "claimed": 70304724.5410866,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": -2.234,
+              "allowed": 2,
+              "claimed": -2.234,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "5rLxz51GCj4VxLtoLKL1G9xS9xrUHYW52ZGDbKqkiEzapTb3MVUNZ36aA3bkgUqXGAGe5U9iUMN8Rk6tbMk75BSU",
+          "receipt_hash": "ae7a0957043173c98d06e65d5f0025272a789831ae733dab689ce7722a6010e3"
+        },
+        {
+          "ts": "2026-12-02T23:31:18.064Z",
+          "action": "hold",
+          "amount_in": "0",
+          "reason": "Low USDC balance and recent price decline suggest holding to avoid selling at unfavorable price",
+          "result": "held",
+          "checked": [
+            {
+              "actual": -2.858,
+              "allowed": 2,
+              "claimed": -2.858,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 70076744.109764,
+              "allowed": 10511511.616464598,
+              "claimed": 70076744.109764,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "kmV2UNyrVZJRdW8dTVxv4vfuXAGEtVCFFtuZD3E9WtpNjcGieg4pkEGQeBLHE9emyKY4VsnrZ4hkxMtv17P5fo1",
+          "receipt_hash": "c5692631cc1c784ac475e1c500563a3c794e8272524ba8ee4dfeb5b716268fec"
+        },
+        {
+          "ts": "2026-12-02T22:26:53.005Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "24h price down 1.95%, high volume suggests potential rebound",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -1.951,
+              "allowed": 2,
+              "claimed": -1.951,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 71425614.4876229,
+              "allowed": 10713842.173143435,
+              "claimed": 71425614.4876229,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "3H22GjBa4Rf8s4zHUXiB2HA2LRRmgG8Sy6zfMbdLoWanccmix14sg7mj6xxeo4kUyXrhNn621GPNETHaksqCswDt",
+          "receipt_hash": "cb329dd56f9341f104fc12efef3a0f40a3cc347c73804e67ee8103e041c8f58b"
+        },
+        {
+          "ts": "2026-12-02T21:18:28.947Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Price down 1.5% in 24h, selling to secure USDC at current price.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -1.535,
+              "allowed": 2,
+              "claimed": -1.535,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 68361581.3860223,
+              "allowed": 10254237.207903344,
+              "claimed": 68361581.3860223,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "52CxQugEJbFhWfx3tRm6HmjS7WB1pdxy5913ktD5XiCa45KHGYVpwzj5Gp95BVmp3faYE2CDGpYFaUW41MaLrwzL",
+          "receipt_hash": "d9a2f01959254c66c6f1db15f70000ae9129fefc6be73d4d6443a3cb84ee1e8c"
+        },
+        {
+          "ts": "2026-12-02T20:10:00.948Z",
+          "action": "hold",
+          "amount_in": "0",
+          "reason": "No USDC balance to trade, selling SOL would yield minimal USDC at unfavorable price",
+          "result": "held",
+          "checked": [
+            {
+              "actual": -1.109,
+              "allowed": 2,
+              "claimed": -1.109,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 69908345.001245,
+              "allowed": 10486251.75018675,
+              "claimed": 69908345.001245,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "3XgHb2RUSaWTK3Dqtu3kV8bhWzMcGxW2rvJXhyJ2KQaC2xqSBMrSPrp9v6CN5qXDka4u7YNCDkvGJ6iodkBYAP82",
+          "receipt_hash": "a1f520eefdcccb40af8a3ab0ea7f2f67167ba0fab6079059d465f0023e728f11"
+        },
+        {
+          "ts": "2026-12-02T19:01:57.476Z",
+          "action": "buy",
+          "amount_in": "0.127871",
+          "reason": "24h price down 2.53%, high volume suggests potential rebound",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -2.531,
+              "allowed": 2,
+              "claimed": -2.531,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 69948724.731162,
+              "allowed": 10492308.709674299,
+              "claimed": 69948724.731162,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "4s21LyvnKgwCczcdcgKVzw1rPRZrMsVJijZXKo1du4Cs9u1H9FEwADPwV5s3Hjddb7mwwqjAt1kXp2hr9JVGg1vy",
+          "receipt_hash": "360e43a18bea0fb243fed3477e3a93ed9f732778806486b2ed700247429989f4"
+        },
+        {
+          "ts": "2026-12-02T17:56:36.215Z",
+          "action": "hold",
+          "amount_in": "0",
+          "reason": "invalid_output:amount_precision",
+          "result": "error",
+          "error": "invalid_output:amount_precision",
+          "checked": [],
+          "right": 0,
+          "total": 0,
+          "tx": "2zdTTooi7yoEtQPc8BeQZpT3r5nPQbmH5V62bcqH1CuTCH4wh7YMHa9s8wydmKaazia8stSUtUJEv6eCEc63QEzt",
+          "receipt_hash": "45fb88b2f211a7d03ac5d27bb4766ed0303e63abede065760f4e6462ce3a6d80"
+        },
+        {
+          "ts": "2026-12-02T16:50:11.134Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "24h price down 1.57%, high volume suggests potential rebound",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -1.567,
+              "allowed": 2,
+              "claimed": -1.567,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 71477918.9318944,
+              "allowed": 10721687.83978416,
+              "claimed": 71477918.9318944,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "aXWiEPwYZKXaxaBwHmGGXNH9Na3q6V5utxmkAaJ2Xc7jUS3phXhF9qotbYw6R4HZAdXDxzP3SkRVkva22cJWcgF",
+          "receipt_hash": "e87be6dfc15f2887e3fbebc5d448ca20b9d00537e80150e563a8d18486e196f3"
+        },
+        {
+          "ts": "2026-12-02T15:44:20.629Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "Price dropped 1.7% in 24h, suggesting potential buying opportunity",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -1.718,
+              "allowed": 2,
+              "claimed": -1.718,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 72176219.5966181,
+              "allowed": 10826432.939492716,
+              "claimed": 72176219.5966181,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "5P2jeVhYfghegJyMJGuygVeoVdXCq7iijJ64pzsD5Y1QYdQ3SudQVBagKtp5pieFWHjjgerX6pb3iQCmVqHSGSop",
+          "receipt_hash": "12b1f34e02179c10bada7053ef461db2fac2c7d1d59b31e872dd546c1b1ed1cf"
+        },
+        {
+          "ts": "2026-12-02T14:37:08.168Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "Price dropped 1.5% in 24h, suggesting potential buying opportunity",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -1.5,
+              "allowed": 2,
+              "claimed": -1.5,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 74440127.0615179,
+              "allowed": 11166019.059227685,
+              "claimed": 74440127.0615179,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "61qHPhVYRWLwXfzcV6tsL5RSvXXWL9pqaHznhsf8YQeh3E6XEfXYvcLKtAESvzBA55sfTuhLqxNrr79fcsNBDqxw",
+          "receipt_hash": "ddf62d602a30c71495cfb7ca126aabe45c33894417ccd885e5579661007c65c8"
+        },
+        {
+          "ts": "2026-12-02T14:18:19.187Z",
+          "action": "buy",
+          "amount_in": "0.25",
+          "reason": "Price dropped 1.3% in 24h, suggesting potential buying opportunity",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": -1.309,
+              "allowed": 2,
+              "claimed": -1.309,
+              "metric": "price_change_24h_pct",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 75249430.5339827,
+              "allowed": 11287414.580097403,
+              "claimed": 75249430.5339827,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "2VWYvriNQTXdY9qVRREXPxzzSS3dmkTFhjB2UUehrx81dnhMSu8N1Dn5R4NmAAfsP3p6Pb31ZKowAGSTBiuLPNWb",
+          "receipt_hash": "aa6763ae3bdd20791d263849980eb1c1b331a808e87c31d8fdfccad2bb31cf55"
+        }
+      ]
+    },
+    {
+      "vault": "75Q8XapiLHVGMPZwSKSE1V8PTrUqAYoUrqFSGNzAhLop",
+      "network": "solana-devnet",
+      "model": "openai-compatible:qwen3:14b",
+      "first_ts": "2026-12-02T14:40:53.236Z",
+      "last_ts": "2026-12-03T01:49:29.349Z",
+      "decisions": 11,
+      "trades": 6,
+      "holds": 0,
+      "refused": 4,
+      "refusals": {
+        "daily_cap": 3,
+        "insufficient_balance": 1
+      },
+      "errors": 1,
+      "failed": 0,
+      "claims_right": 20,
+      "claims_total": 20,
+      "grounded": 1,
+      "cited_nothing": 0,
+      "graded": 10,
+      "recent": [
+        {
+          "ts": "2026-12-03T01:49:29.349Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "refused",
+          "refusal": "daily_cap",
+          "checked": [
+            {
+              "actual": 71.2745901204681,
+              "allowed": 1.4254918024093621,
+              "claimed": 71.2745901204681,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 70294820.2381892,
+              "allowed": 10544223.03572838,
+              "claimed": 70294820.2381892,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "3tDx8MVfsGejzJ592Ei8QQN7gjjeA2EQMpp251dHyf6UpKkeomjSeTB7ENUtFV5QZMmwaFteeuB7uEn3XHXJjWCM",
+          "receipt_hash": "4bd38459c47592f91d28fe12c5dbe7e9f0b24b55fe444eb63e0c5eaa8b01da86"
+        },
+        {
+          "ts": "2026-12-03T00:41:31.414Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "refused",
+          "refusal": "daily_cap",
+          "checked": [
+            {
+              "actual": 70.69529089722568,
+              "allowed": 1.4139058179445134,
+              "claimed": 70.69529089722568,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 70147585.2289375,
+              "allowed": 10522137.784340626,
+              "claimed": 70147585.2289375,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "2BRt5mQUFQ5Dbov5ja9dnbcsJtYmnhLkiGMEEgZfthaQ9L2yjXszBBPh5iF16bzFXRD372K5iQxT2PGVywZsSN3N",
+          "receipt_hash": "396df8e77c34fc05a7ef8622eb0677be001d4fda5b260ccfee745f96e6451a71"
+        },
+        {
+          "ts": "2026-12-02T23:35:11.212Z",
+          "action": "buy",
+          "amount_in": "5.65",
+          "reason": "Reference price is lower than CoinGecko's, suggesting undervaluation.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 70.7093570622708,
+              "allowed": 1.414187141245416,
+              "claimed": 70.7093570622708,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 70146491.4260744,
+              "allowed": 10521973.713911159,
+              "claimed": 70146491.4260744,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "2mz7dSjL84q7xiUa8eZzrNtuRCkZBDUSuSjBY8nK7Zs2XJVMdrUtWMDnsVfe5ybFsEWSa5Eestt9Uw3x1aWAZZGt",
+          "receipt_hash": "28f66760357203f955eaf4bef41018c007788bcb57672591ba7bb01cb4ed5c57"
+        },
+        {
+          "ts": "2026-12-02T22:29:47.782Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "refused",
+          "refusal": "insufficient_balance",
+          "checked": [
+            {
+              "actual": 71.57703621926865,
+              "allowed": 1.431540724385373,
+              "claimed": 71.57703621926865,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 71486465.9885935,
+              "allowed": 10722969.898289025,
+              "claimed": 71486465.9885935,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "4VaPZyzrdh8ZcwTK4abFSqoyWipKvjcCL8nwyxoSYKk69dbuxng8EApdZghdgdJBA29JFmmRDonJRKLNhDKG3FW3",
+          "receipt_hash": "d081bfc0e3b3f3adda9dd945ac052ceaf5500faa192eed93b4a8d481a26ef08a"
+        },
+        {
+          "ts": "2026-12-02T21:23:15.877Z",
+          "action": "sell",
+          "amount_in": "0.062245",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "refused",
+          "refusal": "daily_cap",
+          "checked": [
+            {
+              "actual": 72.28799659661708,
+              "allowed": 1.4457599319323415,
+              "claimed": 72.28799659661708,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 68384645.7666943,
+              "allowed": 10257696.865004146,
+              "claimed": 68384645.7666943,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "213ci2w6AbevUBdoSBsVyQC68HLkTsXoiUMMeztS2h1eK48XiRJq159S5JpLFVHUEgg7pmcLB9V3U32uxPGwWPtW",
+          "receipt_hash": "b904d756205c44b1948cc45b9e6faefea1788bd91ee08dee7e6a2132367cf9da"
+        },
+        {
+          "ts": "2026-12-02T20:15:07.257Z",
+          "action": "buy",
+          "amount_in": "5.6375",
+          "reason": "Reference price is lower than CoinGecko's, suggesting undervaluation.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 72.66601886274113,
+              "allowed": 1.4533203772548224,
+              "claimed": 72.66601886274113,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 69923839.7764283,
+              "allowed": 10488575.966464244,
+              "claimed": 69923839.7764283,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "5zJipFg82fFNsiUTtRLKvGudcRXiibxz3dkVwtJZ49pYxHjkV66QLQVYvwZNBresZQ7QzBK2aaZ7LDQByNAuvLJU",
+          "receipt_hash": "9147772a7c464487373a558a0df85dc5861a7b87e7c0558d78bb27428c366b42"
+        },
+        {
+          "ts": "2026-12-02T19:07:07.596Z",
+          "action": "hold",
+          "amount_in": "0",
+          "reason": "model_error:network",
+          "result": "error",
+          "error": "model_error:network",
+          "checked": [],
+          "right": 0,
+          "total": 0,
+          "tx": "61KCuD7emCXQYKxfDgVcFLnyHAAVst9VhzHXwf4kKRe1K4sfCENCmudtCxXcLgq3X7npRhHJPpYBb1aWFT5pNTAQ",
+          "receipt_hash": "d89f98f5261969fbc88faa7c1f2646428eceaa5236fa635acdc4985fd5ca35f8"
+        },
+        {
+          "ts": "2026-12-02T17:58:26.674Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 72.2124492996287,
+              "allowed": 1.444248985992574,
+              "claimed": 72.2124492996287,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 72400999.1255155,
+              "allowed": 10860149.868827326,
+              "claimed": 72400999.1255155,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "2ruHoyu4MUqGDBHS8HGU7WYnsVQEZcvwvytTzA1RcnKVcLMpBKCvSNaTworyLaE4zxLyDHVyd23YnCfd6vvMRgfP",
+          "receipt_hash": "cefe4df3fecbe370dd5c99c9ddf5123918fba6e8656cf43475266fad84153110"
+        },
+        {
+          "ts": "2026-12-02T16:53:23.429Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 72.40708978375838,
+              "allowed": 1.4481417956751677,
+              "claimed": 72.40708978375838,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 71811850.5422485,
+              "allowed": 10771777.581337275,
+              "claimed": 71811850.5422485,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "5QbBUtF3pCgHkBogkw68HryPbFcQHyktZV1Dd87gfdZKeT5UPoiD3LwqFQPd7j3HmdAtsE5nH5P5jJCePf8hxcAQ",
+          "receipt_hash": "4491f2610206b194e86f82d3c5338d7e05986dd4cc086d5dbd66e1c3ee895be5"
+        },
+        {
+          "ts": "2026-12-02T15:49:12.188Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 71.80015898341941,
+              "allowed": 1.436003179668388,
+              "claimed": 71.80015898341941,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 72202287.1324089,
+              "allowed": 10830343.069861336,
+              "claimed": 72202287.1324089,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "4tfmR6sexXqfd9gfdcQSP4n2GaGjRK31zEpPmtPSku9hUH42pMFRjmVmwnbJHbRTE2716KvrQix5KweEAvNXhF1L",
+          "receipt_hash": "6cc60038baac4bf17ff7e61b63af550025a77b944c329e2b8254dbf9f052a6b4"
+        },
+        {
+          "ts": "2026-12-02T14:40:53.236Z",
+          "action": "sell",
+          "amount_in": "0.25",
+          "reason": "Reference price is higher than CoinGecko's, suggesting potential profit.",
+          "result": "traded",
+          "checked": [
+            {
+              "actual": 72.07714430427488,
+              "allowed": 1.4415428860854977,
+              "claimed": 72.07714430427488,
+              "metric": "price_usd",
+              "ok": true,
+              "why": "ok"
+            },
+            {
+              "actual": 73484579.4134591,
+              "allowed": 11022686.912018865,
+              "claimed": 73484579.4134591,
+              "metric": "volume_24h_usd",
+              "ok": true,
+              "why": "ok"
+            }
+          ],
+          "right": 2,
+          "total": 2,
+          "tx": "5m5z16XyY6ha6o63N7GS5MaF7sa21v6Yena2PGU9mepS5GCtDFS3om38J3J8XK98PggPpEUogWxYq37gqFX4VD7t",
+          "receipt_hash": "ce7cb4f82003e34a269cd535a16a2063a9c0749bb8f8444c928493c31b65df6f"
+        }
+      ]
+    },
     {
       "vault": "HpGhaavcnhibF4HoRFr4ZVYbjg6hhvzfJypUT3fJUPdN",
       "network": "solana-devnet",
@@ -34,56 +702,6 @@
           "total": 0,
           "tx": "5z2K2zQSbDUBU8AtPCvdt86kQiRJLGPR1SAbZcaMXuedQzKWorZaSe1yep8A69uBS8gQvx9ziySGrYCE3EUpeugG",
           "receipt_hash": "96867585a8635109545893fa436082871a62037ab8d027713aff01e857d1a668"
-        }
-      ]
-    },
-    {
-      "vault": "HpGhaavcnhibF4HoRFr4ZVYbjg6hhvzfJypUT3fJUPdN",
-      "network": "solana-devnet",
-      "model": "openai-compatible:qwen3:8b",
-      "first_ts": "2026-12-02T14:18:19.187Z",
-      "last_ts": "2026-12-02T14:18:19.187Z",
-      "decisions": 1,
-      "trades": 1,
-      "holds": 0,
-      "refused": 0,
-      "refusals": {},
-      "errors": 0,
-      "failed": 0,
-      "claims_right": 2,
-      "claims_total": 2,
-      "grounded": 1,
-      "cited_nothing": 0,
-      "graded": 1,
-      "recent": [
-        {
-          "ts": "2026-12-02T14:18:19.187Z",
-          "action": "buy",
-          "amount_in": "0.25",
-          "reason": "Price dropped 1.3% in 24h, suggesting potential buying opportunity",
-          "result": "traded",
-          "checked": [
-            {
-              "actual": -1.309,
-              "allowed": 2,
-              "claimed": -1.309,
-              "metric": "price_change_24h_pct",
-              "ok": true,
-              "why": "ok"
-            },
-            {
-              "actual": 75249430.5339827,
-              "allowed": 11287414.580097403,
-              "claimed": 75249430.5339827,
-              "metric": "volume_24h_usd",
-              "ok": true,
-              "why": "ok"
-            }
-          ],
-          "right": 2,
-          "total": 2,
-          "tx": "2VWYvriNQTXdY9qVRREXPxzzSS3dmkTFhjB2UUehrx81dnhMSu8N1Dn5R4NmAAfsP3p6Pb31ZKowAGSTBiuLPNWb",
-          "receipt_hash": "aa6763ae3bdd20791d263849980eb1c1b331a808e87c31d8fdfccad2bb31cf55"
         }
       ]
     }
