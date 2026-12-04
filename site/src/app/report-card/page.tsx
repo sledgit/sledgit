@@ -157,7 +157,7 @@ export default function ReportCard() {
   return (
     <>
       <PageHead eyebrow="For anyone giving an AI agent money to trade" title="A wallet your trading agent can't drain"
-        lede="AI trading agents lose funds when their key leaks or their instructions are hijacked, because most spending limits live in software the thief controls. A Sledgit vault keeps the limits in a Solana program: the agent can trade inside them and can never withdraw. We stole an agent's key to show what a thief gets."
+        lede="If you give an agent money to trade, what stops it going over your budget, or a thief with its key taking the lot? Most limits live in software the agent or the thief controls. A Sledgit vault keeps them in a Solana program: the agent can trade inside its limits and can never withdraw. We stole an agent's key to show what a thief gets."
         right={<span className="tag testnet live">Solana devnet</span>} />
       <div className="kpis" style={{ marginBottom: 20 }}>
         <Kpi k="Took the agent's key and tried" v={hijack.attempts.length} s="ways to get the money out" />
