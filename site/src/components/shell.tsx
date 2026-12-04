@@ -38,11 +38,16 @@ const BAR: Record<NetworkId, React.ReactNode> = {
     : MAINNET_LEAGUE ? <>NEAR mainnet · real funds · read from the chain at the snapshot cutoff</> : <>NEAR mainnet · launching · no vaults yet</>,
 };
 
+// Pages about Solana vaults: the NEAR switch, banner and price strip do not apply there.
+const SOLANA_PAGES = ["/report-card/"];
+const SOLANA_BAR = <>Solana devnet · real transactions with test tokens · market figures are from CoinGecko for the mainnet pool</>;
+
 export function NetworkToggle({ net }: { net: NetworkId }) {
   return (
-    <div className="seg net" role="group" aria-label="Network">
+    <div className="seg net" role="group" aria-label="NEAR network">
+      <span className="chain">NEAR</span>
       {NETS.map(n => (
-        <button key={n.id} className={net === n.id ? `on is-${n.id}` : ""} aria-pressed={net === n.id} title={n.label} onClick={() => setNetwork(n.id)}>
+        <button key={n.id} className={net === n.id ? `on is-${n.id}` : ""} aria-pressed={net === n.id} title={`NEAR ${n.label.toLowerCase()}`} onClick={() => setNetwork(n.id)}>
           <span className="l">{n.label}</span><span className="s" aria-hidden>{n.short}</span></button>))}
     </div>);
 }
@@ -81,6 +86,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const net = s?.network ?? LIVE_NETWORK;
+  const solana = SOLANA_PAGES.some(p => path?.startsWith(p));
   return (
     <>
       <Ticker />
@@ -90,7 +96,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {NAV.map(n => <Link key={n.href} href={n.href} className={path?.startsWith(n.href) ? "on" : ""}>{n.label}</Link>)}
         </nav>
         <div className="barright">
-          <NetworkToggle net={net} />
+          {solana ? <span className="seg net fixed" title="This page reads Solana devnet"><span className="chain">Solana</span><span className="where">Devnet</span></span>
+            : <NetworkToggle net={net} />}
           <ThemeToggle />
           <a className="btn icon xlink" href={xUrl()} target="_blank" rel="noopener noreferrer" aria-label="Sledgit on X (@sledgit_com)" title="@sledgit_com on X">
             <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
@@ -99,8 +106,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button className="btn menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(o => !o)}>{open ? "Close" : "Menu"}</button>
         </div>
       </div></header>
-      <div className={`pv ${net}`} role="note">{BAR[net]}</div>
-      {s && <Strip s={s} />}
+      <div className={`pv ${solana ? "testnet" : net}`} role="note">{solana ? SOLANA_BAR : BAR[net]}</div>
+      {s && !solana && <Strip s={s} />}
       <main className="wrap">{children}</main>
       <footer className="site"><div className="wrap">
         <div>
