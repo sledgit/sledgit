@@ -185,7 +185,7 @@ export default function ReportCard() {
       </p>
 
       <Section eyebrow="Agents at work" title="Scouting small tokens, on paper"
-        lede={<>Each hour an agent is shown the pools below with CoinGecko&apos;s live figures, picks one, and decides to buy, sell or hold it. The trades are on paper: no token moves. The figures are real, the limits are checked like a vault&apos;s, and each decision is written to Solana devnet before its result exists, so the record cannot be rewritten afterwards.</>}>
+        lede={<>Each hour an agent is shown the pools below with CoinGecko&apos;s live figures, picks one, and decides to buy, sell or hold it. It must cite the figures it relied on, and every cited figure is checked against CoinGecko and marked right or wrong. The trades are on paper: no token moves. The figures are real, the limits are checked like a vault&apos;s, and each decision is written to Solana devnet before its result exists, so the record cannot be rewritten afterwards.</>}>
         {desk.length === 0 ? <p className="muted">The paper desk has not made a decision yet.</p> : <>
           <Cards agents={desk} kind="Paper desk" from={0} />
           <p className="muted" style={{ margin: "-8px 0 20px", fontSize: 12.5 }}>
