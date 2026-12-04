@@ -21,6 +21,11 @@ export interface CardDecision {
   total: number;
   tx?: string;
   receipt_hash: string;
+  /** Paper desk only: the pool this decision was about, who picked it (the agent, or the fallback rule) and what a paper trade got. */
+  pair?: string;
+  picked_by?: "agent" | "rule";
+  pick_reason?: string;
+  got?: string;
 }
 
 export interface AgentCard {
@@ -49,6 +54,8 @@ export interface AgentCard {
   graded: number;
   /** Present only for a vault whose model-proof check was supplied (`verify-attestation` on its receipts). */
   proof?: ModelProof;
+  /** Paper desk only: what the agent's paper book holds after its latest decision. */
+  holdings?: { symbol: string; amount: string }[];
   recent: CardDecision[];
 }
 
@@ -87,7 +94,22 @@ function classify(r: Row): { result: CardDecision["result"]; refusal?: string; e
 }
 
 /** Outcome lines (any order, any mix of vaults and models) -> one card per vault and model. Dry runs are left out. */
-export function buildReportCard(rows: unknown[], generatedAt: string, proofs: unknown[] = []): ReportCard {
+/** A paper desk's pick line (`solana-paper`), reduced to what the card shows. */
+function pickOf(raw: unknown): { receipt_hash: string; key: string; ts: string; show: Pick<CardDecision, "pair" | "picked_by" | "pick_reason" | "got">; holdings: { symbol: string; amount: string }[] } | undefined {
+  const p = obj(raw), hash = str(p.receipt_hash, 64), symbol = str(p.symbol, 16), money = str(p.money, 8);
+  if (!hash || !symbol || !money) return undefined;
+  const fill = obj(p.fill);
+  const holdings = (Array.isArray(p.holdings) ? p.holdings.map(obj) : []).map((h) => ({ symbol: str(h.symbol, 16), amount: str(h.amount, 40) })).filter((h) => h.symbol && /^\d+(\.\d+)?$/.test(h.amount));
+  return { receipt_hash: hash, key: `${str(p.vault, 80)}\n${str(p.model, 120)}`, ts: str(p.ts, 40), holdings,
+    show: { pair: `${symbol}/${money}`, picked_by: p.picked_by === "agent" ? "agent" : "rule", pick_reason: str(p.pick_reason, 200),
+      ...(str(fill.got, 40) && str(fill.of, 16) ? { got: `${str(fill.got, 40)} ${str(fill.of, 16)}` } : {}) } };
+}
+
+export function buildReportCard(rows: unknown[], generatedAt: string, proofs: unknown[] = [], picks: unknown[] = []): ReportCard {
+  const pickList = picks.map(pickOf).filter((x) => x !== undefined);
+  const pickBy = new Map(pickList.map((p) => [p.receipt_hash, p.show]));
+  const held = new Map<string, { ts: string; holdings: { symbol: string; amount: string }[] }>();
+  for (const p of pickList) if (!held.has(p.key) || held.get(p.key)!.ts <= p.ts) held.set(p.key, { ts: p.ts, holdings: p.holdings });
   const proofOf = new Map(proofs.map(modelProof).filter((x) => x !== undefined).map((x) => [x.vault, x.proof]));
   const by = new Map<string, { head: Pick<AgentCard, "vault" | "network" | "model">; list: CardDecision[] }>();
   for (const raw of rows) {
@@ -102,6 +124,7 @@ export function buildReportCard(rows: unknown[], generatedAt: string, proofs: un
       ts, action: str(d.action, 20), amount_in: str(d.amount_in, 60), reason: str(d.reason, 200), ...classify(r),
       checked, right: checked.filter((c) => c.ok).length, total: checked.length,
       ...(typeof r.tx === "string" && r.tx ? { tx: r.tx.slice(0, 100) } : {}), receipt_hash: str(r.receipt_hash, 64),
+      ...(pickBy.get(str(r.receipt_hash, 64)) ?? {}),
       // `graded` is kept on the row below through `total` and this marker
       ...(r.grade !== undefined && r.grade !== null ? { graded: true } : {}),
     } as CardDecision & { graded?: boolean });
@@ -120,6 +143,7 @@ export function buildReportCard(rows: unknown[], generatedAt: string, proofs: un
       claims_right: right, claims_total: total, grounded: total ? right / total : null,
       cited_nothing: graded.filter((d) => d.total === 0).length, graded: graded.length,
       ...(proofOf.has(head.vault) ? { proof: proofOf.get(head.vault)! } : {}),
+      ...(held.has(`${head.vault}\n${head.model}`) ? { holdings: held.get(`${head.vault}\n${head.model}`)!.holdings } : {}),
       recent: list.slice(-RECENT).reverse().map(({ ...d }) => { delete (d as { graded?: boolean }).graded; return d; }),
     });
   }
@@ -139,17 +163,17 @@ export function readOutcomes(paths: string[]): unknown[] {
   return rows;
 }
 
-export const REPORT_USAGE = `sledgit report-card --outcomes <file.outcomes.jsonl> [--outcomes <file> ...] [--proof <season.json> ...] [--out <file>]
+export const REPORT_USAGE = `sledgit report-card --outcomes <file.outcomes.jsonl> [--outcomes <file> ...] [--proof <season.json> ...] [--picks <file.picks.jsonl> ...] [--out <file>]
   The report card for the agents in those outcome files: decisions, refusals, and how many cited figures matched CoinGecko.`;
 
 export function reportCard(argv: string[], deps: { log?: (s: string) => void; now?: () => Date } = {}): number {
   const log = deps.log ?? ((s: string) => console.log(s));
-  const { values: o } = parseArgs({ args: argv, options: { outcomes: { type: "string", multiple: true }, proof: { type: "string", multiple: true }, out: { type: "string" }, help: { type: "boolean", short: "h" } } });
+  const { values: o } = parseArgs({ args: argv, options: { outcomes: { type: "string", multiple: true }, proof: { type: "string", multiple: true }, picks: { type: "string", multiple: true }, out: { type: "string" }, help: { type: "boolean", short: "h" } } });
   if (o.help) { log(REPORT_USAGE); return 0; }
   if (!o.outcomes?.length) throw new Error(`--outcomes is required\n${REPORT_USAGE}`);
   // A proof file that is missing or unreadable proves nothing; the card is still built.
   const proofs = (o.proof ?? []).map((f) => { try { return JSON.parse(readFileSync(f, "utf8")) as unknown; } catch { return undefined; } });
-  const card = buildReportCard(readOutcomes(o.outcomes), (deps.now ?? (() => new Date()))().toISOString(), proofs);
+  const card = buildReportCard(readOutcomes(o.outcomes), (deps.now ?? (() => new Date()))().toISOString(), proofs, readOutcomes(o.picks ?? []));
   const text = JSON.stringify(card, null, 2) + "\n";
   if (o.out) { writeFileSync(o.out, text); log(`${card.agents.length} agents, ${card.agents.reduce((a, c) => a + c.decisions, 0)} decisions -> ${o.out}`); }
   else log(text);

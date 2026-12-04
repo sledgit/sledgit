@@ -23,30 +23,37 @@ Built for NEAR HACKATHON, tracks `security`, `defi`, `agents`. See [Hackathon di
 > to lose; deposits are capped per vault during the beta. Not financial advice. Not available where prohibited. MIT
 > licensed, provided "as is", without warranty of any kind.
 
-## Long Tail hackathon entry: the report card for AI trading agents on Solana
+## Long Tail hackathon entry: a wallet your trading agent can't drain
 
 Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
 **Who it is for.** Anyone about to let an AI agent trade their funds on Solana, and builders who want to show their
-agent can be trusted. It answers three questions before any money moves: what can the agent lose, does it make up its
-numbers, and which model is actually deciding.
+agent can be trusted. AI trading agents lose funds when their key leaks or their instructions are hijacked, because most
+spending limits live in software the thief controls.
 
-**What it is.** An AI agent trades from a vault on Solana that it cannot withdraw from. Before each decision it is shown
-CoinGecko's figures for the pool, and it must say which figures it relied on. Every figure it cites is checked against
-what CoinGecko actually said, and the result is published per agent: decisions, trades, refusals by its vault, figures
-right and wrong. Nothing is ranked by profit. A few weeks of returns are mostly luck; whether an agent tells the truth
-about its data and stays inside its limits is not.
+**What it is.** Three things, in this order:
+1. **A vault whose limits are in a Solana program.** The agent can trade inside them and can never withdraw. We took an
+   agent's key and tried eight ways to get the money out; nothing left the vault.
+2. **Agents scouting small tokens with CoinGecko data.** Each hour an agent is shown a list of vetted Solana pools with
+   CoinGecko's live figures, picks one, and decides to buy, sell or hold it, on paper. It must cite the figures it
+   relied on, every cited figure is checked against CoinGecko, and each decision is recorded on Solana before its result
+   exists. Nothing is ranked by profit.
+3. **Proof of which model decided.** One agent runs in a sealed enclave, and each of its decisions carries a proof of
+   the model that made it, tied to its Solana vault.
 
-![The report card: one card per agent](docs/long-tail/report-card.jpg)
+![The page: the stolen-key test first, then the agents](docs/long-tail/report-card.jpg)
 
-**State on 3 December 2026, stated plainly.**
+**State on 4 December 2026, stated plainly.**
 - The vaults run on **Solana devnet**: real transactions, test tokens, a test pool. The figures the agents cite describe
   the mainnet pool. Nothing here has run on Solana mainnet, and the runner refuses mainnet until the program has had a
   second security review.
-- 4 agent cards, 42 decisions, 72 cited figures of which 70 matched CoinGecko, 5 requests refused by a vault.
+- The scouting is **paper trading**: mainnet figures, no token moves. A paper fill is CoinGecko's pool price less 1%,
+  which is an estimate. Each paper decision's receipt hash is written to a vault's record on devnet.
+- The page shows the live counts: decisions, cited figures and how many matched CoinGecko, requests refused.
 - One agent runs its model inside a NEAR AI Cloud enclave, and each of its decisions carries a proof of which model
-  produced it, tied to the Solana vault and a recent Solana block. Its card says "Model proven"; the others say "Model
-  unproven", because their model is only named by whoever runs it.
+  produced it, tied to the Solana vault and a recent Solana block. The enclave's front service is updated every few
+  days and each new version has to be reviewed before its proofs are accepted, so its newest decisions can show as
+  pending. The other agents say "Model unproven", because their model is only named by whoever runs it.
 
 ### Setup
 
@@ -57,7 +64,7 @@ git clone https://github.com/sledgit/sledgit && cd sledgit/agent
 npm ci
 cp .env.example .env            # add your CoinGecko API key and a model
 set -a; . ./.env; set +a
-npm test                        # 246 tests, no network and no keys needed
+npm test                        # 254 tests, no network and no keys needed
 ```
 
 Run one decision on devnet (you need a devnet keypair with a little SOL from faucet.solana.com):
@@ -69,9 +76,15 @@ npx tsx ../solana/scripts/setup-vault.mts --rpc https://api.devnet.solana.com --
 # one decision: the agent sees CoinGecko's figures for the mainnet SOL/USDC pool and must cite what it used
 node bin/sledgit.mjs solana-arena --network solana-devnet --vault <vault> --agent-key agent.json \
   --provider openai-compatible --model qwen3:8b --facts-pool Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE
-# the report card from the runner's outcome files, and the pools an agent may be pointed at
-node bin/sledgit.mjs report-card --outcomes receipts/solana-devnet/<vault>.outcomes.jsonl --out ../site/src/data/report-card.json
+# the pools an agent may be pointed at, from CoinGecko's pool filter
 node bin/sledgit.mjs allowed-pools --out ../site/src/data/allowed-pools.json
+# one paper round: the agent scouts those pools with live figures, picks one and decides; the record goes to the vault
+node bin/sledgit.mjs solana-paper --vault <vault> --agent-key agent.json --allow ../site/src/data/allowed-pools.json \
+  --provider openai-compatible --model qwen3:8b
+# the report card from the runner's outcome files
+node bin/sledgit.mjs report-card --outcomes receipts/solana-devnet/<vault>.outcomes.jsonl \
+  --outcomes receipts/solana-paper/<vault>.outcomes.jsonl --picks receipts/solana-paper/<vault>.picks.jsonl \
+  --out ../site/src/data/report-card.json
 ```
 
 See the page: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/report-card/.
@@ -89,7 +102,7 @@ a request header.
 |---|---|---|
 | `/onchain/networks/{network}/pools/{pool}` | The figures the agent is shown before it decides: price, liquidity, 24 h and 1 h volume, buys and sells, price changes, pool age. Also the reference price for the trade. | [facts.ts](agent/src/coingecko/facts.ts) |
 | `/onchain/networks/{network}/tokens/{token}/info` | Token facts: holders, share held by the top 10, whether anyone can still mint or freeze it, GeckoTerminal score. | [facts.ts](agent/src/coingecko/facts.ts) |
-| `/onchain/pools/megafilter` | The list of pools an agent may be pointed at: Orca pools with enough liquidity, volume and age that pass CoinGecko's quality checks. We then keep only pools a vault can hold. | [allowlist.ts](agent/src/coingecko/allowlist.ts) |
+| `/onchain/pools/megafilter` | The list of pools an agent may be pointed at: Orca pools with enough liquidity, volume and age that pass CoinGecko's quality checks. We then keep only pools a vault can hold. The same call, each hour, gives the scouting agent its live shortlist: liquidity, volume, price change and buys and sells per pool. | [allowlist.ts](agent/src/coingecko/allowlist.ts), [scan.ts](agent/src/coingecko/scan.ts) |
 | `/onchain/networks/{network}/pools/{pool}/trades` | A second witness for a trade: CoinGecko's own record of the transaction must match the vault's on tokens, amounts and sender. | [confirm.ts](agent/src/coingecko/confirm.ts) |
 
 How the grading works ([claims.ts](agent/src/coingecko/claims.ts)):
@@ -123,6 +136,9 @@ at `AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2`.
   A reader who misses a transaction gets a hash that does not match.
 - **Changing the limits takes 24 hours.** A new policy is proposed, waits, and can then be applied. Freezing is
   immediate.
+- **Paper decisions are committed on chain too.** Before a paper trade is booked, the hash of its receipt (the figures
+  shown, the pick, the model's answer) is written to a vault's record on devnet. A paper record that could be edited
+  after the price moved would be worthless; this one cannot be. If the owner freezes that vault, the paper desk stops.
 
 Devnet vaults you can look at:
 [qwen3 8b](https://explorer.solana.com/address/HpGhaavcnhibF4HoRFr4ZVYbjg6hhvzfJypUT3fJUPdN?cluster=devnet),
@@ -151,7 +167,11 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 - **Proof of which model decided, on Solana:** the proof now names the Solana network, the vault and a recent
   finalized Solana block, and the checker reads the vault's decisions from Solana. (The enclave checks themselves were
   built in November for NEAR.)
-- **The report-card page** with a trading card per agent.
+- **The paper desk** ([agent/src/solana/paper.ts](agent/src/solana/paper.ts)): the agent picks a pool from the live
+  shortlist and decides on it through the same decision step as a real vault, with the same kinds of limits checked
+  before a fill. If an agent gives no usable pick, a fixed rule picks (the pool whose price moved most in the hour) and
+  the record says so.
+- **The page** with a trading card per agent.
 - **The stolen-key test** ([solana/scripts/hijack-test.mts](solana/scripts/hijack-test.mts)): we used an agent's own key
   against its vault on devnet and sent every attempt for real. Withdrawing, replacing the agent, loosening the limits and
   closing an account were all rejected with `NotOwner`; an oversized trade and a third trade in the hour were refused by
@@ -161,13 +181,15 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 
 ### Screenshots
 
-The three images in this section are the page built from devnet data on 3 December 2026.
+The first image is the page on 4 December 2026; the other two are from 3 December.
 
 ### Honest limits
 
 - Devnet only. The devnet pool's price is arbitrary, so nothing here says anything about strategy.
 - The program has had one security review and the fixes from it; the second review has not been done.
-- Small numbers so far: four agents and a few dozen decisions.
+- The scouting is on paper. A paper fill ignores the real pool's depth, so a real trade in a small pool can do worse.
+  The pools on the list are established ones; several are large tokens, not the smallest of the long tail.
+- Small numbers so far: a handful of agents, about a hundred decisions, and the paper desk started on 4 December.
 - Checking cited figures against CoinGecko is not unique to this project; other entries in this hackathon do it too.
   What we have not found elsewhere is the combination: limits enforced by the chain, a record that includes holds and
   refusals, and a per-decision proof of which model decided.
