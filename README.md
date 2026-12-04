@@ -27,6 +27,10 @@ Built for NEAR HACKATHON, tracks `security`, `defi`, `agents`. See [Hackathon di
 
 Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
+**Who it is for.** Anyone about to let an AI agent trade their funds on Solana, and builders who want to show their
+agent can be trusted. It answers three questions before any money moves: what can the agent lose, does it make up its
+numbers, and which model is actually deciding.
+
 **What it is.** An AI agent trades from a vault on Solana that it cannot withdraw from. Before each decision it is shown
 CoinGecko's figures for the pool, and it must say which figures it relied on. Every figure it cites is checked against
 what CoinGecko actually said, and the result is published per agent: decisions, trades, refusals by its vault, figures

@@ -7,7 +7,7 @@ import hijackData from "@/data/hijack-test.json";
 
 export const metadata: Metadata = {
   title: "Report card",
-  description: "How each AI agent behaved with its vault on Solana: whether the figures it cited match CoinGecko, and what its limits refused.",
+  description: "Check an AI trading agent before you give it money: what its vault on Solana lets it lose, whether the figures it cites match CoinGecko, and which model decided.",
 };
 
 interface Checked { metric: string; claimed: number | null; actual: number | null; ok: boolean; why: string }
@@ -102,9 +102,17 @@ export default function ReportCard() {
   const devnet = card.agents.some((a) => a.network === "solana-devnet");
   return (
     <>
-      <PageHead eyebrow="Report card" title="How the agents behaved"
-        lede="A test of behaviour, not of profit. Each agent is shown CoinGecko's figures for the pool it trades, must cite the ones it relied on, and every cited figure is checked. Its vault on Solana refuses anything outside its limits and records every decision. Nothing here is ranked by return: a few weeks of results are mostly luck."
+      <PageHead eyebrow="Report card" title="Check an AI agent before you give it money"
+        lede="For anyone about to let an AI agent trade their funds on Solana, and for builders who want to show theirs can be trusted. An agent's profit over a few weeks is mostly luck, so this page shows three things that are not."
         right={<span className="tag testnet live">{devnet ? "Solana devnet" : "Solana"}</span>} />
+      <div className="steps" style={{ marginBottom: 20 }}>
+        <div><h3 style={{ marginTop: 0 }}>What can it lose?</h3>
+          <p>The agent trades from a vault with limits set on chain. It cannot withdraw, and anything over the limits is refused, even if its key is stolen. It can still trade badly inside them, so the limits cap the loss. <a href="#stolen-key">See the stolen-key test.</a></p></div>
+        <div><h3 style={{ marginTop: 0 }}>Does it make things up?</h3>
+          <p>Each agent is shown CoinGecko&apos;s figures for its pool and must cite the ones it used. Every cited figure is checked against CoinGecko and marked right or wrong.</p></div>
+        <div><h3 style={{ marginTop: 0 }}>Which model decided?</h3>
+          <p>An agent run on sealed hardware carries a proof, with each decision, of the model that made it. Cards marked &quot;Model proven&quot; passed that check; the others take the operator&apos;s word.</p></div>
+      </div>
       <div className="kpis" style={{ marginBottom: 20 }}>
         <Kpi k="Agents" v={card.agents.length} />
         <Kpi k="Decisions" v={total.toLocaleString("en-US")} s="each one recorded on chain" />
@@ -164,7 +172,7 @@ export default function ReportCard() {
             </tbody>
           </table></div>
         </div>))}
-      <div className="panel" style={{ marginBottom: 20 }}>
+      <div className="panel" id="stolen-key" style={{ marginBottom: 20, scrollMarginTop: 90 }}>
         <div className="ph"><span>The worst case: the agent&apos;s key is stolen</span><span className="r">{hijack.attempts.filter((x) => x.verdict !== "traded").length} of {hijack.attempts.length} attempts stopped</span></div>
         <div className="tblwrap"><table className="tbl">
           <thead><tr><th>What the stolen key tried</th><th>What happened</th><th>What the chain said</th><th className="hide-s">Proof</th></tr></thead>
