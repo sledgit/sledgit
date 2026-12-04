@@ -272,3 +272,18 @@ test("proof: an account the vault program does not own is not a vault", async ()
   const none = solanaSeasonChain({ account: async () => null } as never);
   assert.equal((await none.provenance("H6wgVSFwFEgiHr38Cue1fcUFhsfnLE8F4p71utk7BzG2")).sledgit_vault, false);
 });
+
+test("rpc: a rate-limited request is asked again, and gives up after a bounded number of tries", async () => {
+  const { Rpc } = await import("../src/solana/tx.js");
+  const real = globalThis.fetch, wait = Rpc.backoffMs;
+  Rpc.backoffMs = 0;
+  let calls = 0, limitFor = 2;
+  globalThis.fetch = (async () => { calls++; return calls <= limitFor ? new Response("", { status: 429 }) : new Response(JSON.stringify({ result: 7 }), { status: 200 }); }) as typeof fetch;
+  try {
+    assert.equal(await new Rpc("http://rpc.invalid").call<number>("getSlot", []), 7);
+    assert.equal(calls, 3);
+    calls = 0; limitFor = 1_000;
+    await assert.rejects(new Rpc("http://rpc.invalid").call("getSlot", []), /HTTP 429/);
+    assert.equal(calls, Rpc.RETRIES + 1);
+  } finally { globalThis.fetch = real; Rpc.backoffMs = wait; }
+});

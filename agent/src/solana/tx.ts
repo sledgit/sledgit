@@ -149,15 +149,25 @@ export function signTransaction(ixs: Instruction[], payer: Keypair, others: Keyp
 }
 
 export class Rpc {
+  static readonly RETRIES = 6;
+  /** First wait after a 429; doubled each time (0.5 s to 16 s). Tests set it to 0. */
+  static backoffMs = 500;
   constructor(readonly url: string, private readonly timeoutMs = 30_000) {}
 
   async call<T>(method: string, params: unknown[]): Promise<T> {
-    const res = await fetch(this.url, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
-      signal: AbortSignal.timeout(this.timeoutMs),
-    });
+    // A public RPC answers 429 when asked too fast. The request was not run, so asking again is safe (a signed
+    // transaction sent twice is the same transaction).
+    let res: Response;
+    for (let attempt = 0; ; attempt++) {
+      res = await fetch(this.url, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+        signal: AbortSignal.timeout(this.timeoutMs),
+      });
+      if (res.status !== 429 || attempt >= Rpc.RETRIES) break;
+      await new Promise((r) => setTimeout(r, Rpc.backoffMs * 2 ** attempt));
+    }
     if (!res.ok) throw new Error(`${method}: HTTP ${res.status}`);
     const j = (await res.json()) as { result?: T; error?: { code: number; message: string; data?: unknown } };
     if (j.error) throw new Error(`${method}: ${j.error.message}${j.error.data ? " " + JSON.stringify(j.error.data).slice(0, 2_000) : ""}`);
