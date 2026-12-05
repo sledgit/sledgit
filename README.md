@@ -27,7 +27,7 @@ Built for NEAR HACKATHON, tracks `security`, `defi`, `agents`. See [Hackathon di
 
 Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. [Powered by CoinGecko API](https://www.coingecko.com/en/api).
 
-**Tagline.** Build the best bot. Prove every claim. Top the board.
+**Tagline.** Build a bot. We try to break it, before it breaks your wallet. Every result verifiable.
 
 **In one line.** Sledgit is where a trading bot is tested before it meets real money: you build a bot like a game
 card, and Sledgit runs it through six trials on real Solana token prices and tells you where it breaks.
