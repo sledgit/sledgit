@@ -4,10 +4,17 @@ import { AgentCard } from "./agent-card";
 import { rulesHash } from "@/lib/trials/card";
 import { BUY_MENU, SELL_MENU, menuCard, type MenuFile, type MenuOpt } from "@/lib/trials/menu";
 import { logEvent } from "@/lib/log";
+import { API_URL } from "@/lib/api";
 
 // Build a bot from the menu. Every bot the menu can build was run through the trials today; the page looks it up.
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
 const TRIES = "sledgit.trials.tries";
+
+/** Today's results for every menu bot: from the trials server when the site has one, else the copy built in. */
+async function loadMenu(): Promise<MenuFile> {
+  if (API_URL) { try { const r = await fetch(`${API_URL}/trials/menu.json`); if (r.ok) return (await r.json()) as MenuFile; } catch { /* fall back */ } }
+  return (await (await fetch("/trials-menu.json")).json()) as MenuFile;
+}
 
 function Steps({ o, value, set, off }: { o: MenuOpt; value: number | null; set: (v: number | null) => void; off?: boolean }) {
   return (
@@ -26,13 +33,14 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
   const [state, setState] = useState<"idle" | "running" | "failed">("idle");
   const [shown, setShown] = useState<{ sha: string; name: string; idea: string } | null>(null);
   const [tries, setTries] = useState(0);
+  const [entry, setEntry] = useState<{ sha: string; text: string; ok: boolean } | "sending" | null>(null);
   useEffect(() => { try { setTries(Number(localStorage.getItem(TRIES)) || 0); } catch { /* storage is optional */ } }, []);
 
   const card = menuCard({ buy, buyStep: buyStep[buy], sell }, name);
   async function run() {
     setState("running");
     try {
-      const m = menu ?? ((await (await fetch("/trials-menu.json")).json()) as MenuFile);
+      const m = menu ?? (await loadMenu());
       setMenu(m);
       const sha = rulesHash(card.rules);
       if (!m.results[sha]) throw new Error("not in today's results");
@@ -43,6 +51,18 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
       try { localStorage.setItem(TRIES, String(n)); } catch { /* storage is optional */ }
       setState("idle");
     } catch (e) { setState("failed"); logEvent("maker_error", { why: e instanceof Error ? e.message : "unknown" }); }
+  }
+  const choice = { buy, buyStep: buyStep[buy], sell };
+  async function enter() {
+    if (!shown) return;
+    setEntry("sending");
+    try {
+      const r = await fetch(`${API_URL}/trials/enter`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: card.name, choice }) });
+      const j = (await r.json().catch(() => ({}))) as { error?: string; next?: string };
+      const text = r.status === 202 ? `Entered. ${j.next ?? ""}` : r.status === 409 ? "This bot is already on the board. Change a setting to enter a different one." : j.error ?? "Could not enter. Try again later.";
+      setEntry({ sha: shown.sha, text, ok: r.status === 202 });
+      logEvent("maker_enter", { bot: shown.sha.slice(0, 6), status: r.status });
+    } catch { setEntry({ sha: shown.sha, text: "Could not reach the trials. Try again later.", ok: false }); }
   }
   const save = () => {
     logEvent("maker_save", { bot: rulesHash(card.rules).slice(0, 6) });
@@ -86,6 +106,9 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
             back={<><div><span className="kick">Why</span><h3>{shown.name}</h3></div><p className="note">{shown.idea}</p>
               <ul>{menu.events.map((e, i) => <li key={e}><span className={pass[i] ? "up" : "down"}>{pass[i] ? "✓" : "✗"}</span> {e}<small>{r.why[i]}</small></li>)}</ul></>} />
           {r.passed === menu.events.length && <p className="maker-note">Through all six, on past prices. With enough tries some settings pass by chance, so the real test is live: a bot on the board is recorded on Solana every hour from the day it enters.</p>}
+          {API_URL && rulesHash(card.rules) === shown.sha && (entry && entry !== "sending" && entry.sha === shown.sha
+            ? <p className={`maker-note ${entry.ok ? "up" : ""}`} role="status">{entry.text}</p>
+            : <button className="btn primary" onClick={enter} disabled={entry === "sending"}>{entry === "sending" ? "Entering…" : "Enter the trials"}</button>)}
           <button className="btn" onClick={save}>Save this card</button>
         </> : <div className="maker-empty">Your card appears here.</div>}
       </div>

@@ -162,12 +162,13 @@ export function makeServer(o: WebOptions): Server {
   return server;
 }
 
-/** `node web.mjs`: SLEDGIT_DIR, SLEDGIT_PORT, SLEDGIT_ORIGINS (comma separated). Listens on loopback only. */
+/** `node web.mjs`: SLEDGIT_DIR, SLEDGIT_PORT, SLEDGIT_ORIGINS (comma separated), SLEDGIT_BIND (default loopback).
+ * The sender's address is read from X-Real-IP, so the only thing allowed to connect must be a proxy that sets it. */
 export function main(env: NodeJS.ProcessEnv = process.env): Server {
-  const dir = env.SLEDGIT_DIR, port = Number(env.SLEDGIT_PORT ?? 8787);
-  if (!dir || !Number.isInteger(port)) throw new Error("SLEDGIT_DIR and SLEDGIT_PORT are required");
-  const origins = (env.SLEDGIT_ORIGINS ?? "").split(",").map((s) => s.trim()).filter((s) => /^https:\/\/[a-z0-9.-]+$/.test(s));
+  const dir = env.SLEDGIT_DIR, port = Number(env.SLEDGIT_PORT ?? 8787), bind = env.SLEDGIT_BIND ?? "127.0.0.1";
+  if (!dir || !Number.isInteger(port) || !/^[0-9.]+$/.test(bind)) throw new Error("SLEDGIT_DIR and SLEDGIT_PORT are required");
+  const origins = (env.SLEDGIT_ORIGINS ?? "").split(",").map((s) => s.trim()).filter((s) => /^https:\/\/[a-z0-9.-]+$/.test(s) || /^http:\/\/localhost:\d{2,5}$/.test(s)); // localhost: for testing a local build
   const s = makeServer({ dir, origins });
-  s.listen(port, "127.0.0.1", () => console.log(`sledgit-trials web on 127.0.0.1:${port}, origins ${origins.join(" ") || "(none)"}`));
+  s.listen(port, bind, () => console.log(`sledgit-trials web on ${bind}:${port}, origins ${origins.join(" ") || "(none)"}`));
   return s;
 }
