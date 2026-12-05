@@ -49,8 +49,8 @@ export default function Trials() {
   const days = rs.length ? Math.round(rs[0].window.hours / 24) : 0;
   return (
     <>
-      <PageHead eyebrow="Build the best bot · prove every claim · top the board" title="Build a bot. We try to break it."
-        lede="Pick when it buys and when it sells. It faces six trials on real Solana token prices, before you risk real money." />
+      <PageHead eyebrow="Every result verifiable" title="Build a bot. We try to break it, before it breaks your wallet."
+        lede="Pick when it buys and when it sells. It faces six trials on real Solana token prices." />
       <BotMaker rivals={rs.map((r) => ({ passed: r.passed, edge: r.bot_usd - r.hold_usd }))} />
       <h2 style={{ margin: "0 0 16px" }}>The board</h2>
       <div className="tc-grid">
