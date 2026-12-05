@@ -207,7 +207,8 @@ test("the command: one field a day ending at 00:00 UTC; a second run the same da
   writeFileSync(join(dir, "allow.json"), JSON.stringify(allow));
   mkdirSync(join(dir, "cards"));
   writeFileSync(join(dir, "cards", "a.json"), JSON.stringify(card({ stake: 1, buy_when: [], sell_when: [] }, "Holder")));
-  writeFileSync(join(dir, "cards", "b.json"), JSON.stringify(card({ stake: 1, buy_when: [{ signal: "vs_average", hours: 48, op: "below", value: -6 }], sell_when: [{ signal: "vs_average", hours: 48, op: "above", value: 6 }] }, "Swing")));
+  mkdirSync(join(dir, "entries"));
+  writeFileSync(join(dir, "entries", "b.json"), JSON.stringify(card({ stake: 1, buy_when: [{ signal: "vs_average", hours: 48, op: "below", value: -6 }], sell_when: [{ signal: "vs_average", hours: 48, op: "above", value: 6 }] }, "Swing")));
   const day = Math.floor((T0 + 4000 * 3600) / 86_400) * 86_400;
   let now = (day + 5 * 3600 + 600) * 1000, calls = 0;
   const cg = { ohlcv: async (_n: string, _p: string, o: { limit?: number; before?: number } = {}) => {
@@ -215,7 +216,7 @@ test("the command: one field a day ending at 00:00 UTC; a second run the same da
     const top = o.before === undefined ? Math.floor(now / 1000 / 3600) * 3600 : o.before - 3600;
     return { data: { attributes: { ohlcv_list: Array.from({ length: o.limit ?? 1000 }, (_, i) => { const t = top - i * 3600, c = 100 * (1 + 0.12 * Math.sin((2 * Math.PI * (t / 3600)) / 48)); return [t, c, c, c, c, 1000]; }) } } };
   } };
-  const run = async () => { const out: string[] = []; assert.equal(await trials(["--cards", join(dir, "cards"), "--allow", join(dir, "allow.json"), "--hours", "900", "--cache", join(dir, "cache"), "--out", join(dir, "board.json")], {}, { log: (s) => out.push(s), now: () => now, cg }), 0); return out; };
+  const run = async () => { const out: string[] = []; assert.equal(await trials(["--cards", join(dir, "cards"), "--cards", join(dir, "entries"), "--allow", join(dir, "allow.json"), "--hours", "900", "--cache", join(dir, "cache"), "--out", join(dir, "board.json")], {}, { log: (s) => out.push(s), now: () => now, cg }), 0); return out; };
   const first = await run();
   assert.ok(calls > 0);
   assert.match(first.join("\n"), /Results reused: 0, worked out: 2\./);

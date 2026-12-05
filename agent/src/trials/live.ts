@@ -86,15 +86,15 @@ export async function liveRound(card: Card, entry: VaultMap[string], fields: Fie
     ...(last ? { last: { hour: last.hour, tx: last.tx, url: `https://explorer.solana.com/tx/${last.tx}?cluster=devnet`, buys: last.decisions.filter((d) => d.action === "buy").length, sells: last.decisions.filter((d) => d.action === "sell").length } } : {}) };
 }
 
-export const LIVE_USAGE = `sledgit trials-live --cards <folder> --allow <allowed-pools.json> --vaults <vaults.json> --agent-key <keypair.json> --cache <folder> [--dir receipts/trials-live] [--out <file>] [--rpc <devnet rpc>]
+export const LIVE_USAGE = `sledgit trials-live --cards <folder> [--cards ...] --allow <allowed-pools.json> --vaults <vaults.json> --agent-key <keypair.json> --cache <folder> [--dir receipts/trials-live] [--out <file>] [--rpc <devnet rpc>]
   For every card with a vault in vaults.json: writes this hour's decisions to its devnet vault, then reports its paper
   result since it went live. Devnet only. No token moves: the decisions are recorded, not traded.`;
 
 export async function trialsLive(argv: string[], env: NodeJS.ProcessEnv, deps: { log?: (s: string) => void; now?: () => number; cg?: Pick<CoinGecko, "ohlcv">; record?: Record1 } = {}): Promise<number> {
   const log = deps.log ?? console.log;
-  const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string" }, allow: { type: "string" }, vaults: { type: "string" }, "agent-key": { type: "string" }, cache: { type: "string" },
+  const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string", multiple: true }, allow: { type: "string" }, vaults: { type: "string" }, "agent-key": { type: "string" }, cache: { type: "string" },
     dir: { type: "string", default: "receipts/trials-live" }, out: { type: "string" }, rpc: { type: "string" }, help: { type: "boolean" } } });
-  if (v.help || !v.cards || !v.allow || !v.vaults || !v.cache || (!v["agent-key"] && !deps.record)) { log(LIVE_USAGE); return v.help ? 0 : 2; }
+  if (v.help || !v.cards?.length || !v.allow || !v.vaults || !v.cache || (!v["agent-key"] && !deps.record)) { log(LIVE_USAGE); return v.help ? 0 : 2; }
   const now = (deps.now ?? Date.now)(), allow = loadAllowList(v.allow), map = JSON.parse(readFileSync(v.vaults, "utf8")) as VaultMap;
   const cg = deps.cg ?? (env.COINGECKO_API_KEY ? new CoinGecko(env.COINGECKO_API_KEY) : undefined);
   mkdirSync(v.cache, { recursive: true }); mkdirSync(v.dir!, { recursive: true });
@@ -109,7 +109,7 @@ export async function trialsLive(argv: string[], env: NodeJS.ProcessEnv, deps: {
     return sv.logSkip(hash, note);
   });
   const cards: LiveCard[] = [];
-  for (const card of loadCards(v.cards)) {
+  for (const card of v.cards.flatMap(loadCards)) {
     const entry = map[rulesHash(card.rules)];
     if (!entry) continue;
     try {

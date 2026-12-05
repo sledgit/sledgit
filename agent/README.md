@@ -110,7 +110,8 @@ node bin/sledgit.mjs trials-live --cards cards --allow <allowed-pools.json> --va
 `trials` replays every card over CoinGecko's hourly candles for the allowed pools and prints the board: six trials
 each, pass or fail, with the numbers. It needs `COINGECKO_API_KEY` only for candles not yet in the cache. `trials-live`
 writes the hash of each card's decisions for the hour just finished to that card's vault on Solana devnet, then
-reports its paper result since it went live. The same trial code runs in the site's bot maker; see the main README.
+reports its paper result since it went live. `--cards` can be given more than once, for example the example cards
+and a folder of entered ones. The same trial code runs in the site's bot maker; see the main README.
 
 ## Arena tick
 
