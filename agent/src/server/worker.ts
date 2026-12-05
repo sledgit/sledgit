@@ -132,7 +132,8 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
   const field_until = new Date(until * 1000).toISOString(), generated_at = new Date(d.now).toISOString();
   put(join(pub, "board.json"), { schema: "sledgit.trials-board/1", generated_at, field_until, attribution: ATTRIBUTION, results });
   put(join(pub, "live.json"), { schema: "sledgit.trials-live/1", generated_at, network: "solana-devnet", attribution: ATTRIBUTION, cards: lives });
-  put(join(pub, "entries.json"), Object.fromEntries(Object.entries(entries).map(([sha, e]) => [sha, { name: e.name, vault: e.vault, since: e.since }])));
+  // Every bot on the board by its rules fingerprint, the example bots included: the web process refuses these as entries.
+  put(join(pub, "entries.json"), Object.fromEntries(cards.map(({ card, where }) => [rulesHash(card.rules), { name: card.name, ...(where ? { vault: where.vault, since: where.since } : {}) }])));
   const menuFile = join(pub, "menu.json");
   if (readJson<MenuFile | null>(menuFile, null)?.field_until !== field_until) {
     put(menuFile, buildMenu(d.menuCards ?? allMenuCards(), fields, join(cache, "results"), stats, field_until));

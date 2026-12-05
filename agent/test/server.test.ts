@@ -146,6 +146,7 @@ test("worker: a queued entry is checked again, gets a vault and joins the board;
   assert.equal(entered.rules_sha256, sha);
   assert.deepEqual(entered.claimed, {}, "an entrant supplies a name and nothing else");
   assert.deepEqual(JSON.parse(readFileSync(join(w.dir, "public", "entries.json"), "utf8"))[sha].vault, `Vault${WORKER.firstVaultId}`);
+  assert.deepEqual(Object.values(JSON.parse(readFileSync(join(w.dir, "public", "entries.json"), "utf8"))).map((x) => (x as { name: string }).name).sort(), ["Queue Bot", "The Holder"], "example bots are listed too, so they cannot be entered again");
   // Both bots recorded this hour, each on its own vault.
   assert.deepEqual(w.state.recorded.map((x) => x.vault).sort(), ["SeedVau1t", `Vault${WORKER.firstVaultId}`]);
   const live = JSON.parse(readFileSync(join(w.dir, "public", "live.json"), "utf8"));
