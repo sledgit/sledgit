@@ -4,7 +4,7 @@
 //   2. every bot's decisions for the hour just finished go on its vault,
 //   3. the board is rebuilt, and once a day the table of every bot the page's menu can build,
 //   4. the results are published to public/ for the web process to serve. Prices never leave this process.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadAllowList, type AllowList } from "../coingecko/allowlist.js";
 import { ATTRIBUTION, CoinGecko } from "../coingecko/client.js";
@@ -35,20 +35,37 @@ export interface WorkerDeps {
 const readJson = <T>(f: string, empty: T): T => (existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : empty);
 /** Replace a file in one step, so a reader never sees half of it. */
 function put(f: string, v: unknown, mode = 0o640): void { writeFileSync(`${f}.tmp`, JSON.stringify(v), { mode }); renameSync(`${f}.tmp`, f); }
+/** A file the web process wrote, read without trusting it: it must be a plain file (not a link, folder or device) and
+ * no larger than `max`. Anything else reads as null. */
+export function readPlain(path: string, max: number): string | null {
+  let fd: number | undefined;
+  try {
+    if (!lstatSync(path).isFile()) return null;
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    const st = fstatSync(fd);
+    if (!st.isFile() || st.size > max) return null;
+    return readFileSync(fd, "utf8");
+  } catch { return null; }
+  finally { if (fd !== undefined) closeSync(fd); }
+}
+/** Remove whatever is at a path in a shared folder, without following a link and without failing the round. */
+const drop = (path: string) => { try { rmSync(path, { recursive: true, force: true }); } catch { /* left for the next round */ } };
 const lastHour = (now: number) => new Date((Math.floor(now / 3_600_000) - 1) * 3_600_000).toISOString();
 
 /** Step 1: give waiting entries a vault. An entry is checked again here: the queue is written by the web process. */
 export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken: Set<string>): Promise<number> {
   const queue = join(d.dir, "queue"), state = join(d.dir, "state");
   if (!existsSync(queue)) return 0;
-  const files = readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => ({ f, t: statSync(join(queue, f)).mtimeMs })).sort((a, b) => a.t - b.t);
+  const files = readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => { try { return { f, t: lstatSync(join(queue, f)).mtimeMs }; } catch { return null; } })
+    .filter((x) => x !== null).sort((a, b) => a.t - b.t);
   let done = 0;
   for (const { f } of files.slice(0, WORKER.perRound)) {
     const path = join(queue, f), sha = f.slice(0, 64);
     let e: ReturnType<typeof cleanEntry>;
-    try { e = statSync(path).size > 4096 ? { error: "too large" } : cleanEntry(JSON.parse(readFileSync(path, "utf8"))); } catch { e = { error: "unreadable" }; }
-    if ("error" in e || e.sha !== sha) { d.log(`entry ${sha.slice(0, 8)} refused: ${"error" in e ? e.error : "its name does not match its rules"}`); rmSync(path); continue; }
-    if (entries[sha] || taken.has(sha)) { rmSync(path); continue; }
+    const text = readPlain(path, 4096);
+    try { e = text === null ? { error: "not a plain small file" } : cleanEntry(JSON.parse(text)); } catch { e = { error: "unreadable" }; }
+    if ("error" in e || e.sha !== sha) { d.log(`entry ${sha.slice(0, 8)} refused: ${"error" in e ? e.error : "its name does not match its rules"}`); drop(path); continue; }
+    if (entries[sha] || taken.has(sha)) { drop(path); continue; }
     if (Object.keys(entries).length >= WORKER.maxEntries) { d.log("entries are full; the queue waits"); break; }
     const sol = await d.ownerSol();
     if (sol < WORKER.minOwnerSol) { d.log(`owner key has ${sol} SOL, under ${WORKER.minOwnerSol}: no vaults created until it is topped up`); break; }
@@ -59,7 +76,7 @@ export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken
       const vault = await d.makeVault(id);
       entries[sha] = { name: e.name, choice: e.choice, vault, vault_id: id, since: lastHour(d.now), day: new Date(d.now).toISOString().slice(0, 10) };
       put(join(state, "entries.json"), entries);
-      rmSync(path);
+      drop(path);
       done++;
       d.log(`entry ${sha.slice(0, 8)} "${e.name}": vault ${vault} (id ${id})`);
     } catch (err) { d.log(`entry ${sha.slice(0, 8)}: vault not created (${(err as Error).message.split("\n")[0].slice(0, 160)}); it stays queued`); break; }
@@ -72,7 +89,7 @@ export function summarise(dir: string, day: string): Record<string, unknown> {
   const f = join(dir, "logs", `events-${day}.jsonl`);
   const by: Record<string, number> = Object.fromEntries(LOG_NAMES.map((n) => [n, 0])), pages: Record<string, number> = {}, errors: Record<string, number> = {};
   let lines = 0;
-  if (existsSync(f)) for (const l of readFileSync(f, "utf8").split("\n")) {
+  for (const l of (readPlain(f, 25_000_000) ?? "").split("\n")) {
     if (!l) continue;
     try {
       const e = JSON.parse(l) as { e: string; p: string; d?: { why?: string } };
@@ -133,7 +150,7 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
 
 function prune(dir: string, days: number, now: number): void {
   if (!existsSync(dir)) return;
-  for (const f of readdirSync(dir)) { const p = join(dir, f); try { if (now - statSync(p).mtimeMs > days * 86_400_000) rmSync(p); } catch { /* gone already */ } }
+  for (const f of readdirSync(dir)) { const p = join(dir, f); try { if (now - lstatSync(p).mtimeMs > days * 86_400_000) drop(p); } catch { /* gone already */ } }
 }
 
 /** `node worker.mjs round` or `node worker.mjs keygen <file>`. Devnet only.
