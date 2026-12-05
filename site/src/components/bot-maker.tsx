@@ -82,6 +82,7 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
             decisions={[]} window={<ul className="tc-ev reveal">{menu.events.map((e, i) => <li key={e} className={pass[i] ? "ok" : "no"} style={{ animationDelay: `${i * 0.18}s` }}><span>{e}</span><b>{pass[i] ? "Pass" : "Fail"}</b></li>)}</ul>}
             back={<><div><span className="kick">Why</span><h3>{shown.name}</h3></div><p className="note">{shown.idea}</p>
               <ul>{menu.events.map((e, i) => <li key={e}><span className={pass[i] ? "up" : "down"}>{pass[i] ? "✓" : "✗"}</span> {e}<small>{r.why[i]}</small></li>)}</ul></>} />
+          {r.passed === menu.events.length && <p className="maker-note">Through all six, on past prices. With enough tries some settings pass by chance, so the real test is live: a bot on the board is recorded on Solana every hour from the day it enters.</p>}
           <button className="btn" onClick={save}>Save this card</button>
         </> : <div className="maker-empty">Your card appears here.</div>}
       </div>

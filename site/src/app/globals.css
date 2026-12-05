@@ -595,3 +595,4 @@ a.tc-mark::after{content:"↗";font-size:1.1em;line-height:1}
 .tc-ev.reveal li{opacity:0;animation:stamp .25s ease-out forwards}
 @keyframes stamp{from{opacity:0;transform:scale(1.25)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.tc-ev.reveal li{opacity:1;animation:none}}
+.maker-note{max-width:300px;margin:0;font-size:12.5px;color:var(--muted);text-align:center}
