@@ -18,7 +18,9 @@ export const TRIALS_USAGE = `sledgit trials --cards <card.json or folder> [--car
   --menu-out writes the result of every bot the page's menu can build (once a day; results only, no prices).
   A replay of past prices, not a forecast.`;
 
-const HOUR = 3600, FRESH_MS = 3_600_000;
+const HOUR = 3600;
+/** No hour has finished since the cache was saved, so CoinGecko has no new candle for it. */
+const sameHour = (a: number, b: number) => Math.floor(a / 3_600_000) === Math.floor(b / 3_600_000);
 
 interface Cached { saved: number; candles: Candle[]; /** The pool has no older candles than the first one here. */ complete?: boolean; /** When every candle on file was last fetched. */ full?: number }
 /** Stored candles are all fetched again after this long (CoinGecko's API terms ask for a refresh at least every 24 hours). */
@@ -34,7 +36,7 @@ export async function candlesFor(cg: Pick<CoinGecko, "ohlcv"> | undefined, netwo
   const stale = !!cg && !!had && now - (had.full ?? 0) >= REFRESH_MS;
   let all = stale ? [] : (had?.candles ?? []), complete = stale ? false : (had?.complete ?? false), full = stale || !had ? now : had.full!;
   const enough = () => all.length >= hours || complete;
-  if (!cg || (had && !stale && enough() && now - had.saved < FRESH_MS)) {
+  if (!cg || (had && !stale && enough() && sameHour(had.saved, now))) {
     if (all.length === 0) throw new Error(`no candles cached for ${pool} and no CoinGecko key`);
     return all.slice(-hours);
   }
