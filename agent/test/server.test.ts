@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -205,4 +205,26 @@ test("worker: the visitor summary counts events and groups problems; a torn line
   assert.deepEqual(s.pages, { "/trials/": 2, "/": 1 });
   assert.deepEqual(s.problems, { "maker_error: HTTP #": 2 });
   assert.equal((summarise(dir, "2026-12-04") as { lines: number }).lines, 0);
+});
+
+test("worker: a link, a folder or an oversized file in the shared folders is never followed or read, and never stops the round", async () => {
+  const w = worker();
+  const secret = join(w.dir, "state", "secret.json");
+  writeFileSync(secret, JSON.stringify({ name: "Leaked Bot", choice: CHOICE, day: "x" }));
+  const sha = rulesHash(menuCard(CHOICE).rules);
+  symlinkSync(secret, join(w.dir, "queue", `${sha}.json`));                       // a link to a file that would parse as a valid entry
+  symlinkSync("/dev/zero", join(w.dir, "queue", `${"a".repeat(64)}.json`));       // would never finish reading
+  mkdirSync(join(w.dir, "queue", `${"b".repeat(64)}.json`));                      // a folder with an entry's name
+  writeFileSync(join(w.dir, "queue", `${"b".repeat(64)}.json`, "x"), "x");
+  writeFileSync(join(w.dir, "queue", `${"c".repeat(64)}.json`), "x".repeat(5000));
+  symlinkSync("/dev/zero", join(w.dir, "logs", `events-${new Date(w.state.now).toISOString().slice(0, 10)}.jsonl`));
+  const r = await round(w.deps());
+  assert.equal(r.admitted, 0);
+  assert.deepEqual(w.state.made, []);
+  assert.deepEqual(readdirSync(join(w.dir, "queue")), []);
+  assert.ok(existsSync(secret), "the link's target is untouched");
+  assert.ok(existsSync(join(w.dir, "public", "board.json")), "the round still finished");
+  const { readPlain } = await import("../src/server/worker.js");
+  assert.equal(readPlain("/dev/zero", 100), null);
+  assert.equal(readPlain(join(w.dir, "nope"), 100), null);
 });
