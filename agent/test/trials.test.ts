@@ -7,7 +7,8 @@ import { ALLOW_SCHEMA, DEFAULT_RULES, USDC, WSOL, type AllowList } from "../src/
 import { CoinGecko } from "../src/coingecko/client.js";
 import { type Candle, deepestFall, holdBot, parseCandles, randomBot, ruleBot, simulate, START_USD, total, WARMUP } from "../src/trials/backtest.js";
 import { CARD_SCHEMA, parseCard, rulesHash, type Card } from "../src/trials/card.js";
-import { candlesFor, fieldPools } from "../src/trials/cli.js";
+import { cachedTrials, candlesFor, fieldPools, trials } from "../src/trials/cli.js";
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { align, board, MIN_HOURS, runTrials, type Field } from "../src/trials/trials.js";
 
 const T0 = 1_780_000_000 - (1_780_000_000 % 3600);
@@ -179,4 +180,55 @@ test("the field is one pool per token, the deepest, and never a money-against-mo
   const allow: AllowList = { schema: ALLOW_SCHEMA, generated_at: "2026-12-05T00:00:00Z", attribution: "Data provided by CoinGecko", rules: DEFAULT_RULES, dropped: [],
     pools: [p("p1", "TOKA", WSOL, 100), p("p2", "TOKA", USDC, 300), p("p3", "TOKB", USDC, 50), p("p4", USDC, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", 900), p("p5", WSOL, USDC, 900)] };
   assert.deepEqual(fieldPools(allow).map((x) => x.pool), ["p2", "p3"]);
+});
+
+test("a day's result is worked out once per set of rules, and reused under any name", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "trials-results-"));
+  const fields = [field("A", wave(MIN_HOURS + 300, 48, 0.12)), field("B", wave(MIN_HOURS + 300, 60, 0.15))];
+  const rules = { stake: 1, buy_when: [{ signal: "vs_average" as const, hours: 48, op: "below" as const, value: -6 }], sell_when: [{ signal: "vs_average" as const, hours: 48, op: "above" as const, value: 6 }] };
+  const stats = { candle_calls: 0, pools: 0, results_reused: 0, results_run: 0 };
+  const a = cachedTrials(card(rules, "First"), fields, dir, stats);
+  const b = cachedTrials(card(rules, "Copy", { engine: "an engine" }), fields, dir, stats);
+  assert.deepEqual([stats.results_run, stats.results_reused], [1, 1]);
+  assert.deepEqual({ ...b, name: "First", claimed: {} }, a);
+  assert.equal(b.name, "Copy");
+  assert.deepEqual(b.claimed, { engine: "an engine" });
+  // Other rules, or a field one hour longer, is a different result.
+  cachedTrials(card({ ...rules, stake: 0.5 }, "Half"), fields, dir, stats);
+  cachedTrials(card(rules, "First"), [fields[0], field("B", wave(MIN_HOURS + 301, 60, 0.15))], dir, stats);
+  assert.deepEqual([stats.results_run, stats.results_reused], [3, 1]);
+});
+
+test("the command: one field a day ending at 00:00 UTC; a second run the same day calls CoinGecko for nothing and reuses every result", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "trials-cli-"));
+  const POOL = "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9", TOKEN = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const allow: AllowList = { schema: ALLOW_SCHEMA, generated_at: "2026-12-05T00:00:00Z", attribution: "Data provided by CoinGecko", rules: DEFAULT_RULES, dropped: [],
+    pools: [{ pool: POOL, base: TOKEN, quote: USDC, base_symbol: "TOK", quote_symbol: "USDC", reserve_usd: 800_000, volume_24h_usd: 90_000, created_at: "2026-01-01T00:00:00Z", money: "USDC" }] };
+  writeFileSync(join(dir, "allow.json"), JSON.stringify(allow));
+  mkdirSync(join(dir, "cards"));
+  writeFileSync(join(dir, "cards", "a.json"), JSON.stringify(card({ stake: 1, buy_when: [], sell_when: [] }, "Holder")));
+  writeFileSync(join(dir, "cards", "b.json"), JSON.stringify(card({ stake: 1, buy_when: [{ signal: "vs_average", hours: 48, op: "below", value: -6 }], sell_when: [{ signal: "vs_average", hours: 48, op: "above", value: 6 }] }, "Swing")));
+  const day = Math.floor((T0 + 4000 * 3600) / 86_400) * 86_400;
+  let now = (day + 5 * 3600 + 600) * 1000, calls = 0;
+  const cg = { ohlcv: async (_n: string, _p: string, o: { limit?: number; before?: number } = {}) => {
+    calls++;
+    const top = o.before === undefined ? Math.floor(now / 1000 / 3600) * 3600 : o.before - 3600;
+    return { data: { attributes: { ohlcv_list: Array.from({ length: o.limit ?? 1000 }, (_, i) => { const t = top - i * 3600, c = 100 * (1 + 0.12 * Math.sin((2 * Math.PI * (t / 3600)) / 48)); return [t, c, c, c, c, 1000]; }) } } };
+  } };
+  const run = async () => { const out: string[] = []; assert.equal(await trials(["--cards", join(dir, "cards"), "--allow", join(dir, "allow.json"), "--hours", "900", "--cache", join(dir, "cache"), "--out", join(dir, "board.json")], {}, { log: (s) => out.push(s), now: () => now, cg }), 0); return out; };
+  const first = await run();
+  assert.ok(calls > 0);
+  assert.match(first.join("\n"), /Results reused: 0, worked out: 2\./);
+  const b1 = JSON.parse(readFileSync(join(dir, "board.json"), "utf8"));
+  assert.equal(b1.field_until, new Date(day * 1000).toISOString());
+  assert.equal(b1.results[0].window.to, new Date((day - 3600) * 1000).toISOString(), "the last hour replayed is the one before midnight");
+  const n = calls;
+  now += 20 * 60_000;
+  assert.match((await run()).join("\n"), /CoinGecko calls: 0\. Results reused: 2, worked out: 0\./);
+  assert.equal(calls, n);
+  now += 6 * 3600_000;
+  assert.match((await run()).join("\n"), /CoinGecko calls: 1\. Results reused: 2, worked out: 0\./, "later the same day: new candles are fetched, the day's results stand");
+  assert.deepEqual(JSON.parse(readFileSync(join(dir, "board.json"), "utf8")).results, b1.results);
+  assert.equal(readFileSync(join(dir, "cache", "stats.jsonl"), "utf8").trim().split("\n").length, 3);
+  assert.equal(await trials([], {}, { log: () => {} }), 2);
 });

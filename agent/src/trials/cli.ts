@@ -1,4 +1,5 @@
 // `sledgit trials`: run cards through the trials on CoinGecko's hourly candles for the allowed pools. Read-only.
+import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -6,12 +7,14 @@ import { USDC, WSOL, type AllowList } from "../coingecko/allowlist.js";
 import { ATTRIBUTION, CoinGecko } from "../coingecko/client.js";
 import { loadAllowList } from "../solana/paper.js";
 import { type Candle, parseCandles } from "./backtest.js";
-import { parseCard, type Card } from "./card.js";
+import { parseCard, rulesHash, type Card } from "./card.js";
 import { board, runTrials, type Field, type TrialResult } from "./trials.js";
 
 export const TRIALS_USAGE = `sledgit trials --cards <card.json or folder> --allow <allowed-pools.json> [--hours 2000] [--cache <folder>] [--out <file>]
   Runs each card's rules over the last hours of CoinGecko candles for every allowed pool and prints the board.
-  Needs COINGECKO_API_KEY unless every pool is already in the cache. A replay of past prices, not a forecast.`;
+  Every card on one day runs over the same hours, ending at the last 00:00 UTC. With --cache, a candle is fetched
+  once and a card's result for the day is worked out once. Needs COINGECKO_API_KEY unless the cache has the candles.
+  A replay of past prices, not a forecast.`;
 
 const HOUR = 3600, FRESH_MS = 3_600_000;
 
@@ -76,6 +79,23 @@ export function printBoard(rs: TrialResult[], log: (s: string) => void): void {
   });
 }
 
+/** The trial code's own fingerprint: a saved result is only reused by the code that produced it. */
+const ENGINE_SHA256 = createHash("sha256").update(["backtest.ts", "trials.ts", "card.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n")).join("\n")).digest("hex");
+const DAY = 86_400;
+export interface CacheStats { candle_calls: number; pools: number; results_reused: number; results_run: number }
+
+/** A card's result over one day's field. The same rules over the same candles always give the same result, so it is
+ * worked out once and kept; only the name and the claims come from the card in hand. */
+export function cachedTrials(card: Card, fields: Field[], dir: string | undefined, stats: CacheStats): TrialResult {
+  const key = createHash("sha256").update(JSON.stringify([ENGINE_SHA256, rulesHash(card.rules), fields.map((f) => [f.pool, f.depth_usd, f.candles.length, f.candles[0]?.[0], f.candles.at(-1)])])).digest("hex");
+  const file = dir && join(dir, `${key}.json`);
+  let r: TrialResult;
+  if (file && existsSync(file)) { r = JSON.parse(readFileSync(file, "utf8")) as TrialResult; stats.results_reused++; }
+  else { r = runTrials(card, fields); stats.results_run++; if (file) writeFileSync(file, JSON.stringify(r)); }
+  const claimed = Object.fromEntries((["builder", "engine", "model"] as const).filter((k) => card[k]).map((k) => [k, card[k]]));
+  return { ...r, name: card.name, idea: card.idea, claimed };
+}
+
 export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log?: (s: string) => void; now?: () => number; cg?: Pick<CoinGecko, "ohlcv"> } = {}): Promise<number> {
   const log = deps.log ?? console.log;
   const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string" }, allow: { type: "string" }, hours: { type: "string", default: "2000" }, cache: { type: "string" }, out: { type: "string" }, help: { type: "boolean" } } });
@@ -83,16 +103,27 @@ export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log
   const hours = Number(v.hours);
   if (!Number.isInteger(hours) || hours < 500 || hours > 4000) throw new Error("--hours must be a whole number from 500 to 4000");
   const allow = loadAllowList(v.allow), now = (deps.now ?? Date.now)();
-  const cg = deps.cg ?? (env.COINGECKO_API_KEY ? new CoinGecko(env.COINGECKO_API_KEY) : undefined);
-  if (v.cache) mkdirSync(v.cache, { recursive: true });
+  const stats: CacheStats = { candle_calls: 0, pools: 0, results_reused: 0, results_run: 0 };
+  const real = deps.cg ?? (env.COINGECKO_API_KEY ? new CoinGecko(env.COINGECKO_API_KEY) : undefined);
+  const cg = real && { ohlcv: (...a: Parameters<CoinGecko["ohlcv"]>) => { stats.candle_calls++; return real.ohlcv(...a); } };
+  const results_dir = v.cache && join(v.cache, "results");
+  if (results_dir) mkdirSync(results_dir, { recursive: true });
+  // One field a day: every card that day runs over the same hours, ending at the last 00:00 UTC.
+  const until = Math.floor(now / 1000 / DAY) * DAY;
   const fields: Field[] = [];
   for (const p of fieldPools(allow)) {
-    const candles = await candlesFor(cg, allow.rules.network, p.pool, hours, v.cache, now);
-    fields.push({ pool: p.pool, symbol: `${p.base_symbol}/${p.quote_symbol}`, money: p.money, depth_usd: p.reserve_usd / 2, candles });
+    const candles = (await candlesFor(cg, allow.rules.network, p.pool, hours + 24, v.cache, now)).filter((c) => c[0] < until).slice(-hours);
+    fields.push({ pool: p.pool, symbol: `${p.base_symbol}/${p.quote_symbol}`, money: p.money, depth_usd: Math.round(p.reserve_usd / 2), candles });
+    stats.pools++;
   }
-  const results = board(loadCards(v.cards).map((c) => runTrials(c, fields)));
+  const results = board(loadCards(v.cards).map((c) => cachedTrials(c, fields, results_dir, stats)));
   printBoard(results, log);
+  log(`Field: ${fields.length} tokens to ${new Date(until * 1000).toISOString().slice(0, 10)} 00:00 UTC. CoinGecko calls: ${stats.candle_calls}. Results reused: ${stats.results_reused}, worked out: ${stats.results_run}.`);
   log(ATTRIBUTION);
-  if (v.out) writeFileSync(v.out, JSON.stringify({ schema: "sledgit.trials-board/1", generated_at: new Date(now).toISOString(), attribution: ATTRIBUTION, results }, null, 1));
+  if (v.cache) {
+    const f = join(v.cache, "stats.jsonl");
+    writeFileSync(f, (existsSync(f) ? readFileSync(f, "utf8") : "") + JSON.stringify({ at: new Date(now).toISOString(), ...stats }) + "\n");
+  }
+  if (v.out) writeFileSync(v.out, JSON.stringify({ schema: "sledgit.trials-board/1", generated_at: new Date(now).toISOString(), field_until: new Date(until * 1000).toISOString(), attribution: ATTRIBUTION, results }, null, 1));
   return 0;
 }
