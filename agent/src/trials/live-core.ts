@@ -55,7 +55,8 @@ export function liveResult(card: Card, fields: Field[], since: number): { bot_us
     trades: rs.reduce((n, r) => n + r.bot.buys + r.bot.sells, 0), hours: Math.max(...rs.map((r) => r.bot.t.length)) };
 }
 
-const rows = (file: string): LiveRow[] => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l) as LiveRow) : []);
+/** The rows on file. A torn last line (a kill or a full disk mid-write) is skipped, not fatal. */
+const rows = (file: string): LiveRow[] => (existsSync(file) ? readFileSync(file, "utf8").split("\n").filter(Boolean).flatMap((l) => { try { return [JSON.parse(l) as LiveRow]; } catch { return []; } }) : []);
 
 /** One live round for one card: record the newest finished hour if it is not on file, then report the card's live state. */
 export async function liveRound(card: Card, entry: VaultMap[string], fields: Field[], dir: string, record: Record1, log: (s: string) => void = () => {}): Promise<LiveCard> {

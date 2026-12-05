@@ -4,7 +4,7 @@
 //   2. every bot's decisions for the hour just finished go on its vault,
 //   3. the board is rebuilt, and once a day the table of every bot the page's menu can build,
 //   4. the results are published to public/ for the web process to serve. Prices never leave this process.
-import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { closeSync, constants, existsSync, fstatSync, lstatSync, mkdirSync, openSync, readdirSync, readFileSync, readSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadAllowList, type AllowList } from "../coingecko/allowlist.js";
 import { ATTRIBUTION, CoinGecko } from "../coingecko/client.js";
@@ -17,9 +17,9 @@ import { buildMenu, cachedTrials, dayFields, loadCards, type CacheStats } from "
 import { liveRound, type LiveCard, type Record1, type VaultMap } from "../trials/live-core.js";
 import { allMenuCards, menuCard, type Choice, type MenuFile } from "../trials/menu.js";
 import { board } from "../trials/trials.js";
-import { cleanEntry, LOG_NAMES } from "./web.js";
+import { cleanEntry, LOG_NAMES, nameKey } from "./web.js";
 
-export const WORKER = { hours: 2000, perRound: 5, minOwnerSol: 0.2, vaultSol: 0.02, firstVaultId: 1000, keepLogDays: 30, keepResultDays: 3, maxEntries: 400 };
+export const WORKER = { hours: 2000, perRound: 5, minOwnerSol: 0.2, minAgentSol: 0.02, vaultSol: 0.02, firstVaultId: 1000, keepLogDays: 30, keepResultDays: 3, maxEntries: 400 };
 export interface Entry { name: string; choice: Choice; vault: string; vault_id: number; since: string; day: string }
 export interface WorkerDeps {
   dir: string; cards: string; allow: AllowList; now: number; log: (s: string) => void;
@@ -28,6 +28,8 @@ export interface WorkerDeps {
   makeVault: (vaultId: number) => Promise<string>;
   record: Record1;
   ownerSol: () => Promise<number>;
+  /** Balance of the key that pays for the hourly records. */
+  agentSol?: () => Promise<number>;
   /** The bots the page's menu can build; all of them unless a test passes fewer. */
   menuCards?: Card[];
 }
@@ -41,10 +43,15 @@ export function readPlain(path: string, max: number): string | null {
   let fd: number | undefined;
   try {
     if (!lstatSync(path).isFile()) return null;
-    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    // O_NONBLOCK: if the name is swapped for a pipe after the check, the open returns instead of waiting.
+    fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
     const st = fstatSync(fd);
     if (!st.isFile() || st.size > max) return null;
-    return readFileSync(fd, "utf8");
+    // Read at most max + 1 bytes, in case the file grows after the size was checked.
+    const buf = Buffer.alloc(max + 1);
+    let n = 0, got = 0;
+    while (n <= max && (got = readSync(fd, buf, n, max + 1 - n, null)) > 0) n += got;
+    return n > max ? null : buf.subarray(0, n).toString("utf8");
   } catch { return null; }
   finally { if (fd !== undefined) closeSync(fd); }
 }
@@ -53,7 +60,7 @@ const drop = (path: string) => { try { rmSync(path, { recursive: true, force: tr
 const lastHour = (now: number) => new Date((Math.floor(now / 3_600_000) - 1) * 3_600_000).toISOString();
 
 /** Step 1: give waiting entries a vault. An entry is checked again here: the queue is written by the web process. */
-export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken: Set<string>): Promise<number> {
+export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken: Set<string>, names: Set<string> = new Set()): Promise<number> {
   const queue = join(d.dir, "queue"), state = join(d.dir, "state");
   if (!existsSync(queue)) return 0;
   const files = readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => { try { return { f, t: lstatSync(join(queue, f)).mtimeMs }; } catch { return null; } })
@@ -66,7 +73,11 @@ export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken
     try { e = text === null ? { error: "not a plain small file" } : cleanEntry(JSON.parse(text)); } catch { e = { error: "unreadable" }; }
     if ("error" in e || e.sha !== sha) { d.log(`entry ${sha.slice(0, 8)} refused: ${"error" in e ? e.error : "its name does not match its rules"}`); drop(path); continue; }
     if (entries[sha] || taken.has(sha)) { drop(path); continue; }
+    if (names.has(nameKey(e.name))) { d.log(`entry ${sha.slice(0, 8)} refused: its name is already on the board`); drop(path); continue; }
     if (Object.keys(entries).length >= WORKER.maxEntries) { d.log("entries are full; the queue waits"); break; }
+    // Each bot adds a transaction an hour from the recording key, for good: no new bots while that key is low.
+    const fee = d.agentSol ? await d.agentSol() : Infinity;
+    if (fee < WORKER.minAgentSol) { d.log(`recording key has ${fee} SOL, under ${WORKER.minAgentSol}: no new bots until it is topped up`); break; }
     const sol = await d.ownerSol();
     if (sol < WORKER.minOwnerSol) { d.log(`owner key has ${sol} SOL, under ${WORKER.minOwnerSol}: no vaults created until it is topped up`); break; }
     const id = WORKER.firstVaultId + readJson<number>(join(state, "next-vault.json"), 0);
@@ -76,6 +87,7 @@ export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken
       const vault = await d.makeVault(id);
       entries[sha] = { name: e.name, choice: e.choice, vault, vault_id: id, since: lastHour(d.now), day: new Date(d.now).toISOString().slice(0, 10) };
       put(join(state, "entries.json"), entries);
+      names.add(nameKey(e.name));
       drop(path);
       done++;
       d.log(`entry ${sha.slice(0, 8)} "${e.name}": vault ${vault} (id ${id})`);
@@ -89,7 +101,10 @@ export function summarise(dir: string, day: string): Record<string, unknown> {
   const f = join(dir, "logs", `events-${day}.jsonl`);
   const by: Record<string, number> = Object.fromEntries(LOG_NAMES.map((n) => [n, 0])), pages: Record<string, number> = {}, errors: Record<string, number> = {};
   let lines = 0;
-  for (const l of (readPlain(f, 25_000_000) ?? "").split("\n")) {
+  const text = readPlain(f, 30_000_000);
+  // The web process caps a day at 20 MB. A larger or odd file is said so, not shown as a quiet day.
+  if (text === null && existsSync(f)) return { day, unreadable: "the day's event file is not a plain file under 30 MB" };
+  for (const l of (text ?? "").split("\n")) {
     if (!l) continue;
     try {
       const e = JSON.parse(l) as { e: string; p: string; d?: { why?: string } };
@@ -108,7 +123,10 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
   const examples = loadCards(d.cards);
   const seeds = readJson<VaultMap>(join(state, "vaults.json"), {});
   const entries = readJson<Record<string, Entry>>(join(state, "entries.json"), {});
-  const admitted = await admit(d, entries, new Set(examples.map((c) => rulesHash(c.rules))));
+  // A queue the worker cannot read must not stop the records and the board.
+  let admitted = 0;
+  try { admitted = await admit(d, entries, new Set(examples.map((c) => rulesHash(c.rules))), new Set([...examples.map((c) => c.name), ...Object.values(entries).map((e) => e.name)].map(nameKey))); }
+  catch (err) { d.log(`queue not processed (${(err as Error).message.split("\n")[0].slice(0, 120)})`); }
 
   const stats: CacheStats = { candle_calls: 0, pools: 0, results_reused: 0, results_run: 0 };
   const cg = d.cg && { ohlcv: (...a: Parameters<CoinGecko["ohlcv"]>) => { stats.candle_calls++; return d.cg!.ohlcv(...a); } };
@@ -128,7 +146,10 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
       lives.push(c);
     } catch (err) { d.log(`${card.name}: live record failed (${(err as Error).message.split("\n")[0].slice(0, 160)})`); }
   }
-  const results = board(cards.map(({ card }) => cachedTrials(card, fields, join(cache, "results"), stats)));
+  // Published per-token figures are rounded: results to read, not a way to rebuild the prices behind them.
+  const r4 = (x: number) => Math.round(x * 1e4) / 1e4;
+  const results = board(cards.map(({ card }) => cachedTrials(card, fields, join(cache, "results"), stats)))
+    .map((r) => ({ ...r, tokens: r.tokens.map((t) => ({ ...t, bot: r4(t.bot), hold: r4(t.hold), deepest_fall: r4(t.deepest_fall), hold_deepest_fall: r4(t.hold_deepest_fall), costs_usd: Math.round(t.costs_usd * 100) / 100 })) }));
   const field_until = new Date(until * 1000).toISOString(), generated_at = new Date(d.now).toISOString();
   put(join(pub, "board.json"), { schema: "sledgit.trials-board/1", generated_at, field_until, attribution: ATTRIBUTION, results });
   put(join(pub, "live.json"), { schema: "sledgit.trials-live/1", generated_at, network: "solana-devnet", attribution: ATTRIBUTION, cards: lives });
@@ -173,6 +194,7 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
     makeVault: (id) => createVault(rpc, owner, { agent: agent.publicKey, pool, vaultId: BigInt(id), depositSol: WORKER.vaultSol }, log),
     record: (vault, hash, note): Promise<TxResult> => new SolanaVault(net, new Pubkey(vault).toString(), pool, agent).logSkip(hash, note),
     ownerSol: async () => ((await rpc.account(owner.publicKey))?.lamports ?? 0) / Number(lamports(1)),
+    agentSol: async () => ((await rpc.account(agent.publicKey))?.lamports ?? 0) / Number(lamports(1)),
   });
   return 0;
 }

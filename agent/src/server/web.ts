@@ -13,11 +13,17 @@ export const PUBLIC_FILES = ["board.json", "live.json", "menu.json", "entries.js
 export const LOG_NAMES = ["view", "maker_run", "maker_save", "maker_enter", "maker_error", "page_error", "wallet_connect", "wallet_error", "action_done", "action_failed"];
 export const LIMITS = {
   body: 2048, entriesPerIpDay: 3, entriesPerDay: 40, queue: 60, logPerIpMin: 60, logLinesDay: 50_000, logBytesDay: 20_000_000,
-  getPerIpMin: 240, buckets: 20_000,
+  getPerIpMin: 240, enterTriesPerIpMin: 20, buckets: 20_000,
+  /** Requests one address may have open at once, and how long a body may take to arrive. */
+  openPerIp: 8, bodyMs: 3000,
 };
 const NAME = /^[A-Za-z0-9](?:[A-Za-z0-9 ]{1,22})[A-Za-z0-9]$/;
 /** Names are shown on a public board. This is a first filter, not moderation: an entry can also be removed by hand. */
 const BLOCKED = /fuck|shit|cunt|nigg|fag|rape|nazi|hitler|porn|sex|kill|bitch|dick|cock|pussy|whore|slut|http|www|\.com|t\.me|telegram|whatsapp|discord|airdrop|giveaway|official|sledgit|admin|support/i;
+/** Digits read as the letters they stand in for, so "Sh1t" is seen as "Shit". A 1 can be an i or an l: both are tried. */
+const unleet = (s: string, one: string) => s.toLowerCase().replace(/[013457 8]/g, (c) => ({ "0": "o", "1": one, "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", " ": "" })[c] ?? c);
+/** Names compared without case or spacing: "My Bot" and "mybot" are the same name. */
+export const nameKey = (s: string) => s.toLowerCase().replace(/ /g, "");
 
 export interface WebOptions { dir: string; origins: string[]; now?: () => number }
 
@@ -40,7 +46,8 @@ export function cleanEvent(raw: unknown, day: string): string | null {
   if (o.d && typeof o.d === "object" && !Array.isArray(o.d)) {
     for (const [k, v] of Object.entries(o.d as Record<string, unknown>).slice(0, 8)) {
       if (!/^[a-z_]{1,24}$/.test(k) || /addr|wallet|account|key|email|ip|id$/.test(k)) continue;
-      if (typeof v === "string") d[k] = scrub(v).slice(0, 120);
+      // Cut before scrubbing: the patterns are slow on long text.
+      if (typeof v === "string") d[k] = scrub(v.slice(0, 400)).slice(0, 120);
       else if (typeof v === "boolean" || (typeof v === "number" && Number.isFinite(v))) d[k] = v;
     }
   }
@@ -52,7 +59,7 @@ export function cleanEntry(raw: unknown): { name: string; choice: Choice; sha: s
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "not an entry" };
   const o = raw as Record<string, unknown>, c = o.choice as Record<string, unknown> | undefined;
   if (typeof o.name !== "string" || !NAME.test(o.name) || / {2}/.test(o.name)) return { error: "name: 3 to 24 letters, digits and single spaces" };
-  if (BLOCKED.test(o.name.replace(/[^A-Za-z]/g, "")) || BLOCKED.test(o.name)) return { error: "name: pick another" };
+  if (BLOCKED.test(o.name.replace(/[^A-Za-z]/g, "")) || BLOCKED.test(o.name) || BLOCKED.test(unleet(o.name, "i")) || BLOCKED.test(unleet(o.name, "l"))) return { error: "name: pick another" };
   if (!c || typeof c !== "object" || typeof c.buy !== "string" || typeof c.buyStep !== "number" || !c.sell || typeof c.sell !== "object" || Array.isArray(c.sell)) return { error: "choice: not from the menu" };
   const sell: Record<string, number | null> = {};
   for (const k of ["win", "stop", "time"]) { const v = (c.sell as Record<string, unknown>)[k]; sell[k] = typeof v === "number" ? v : null; }
@@ -64,10 +71,11 @@ export function cleanEntry(raw: unknown): { name: string; choice: Choice; sha: s
 class Counter {
   private m = new Map<string, { n: number; until: number }>();
   constructor(private readonly windowMs: number, private readonly max: number) {}
-  hit(key: string, limit: number, now: number): boolean {
+  /** `whenFull` is the answer for a key that cannot be tracked because the table is full. */
+  hit(key: string, limit: number, now: number, whenFull = false): boolean {
     const c = this.m.get(key);
     if (c && c.until > now) return ++c.n <= limit;
-    if (this.m.size >= this.max) { for (const [k, v] of this.m) if (v.until <= now) this.m.delete(k); if (this.m.size >= this.max) return false; }
+    if (this.m.size >= this.max) { for (const [k, v] of this.m) if (v.until <= now) this.m.delete(k); if (this.m.size >= this.max) return whenFull; }
     this.m.set(key, { n: 1, until: now + this.windowMs });
     return true;
   }
@@ -79,10 +87,30 @@ export function makeServer(o: WebOptions): Server {
   for (const d of [queue, logs]) mkdirSync(d, { recursive: true, mode: 0o750 });
   // Addresses are never written: they are keyed with a secret that exists only in this process.
   const salt = randomBytes(32);
-  const who = (req: IncomingMessage) => createHmac("sha256", salt).update(String(req.headers["x-real-ip"] ?? req.socket.remoteAddress ?? "")).digest("hex").slice(0, 24);
+  // An IPv6 sender is keyed by its /64: one subscriber holds a whole /64.
+  const net = (ip: string) => (ip.includes(":") ? ip.toLowerCase().split(":").slice(0, 4).join(":") : ip);
+  const who = (req: IncomingMessage) => createHmac("sha256", salt).update(net(String(req.headers["x-real-ip"] ?? req.socket.remoteAddress ?? ""))).digest("hex").slice(0, 24);
+  const open = new Map<string, number>();
   const perMin = new Counter(60_000, LIMITS.buckets), perDay = new Counter(86_400_000, LIMITS.buckets);
   const dayOf = () => new Date(now()).toISOString().slice(0, 10);
   let logDay = "", logLines = 0, logBytes = 0, entryDay = "", entriesToday = 0;
+  // Counts survive a restart: they are read back from what is on disk.
+  const logCounts = (day: string) => { try { const b = readFileSync(join(logs, `events-${day}.jsonl`)); let n = 0; for (const c of b) if (c === 10) n++; return { lines: n, bytes: b.length }; } catch { return { lines: 0, bytes: 0 }; } };
+  const board = (): Record<string, { name?: string; since?: string }> => { try { return JSON.parse(cached(join(pub, "entries.json")).toString("utf8")) as Record<string, { name?: string; since?: string }>; } catch { return {}; } };
+  const enteredOn = (day: string) => {
+    let n = Object.values(board()).filter((e) => typeof e.since === "string" && e.since.startsWith(day)).length;
+    try { for (const f of readdirSync(queue)) { try { if ((JSON.parse(readFileSync(join(queue, f), "utf8")) as { day?: string }).day === day) n++; } catch { /* not an entry */ } } } catch { /* no queue */ }
+    return n;
+  };
+  // A published file is read once per change and shared by every reader.
+  const files = new Map<string, { at: number; data: Buffer }>();
+  function cached(f: string): Buffer {
+    const at = statSync(f).mtimeMs, c = files.get(f);
+    if (c && c.at === at) return c.data;
+    const data = readFileSync(f);
+    files.set(f, { at, data });
+    return data;
+  }
 
   const send = (res: ServerResponse, status: number, body: string | Buffer = "", type = "application/json", extra: Record<string, string> = {}) => {
     res.writeHead(status, { "content-type": type, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'", "referrer-policy": "no-referrer", "cache-control": "no-store", ...extra });
@@ -93,9 +121,12 @@ export function makeServer(o: WebOptions): Server {
   const body = (req: IncomingMessage): Promise<string | null> => new Promise((done) => {
     if (Number(req.headers["content-length"] ?? 0) > LIMITS.body) { req.resume(); return done(null); }
     const parts: Buffer[] = []; let n = 0;
-    req.on("data", (c: Buffer) => { n += c.length; if (n > LIMITS.body) { req.destroy(); done(null); } else parts.push(c); });
-    req.on("end", () => done(Buffer.concat(parts).toString("utf8")));
-    req.on("error", () => done(null));
+    // A body that has not arrived in time is cut off: a stalled sender must not hold a connection.
+    const slow = setTimeout(() => { req.destroy(); done(null); }, LIMITS.bodyMs);
+    const end = (v: string | null) => { clearTimeout(slow); done(v); };
+    req.on("data", (c: Buffer) => { n += c.length; if (n > LIMITS.body) { req.destroy(); end(null); } else parts.push(c); });
+    req.on("end", () => end(Buffer.concat(parts).toString("utf8")));
+    req.on("error", () => end(null));
   });
   const parse = (t: string | null): unknown => { if (t === null) return undefined; try { return JSON.parse(t); } catch { return undefined; } };
 
@@ -104,10 +135,16 @@ export function makeServer(o: WebOptions): Server {
       const origin = String(req.headers.origin ?? "");
       const cors: Record<string, string> = o.origins.includes(origin) ? { "access-control-allow-origin": origin, vary: "Origin" } : {};
       const path = (req.url ?? "").split("?")[0], id = who(req), t = now();
+      // One address may hold only a few requests open at once.
+      const held = (open.get(id) ?? 0) + 1;
+      if (held > LIMITS.openPerIp) { req.destroy(); return; }
+      open.set(id, held);
+      res.once("close", () => { const n = (open.get(id) ?? 1) - 1; if (n <= 0) open.delete(id); else open.set(id, n); });
       if (req.method === "OPTIONS") return send(res, 204, "", "text/plain", { ...cors, "access-control-allow-methods": "GET, POST", "access-control-allow-headers": "content-type", "access-control-max-age": "600" });
 
       if (req.method === "GET") {
-        if (!perMin.hit(`g${id}`, LIMITS.getPerIpMin, t)) return json(res, 429, { error: "slow down" }, cors);
+        // When the table of senders is full, reading still works for everyone.
+        if (!perMin.hit(`g${id}`, LIMITS.getPerIpMin, t, true)) return json(res, 429, { error: "slow down" }, cors);
         if (path === "/health") {
           const f = join(pub, "board.json");
           return json(res, 200, { ok: true, board_age_s: existsSync(f) ? Math.round((t - statSync(f).mtimeMs) / 1000) : null }, cors);
@@ -116,20 +153,24 @@ export function makeServer(o: WebOptions): Server {
         if (file) {
           const f = join(pub, file);
           if (!existsSync(f)) return json(res, 503, { error: "not built yet" }, cors);
-          return send(res, 200, readFileSync(f), "application/json", { ...cors, "cache-control": "public, max-age=60" });
+          return send(res, 200, cached(f), "application/json", { ...cors, "cache-control": "public, max-age=60" });
         }
         return json(res, 404, { error: "not found" }, cors);
       }
 
       if (req.method === "POST" && path === "/log") {
-        // Always 204: a page learns nothing from logging, and a flood is dropped quietly.
+        // Always 204: a page learns nothing from logging, and a flood is dropped quietly. The sender is counted
+        // before its body is read, and only the Sledgit page's events are kept.
+        const allowed = perMin.hit(`l${id}`, LIMITS.logPerIpMin, t) && o.origins.includes(origin);
+        if (!allowed) { req.resume(); return send(res, 204, "", "text/plain", cors); }
         const text = await body(req);
         const day = dayOf();
-        if (day !== logDay) { logDay = day; logLines = 0; logBytes = 0; }
-        const line = perMin.hit(`l${id}`, LIMITS.logPerIpMin, t) ? cleanEvent(parse(text), day) : null;
-        if (line && logLines < LIMITS.logLinesDay && logBytes + line.length < LIMITS.logBytesDay) {
+        if (day !== logDay) { logDay = day; const c = logCounts(day); logLines = c.lines; logBytes = c.bytes; }
+        const line = cleanEvent(parse(text), day);
+        const size = line ? Buffer.byteLength(line) + 1 : 0;
+        if (line && logLines < LIMITS.logLinesDay && logBytes + size <= LIMITS.logBytesDay) {
           appendFileSync(join(logs, `events-${day}.jsonl`), line + "\n", { mode: 0o640 });
-          logLines++; logBytes += line.length + 1;
+          logLines++; logBytes += size;
         }
         return send(res, 204, "", "text/plain", cors);
       }
@@ -137,15 +178,18 @@ export function makeServer(o: WebOptions): Server {
       if (req.method === "POST" && path === "/trials/enter") {
         if (!o.origins.includes(origin)) return json(res, 403, { error: "enter from the Sledgit page" });
         if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return json(res, 415, { error: "send JSON" }, cors);
+        // Every attempt counts, whatever its answer, before any work is done for it.
+        if (!perMin.hit(`t${id}`, LIMITS.enterTriesPerIpMin, t)) { req.resume(); return json(res, 429, { error: "slow down" }, cors); }
         const e = cleanEntry(parse(await body(req)));
         if ("error" in e) return json(res, 400, e, cors);
         const day = dayOf();
-        if (day !== entryDay) { entryDay = day; entriesToday = 0; }
-        const file = join(queue, `${e.sha}.json`);
-        const known = (() => { try { return (JSON.parse(readFileSync(join(pub, "entries.json"), "utf8")) as Record<string, unknown>)[e.sha]; } catch { return undefined; } })();
-        if (known || existsSync(file)) return json(res, 409, { error: "this bot is already entered", sha: e.sha }, cors);
-        if (!perDay.hit(`e${id}`, LIMITS.entriesPerIpDay, t)) return json(res, 429, { error: `${LIMITS.entriesPerIpDay} entries a day from one place` }, cors);
+        if (day !== entryDay) { entryDay = day; entriesToday = enteredOn(day); }
+        const file = join(queue, `${e.sha}.json`), on = board();
+        if (on[e.sha] || existsSync(file)) return json(res, 409, { error: "this bot is already entered", sha: e.sha }, cors);
+        if (Object.values(on).some((x) => typeof x.name === "string" && nameKey(x.name) === nameKey(e.name))) return json(res, 400, { error: "name: already on the board, pick another" }, cors);
+        // The shared limits first: someone turned away by them keeps their own three tries.
         if (entriesToday >= LIMITS.entriesPerDay || readdirSync(queue).length >= LIMITS.queue) return json(res, 429, { error: "the trials are full for today; try tomorrow" }, cors);
+        if (!perDay.hit(`e${id}`, LIMITS.entriesPerIpDay, t)) return json(res, 429, { error: `${LIMITS.entriesPerIpDay} entries a day from one place` }, cors);
         // "wx": never overwrites. The file holds the name, the menu choice and the day: nothing about the sender.
         try { writeFileSync(file, JSON.stringify({ name: e.name, choice: e.choice, day }), { flag: "wx", mode: 0o640 }); }
         catch { return json(res, 409, { error: "this bot is already entered", sha: e.sha }, cors); }
@@ -158,7 +202,9 @@ export function makeServer(o: WebOptions): Server {
       else res.destroy();
     }
   });
-  server.headersTimeout = 10_000; server.requestTimeout = 15_000; server.keepAliveTimeout = 5_000; server.maxConnections = 200; server.maxHeadersCount = 40;
+  server.headersTimeout = 5_000; server.requestTimeout = 8_000; server.keepAliveTimeout = 5_000; server.maxConnections = 200; server.maxHeadersCount = 40;
+  // Node only enforces the two timeouts above when it checks; the default is every 30 seconds.
+  (server as Server & { connectionsCheckingInterval: number }).connectionsCheckingInterval = 2_000;
   return server;
 }
 
