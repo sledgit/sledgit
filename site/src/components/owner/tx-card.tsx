@@ -5,6 +5,7 @@ import { explorerTx, type NetworkConfig } from "@/lib/networks";
 import type { PlannedTx } from "@/lib/owner/tx";
 import { formatUnits } from "@/lib/owner/units";
 import { ownerWallet, type OwnerWallet, type SendResult } from "@/lib/owner/wallet";
+import { logEvent } from "@/lib/log";
 import s from "./owner.module.css";
 
 const err = (e: unknown) => (e instanceof Error ? e.message : String(e));
@@ -40,7 +41,9 @@ export function WalletBar({ wallet, account, error }: { wallet: OwnerWallet | nu
         <button className="btn sm" disabled={busy} onClick={() => act(() => wallet.signOut())}>Disconnect</button>
       </> : <>
         <span className="muted">Connect a wallet:</span>
-        {wallet.wallets.map(w => <button key={w.id} className="btn sm" disabled={busy} onClick={() => act(() => wallet.signIn(w.id))}>{w.name}</button>)}
+        {wallet.wallets.map(w => <button key={w.id} className="btn sm" disabled={busy} onClick={() => act(() => wallet.signIn(w.id).then(
+          () => { logEvent("wallet_connect", { via: w.name }); },
+          (e: unknown) => { logEvent("wallet_error", { via: w.name, why: err(e) }); throw e; }))}>{w.name}</button>)}
       </>}
       {msg && <span className={s.bad}>{msg}</span>}
     </div>);
@@ -54,6 +57,7 @@ export function TxCard({ plan, wallet, net, label = "Sign in wallet", disabled, 
     if (!wallet) return;
     setState("sending");
     const r = await wallet.send(plan);
+    logEvent(r.ok ? "action_done" : "action_failed", { method: plan.methodName, ...(r.ok ? {} : { why: r.error ?? "unknown" }) });
     setState(r);
     onDone?.(r);
   };

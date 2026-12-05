@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { AgentCard } from "./agent-card";
 import { rulesHash } from "@/lib/trials/card";
 import { BUY_MENU, SELL_MENU, menuCard, type MenuFile, type MenuOpt } from "@/lib/trials/menu";
+import { logEvent } from "@/lib/log";
 
 // Build a bot from the menu. Every bot the menu can build was run through the trials today; the page looks it up.
 const usd = (v: number) => "$" + Math.round(v).toLocaleString("en-US");
@@ -37,12 +38,14 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
       if (!m.results[sha]) throw new Error("not in today's results");
       setShown({ sha, name: card.name, idea: card.idea });
       const n = tries + 1;
+      logEvent("maker_run", { bot: sha.slice(0, 6), passed: m.results[sha].passed, try: n });
       setTries(n);
       try { localStorage.setItem(TRIES, String(n)); } catch { /* storage is optional */ }
       setState("idle");
-    } catch { setState("failed"); }
+    } catch (e) { setState("failed"); logEvent("maker_error", { why: e instanceof Error ? e.message : "unknown" }); }
   }
   const save = () => {
+    logEvent("maker_save", { bot: rulesHash(card.rules).slice(0, 6) });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([JSON.stringify(card, null, 1) + "\n"], { type: "application/json" }));
     a.download = `${card.name.toLowerCase().replace(/[^a-z0-9]+/g, "-") || "bot"}.json`;

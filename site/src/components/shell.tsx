@@ -10,6 +10,7 @@ import { LIVE_NETWORK, NETWORKS, type NetworkId } from "@/lib/networks";
 import { MAINNET_LEAGUE } from "@/lib/feed/league-data";
 import { Ticker } from "./board";
 import { xUrl } from "@/lib/site";
+import { logEvent } from "@/lib/log";
 
 const NAV = [
   { href: "/leaderboard/", label: "Leaderboard" },
@@ -90,6 +91,13 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
+  useEffect(() => { logEvent("view"); }, [path]);
+  useEffect(() => {
+    const onErr = (e: ErrorEvent) => { logEvent("page_error", { why: e.message || "unknown" }); };
+    const onRej = (e: PromiseRejectionEvent) => { logEvent("page_error", { why: String(e.reason instanceof Error ? e.reason.message : e.reason) }); };
+    addEventListener("error", onErr); addEventListener("unhandledrejection", onRej);
+    return () => { removeEventListener("error", onErr); removeEventListener("unhandledrejection", onRej); };
+  }, []);
   const net = s?.network ?? LIVE_NETWORK;
   const solana = SOLANA_PAGES.find(p => path?.startsWith(p.path));
   return (
