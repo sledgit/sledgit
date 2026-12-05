@@ -114,6 +114,38 @@ reports its paper result since it went live. `--cards` can be given more than on
 and a folder of entered ones. `--menu-out` writes the result of every bot the site's bot maker can build, once a day:
 results only, never prices, because CoinGecko's API terms do not allow passing its data on.
 
+## Trials server
+
+The bot trials can run as a small server ([src/server/](src/server/)), split in two so the public side holds nothing
+worth stealing:
+
+| | `web` | `worker` |
+|---|---|---|
+| Runs | always | once an hour |
+| Listens | one port, behind a reverse proxy that sets `X-Real-IP` | nothing |
+| Keys | none | the CoinGecko key and two devnet keys |
+| Does | serves `/trials/{board,live,menu,entries}.json`; takes entries (`POST /trials/enter`) into a queue; takes visitor events (`POST /log`) | gives queued entries a vault, records each bot's hourly decisions, rebuilds the board, publishes the results |
+
+They share one folder: `public/` (worker writes, web reads), `queue/` and `logs/` (web writes, worker reads).
+
+```
+node scripts/build-server.mjs          # dist/server/web.cjs and worker.mjs, no dependencies to install
+SLEDGIT_DIR=/var/lib/sledgit-trials SLEDGIT_PORT=8080 SLEDGIT_ORIGINS=https://your.site node --jitless dist/server/web.cjs
+SLEDGIT_DIR=... SLEDGIT_CARDS=cards SLEDGIT_FIELD=<allowed-pools.json> SLEDGIT_OWNER_KEY=owner.json \
+  SLEDGIT_AGENT_KEY=agent.json COINGECKO_API_KEY=... node dist/server/worker.mjs round
+node dist/server/worker.mjs keygen owner.json    # a new devnet keypair file, mode 0600; prints its address
+```
+
+- An entry is a bot name (letters, digits, single spaces) and one of the bot maker's menu choices. Nothing else an
+  entrant sends is kept, and the worker checks every queued entry again before acting on it.
+- Visitor events carry an event name, a page path, a few short fields and the day. No address, cookie or visitor id is
+  stored, and account names, addresses and hashes are blanked from error text.
+- The worker is devnet only: it checks the network's genesis hash before signing anything.
+- Published files hold results, never CoinGecko's prices.
+
+Build the site with `NEXT_PUBLIC_API_URL=https://<your server>` to use it; without that the site shows the results it
+was built with.
+
 ## Arena tick
 
 0. Read `get_config`. If the vault is frozen, or its `agent_id` is no longer this key's account, the run stops (exit 1)
