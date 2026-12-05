@@ -13,7 +13,9 @@ if env | grep -qE '^NEXT_PUBLIC_[A-Z_]*MOCK[A-Z_]*='; then echo "refusing: a NEX
 # Public: pages, sitemap and robots.txt allow indexing. Gated: all of them stay closed.
 INDEXABLE=1
 if [ "${SITE_GATE:-0}" = 1 ]; then INDEXABLE=0; fi
-(cd "$ROOT/site" && env -i PATH="$PATH" HOME="$HOME" NEXT_PUBLIC_INDEXABLE="$INDEXABLE" npm run --silent build)
+# The trials server the pages read from and send entries to. SITE_API_URL= (empty) builds without one.
+API_URL="${SITE_API_URL-https://api.sledgit.com}"
+(cd "$ROOT/site" && env -i PATH="$PATH" HOME="$HOME" NEXT_PUBLIC_INDEXABLE="$INDEXABLE" NEXT_PUBLIC_API_URL="$API_URL" npm run --silent build)
 if grep -rqs -e "__itMockWallet" -e "__itSent" "$ROOT/site/out"; then echo "refusing: the test wallet hook is in the build" >&2; exit 1; fi
 mkdir -p "$STAGE/public"
 cp -R "$ROOT/site/out/." "$STAGE/public/"

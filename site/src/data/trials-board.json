@@ -1,2037 +1,2033 @@
 {
- "schema": "sledgit.trials-board/1",
- "generated_at": "2026-12-05T04:05:29.089Z",
- "field_until": "2026-12-05T00:00:00.000Z",
- "attribution": "Powered by CoinGecko API",
- "results": [
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Crash Catcher",
-   "idea": "Buy: after a drop (20% in a day). Sell: take the win (6% up), cut the loss (25% down), time's up (72 hours).",
-   "rules_sha256": "3e2add56f62932547db0c3f335981f3237a9d8cb2aa9697727af05ed257dece6",
-   "claimed": {
-    "builder": "Sledgit test entry"
-   },
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
+  "schema": "sledgit.trials-board/1",
+  "generated_at": "2026-12-05T15:05:02.322Z",
+  "field_until": "2026-12-05T00:00:00.000Z",
+  "attribution": "Powered by CoinGecko API",
+  "results": [
     {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": 0,
-     "hold": -0.4679685276813589,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5003442134916019
+      "schema": "sledgit.trials/1",
+      "name": "Crash Catcher",
+      "idea": "Buy: after a drop (20% in a day). Sell: take the win (6% up), cut the loss (25% down), time's up (72 hours).",
+      "rules_sha256": "3e2add56f62932547db0c3f335981f3237a9d8cb2aa9697727af05ed257dece6",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": 0,
+          "hold": -0.468,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": 0,
+          "hold": -0.4479,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": 0,
+          "hold": -0.4479,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": 0,
+          "hold": -0.4799,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": 0,
+          "hold": -0.3326,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": 0,
+          "hold": -0.3057,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": 0.1395,
+          "hold": -0.8493,
+          "buys": 15,
+          "sells": 14,
+          "costs_usd": 229.2,
+          "deepest_fall": -0.3865,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": 0.1792,
+          "hold": 0.1871,
+          "buys": 1,
+          "sells": 1,
+          "costs_usd": 13.68,
+          "deepest_fall": -0.051,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": 0.062,
+          "hold": -0.2903,
+          "buys": 1,
+          "sells": 1,
+          "costs_usd": 13.62,
+          "deepest_fall": -0.0096,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": 0.2688,
+          "hold": -0.251,
+          "buys": 4,
+          "sells": 4,
+          "costs_usd": 57.28,
+          "deepest_fall": -0.0668,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.0067,
+          "hold": -0.6744,
+          "buys": 2,
+          "sells": 2,
+          "costs_usd": 25.11,
+          "deepest_fall": -0.1317,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": 0,
+          "hold": -0.4679,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": 0.1258,
+          "hold": -0.0549,
+          "buys": 2,
+          "sells": 2,
+          "costs_usd": 85.89,
+          "deepest_fall": -0.0891,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "49 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": true,
+          "why": "$1,000 became $1,055, after $30 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 12 of 14 tokens: +5.5% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: +2.4% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -5.2%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": true,
+          "why": "Beat 100% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 6,
+      "of": 6,
+      "bot_usd": 1054.896080608121,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": 0,
-     "hold": -0.44787994296010103,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.4785578339410719
+      "schema": "sledgit.trials/1",
+      "name": "Patient Dipper",
+      "idea": "Buy: after a drop (12% in a day). Sell: take the win (10% up), cut the loss (15% down).",
+      "rules_sha256": "d8c79d4a8b15d86953f29b4ab87781eb36e17bc8185c1ab7357170f720f1b21f",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": 0.0052,
+          "hold": -0.468,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.67,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.1394,
+          "hold": -0.4479,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.76,
+          "deepest_fall": -0.1702,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.1394,
+          "hold": -0.4479,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 4.8,
+          "deepest_fall": -0.1682,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.2051,
+          "hold": -0.4799,
+          "buys": 1,
+          "sells": 1,
+          "costs_usd": 6.58,
+          "deepest_fall": -0.2699,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": 0.3698,
+          "hold": -0.3326,
+          "buys": 3,
+          "sells": 3,
+          "costs_usd": 28.43,
+          "deepest_fall": -0.0778,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.1541,
+          "hold": -0.3057,
+          "buys": 5,
+          "sells": 4,
+          "costs_usd": 66.31,
+          "deepest_fall": -0.3245,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.7628,
+          "hold": -0.8493,
+          "buys": 28,
+          "sells": 28,
+          "costs_usd": 168.05,
+          "deepest_fall": -0.7953,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": 0.454,
+          "hold": 0.1871,
+          "buys": 11,
+          "sells": 10,
+          "costs_usd": 262.55,
+          "deepest_fall": -0.3504,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.1605,
+          "hold": -0.2903,
+          "buys": 2,
+          "sells": 1,
+          "costs_usd": 16.33,
+          "deepest_fall": -0.2042,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.2325,
+          "hold": -0.251,
+          "buys": 16,
+          "sells": 15,
+          "costs_usd": 258.41,
+          "deepest_fall": -0.665,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.2111,
+          "hold": -0.6744,
+          "buys": 8,
+          "sells": 7,
+          "costs_usd": 95.75,
+          "deepest_fall": -0.4494,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.2061,
+          "hold": -0.4679,
+          "buys": 1,
+          "sells": 1,
+          "costs_usd": 9.3,
+          "deepest_fall": -0.2679,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.1239,
+          "hold": -0.0549,
+          "buys": 16,
+          "sells": 15,
+          "costs_usd": 750.11,
+          "deepest_fall": -0.5412,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "179 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $892, after $120 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 12 of 14 tokens: -10.8% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: -11.2% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -30.6%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": true,
+          "why": "Beat 98% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 5,
+      "of": 6,
+      "bot_usd": 892.4355739451697,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": 0,
-     "hold": -0.4478635856171488,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.47928860357877434
+      "schema": "sledgit.trials/1",
+      "name": "Dip Buyer",
+      "idea": "Buy after a token drops 8% in a day. Sell at a 6% gain, a 10% loss, or after three days.",
+      "rules_sha256": "ce3720409963488ecfc2bbf8d8c535685ddc2fdb8d3c5552eb80dfd0c9234607",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": 0.0065,
+          "hold": -0.468,
+          "buys": 5,
+          "sells": 4,
+          "costs_usd": 33,
+          "deepest_fall": -0.091,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.091,
+          "hold": -0.4479,
+          "buys": 2,
+          "sells": 2,
+          "costs_usd": 15.22,
+          "deepest_fall": -0.1665,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.0511,
+          "hold": -0.4479,
+          "buys": 3,
+          "sells": 3,
+          "costs_usd": 30.04,
+          "deepest_fall": -0.1493,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.0893,
+          "hold": -0.4799,
+          "buys": 5,
+          "sells": 5,
+          "costs_usd": 38.8,
+          "deepest_fall": -0.1984,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": 0.031,
+          "hold": -0.3326,
+          "buys": 6,
+          "sells": 6,
+          "costs_usd": 43.94,
+          "deepest_fall": -0.1604,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.1013,
+          "hold": -0.3057,
+          "buys": 14,
+          "sells": 13,
+          "costs_usd": 189.76,
+          "deepest_fall": -0.3439,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.7547,
+          "hold": -0.8493,
+          "buys": 62,
+          "sells": 61,
+          "costs_usd": 471.89,
+          "deepest_fall": -0.8035,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": -0.2702,
+          "hold": 0.1871,
+          "buys": 24,
+          "sells": 24,
+          "costs_usd": 215.24,
+          "deepest_fall": -0.4829,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.4455,
+          "hold": -0.2903,
+          "buys": 12,
+          "sells": 12,
+          "costs_usd": 100.23,
+          "deepest_fall": -0.4712,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.3043,
+          "hold": -0.251,
+          "buys": 38,
+          "sells": 37,
+          "costs_usd": 375.53,
+          "deepest_fall": -0.4326,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.1731,
+          "hold": -0.6744,
+          "buys": 16,
+          "sells": 15,
+          "costs_usd": 167.98,
+          "deepest_fall": -0.3725,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.1037,
+          "hold": -0.4679,
+          "buys": 5,
+          "sells": 5,
+          "costs_usd": 55.85,
+          "deepest_fall": -0.1977,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.3469,
+          "hold": -0.0549,
+          "buys": 38,
+          "sells": 37,
+          "costs_usd": 1640,
+          "deepest_fall": -0.6004,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "454 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $808, after $241 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 9 of 14 tokens: -19.2% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: -8.0% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -31.9%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": true,
+          "why": "Beat 90% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 5,
+      "of": 6,
+      "bot_usd": 807.6040706359646,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "76d291001bb3d1f65d75c6cc95ffc0362a7417256b8af5548381e13037b53b97",
-     "bot": 0,
-     "hold": -0.47989982604852677,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5445452833863542
+      "schema": "sledgit.trials/1",
+      "name": "The Sleeper",
+      "idea": "Wait for a token to rise 60% in a day, then buy.",
+      "rules_sha256": "f73709e3eae8ae2ae3937e145cba8b58605e55257bb841353ba89045940dc317",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": 0,
+          "hold": -0.468,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": 0,
+          "hold": -0.4479,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": 0,
+          "hold": -0.4479,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": 0,
+          "hold": -0.4799,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": 0,
+          "hold": -0.3326,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": 0,
+          "hold": -0.3057,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.2292,
+          "hold": -0.8493,
+          "buys": 1,
+          "sells": 1,
+          "costs_usd": 10.34,
+          "deepest_fall": -0.3521,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": -0.4093,
+          "hold": 0.1871,
+          "buys": 2,
+          "sells": 2,
+          "costs_usd": 16.54,
+          "deepest_fall": -0.4093,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": 0,
+          "hold": -0.2903,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": 0,
+          "hold": -0.251,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": 0,
+          "hold": -0.6744,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": 0,
+          "hold": -0.4679,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": 0,
+          "hold": -0.0549,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "6 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $954, after $2 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 12 of 14 tokens: -4.6% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: -1.6% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -5.4%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": false,
+          "why": "Beat 1% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 4,
+      "of": 6,
+      "bot_usd": 954.3917657004739,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "ea9a8f19d18c16cf5d4ee1062f6c7a7a374322f52a9b5c6856cac3e3c49787ab",
-     "bot": 0,
-     "hold": -0.3325749284949444,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.42300316528580517
+      "schema": "sledgit.trials/1",
+      "name": "Calm Dipper",
+      "idea": "Buy when a token is 6% under its weekly average and has started rising. Sell back above the average, or at a 12% loss.",
+      "rules_sha256": "859c099e808089fe316369fa7f33151bbb6ed784c4560ad60aa1d3e4ddebbcd1",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": -0.0805,
+          "hold": -0.468,
+          "buys": 4,
+          "sells": 4,
+          "costs_usd": 12.33,
+          "deepest_fall": -0.1601,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.0994,
+          "hold": -0.4479,
+          "buys": 3,
+          "sells": 3,
+          "costs_usd": 9.37,
+          "deepest_fall": -0.1022,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.1023,
+          "hold": -0.4479,
+          "buys": 3,
+          "sells": 3,
+          "costs_usd": 10.71,
+          "deepest_fall": -0.1043,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.1219,
+          "hold": -0.4799,
+          "buys": 4,
+          "sells": 4,
+          "costs_usd": 12.51,
+          "deepest_fall": -0.1314,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": -0.063,
+          "hold": -0.3326,
+          "buys": 5,
+          "sells": 5,
+          "costs_usd": 15.63,
+          "deepest_fall": -0.1725,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.0816,
+          "hold": -0.3057,
+          "buys": 7,
+          "sells": 7,
+          "costs_usd": 36.3,
+          "deepest_fall": -0.1399,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.4515,
+          "hold": -0.8493,
+          "buys": 23,
+          "sells": 23,
+          "costs_usd": 61.27,
+          "deepest_fall": -0.567,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": 0.0517,
+          "hold": 0.1871,
+          "buys": 9,
+          "sells": 9,
+          "costs_usd": 41.97,
+          "deepest_fall": -0.1262,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.1896,
+          "hold": -0.2903,
+          "buys": 6,
+          "sells": 6,
+          "costs_usd": 22.96,
+          "deepest_fall": -0.2582,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.1907,
+          "hold": -0.251,
+          "buys": 16,
+          "sells": 15,
+          "costs_usd": 65.85,
+          "deepest_fall": -0.3395,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.0852,
+          "hold": -0.6744,
+          "buys": 10,
+          "sells": 10,
+          "costs_usd": 44.37,
+          "deepest_fall": -0.2735,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.1216,
+          "hold": -0.4679,
+          "buys": 4,
+          "sells": 4,
+          "costs_usd": 15.49,
+          "deepest_fall": -0.1306,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.0663,
+          "hold": -0.0549,
+          "buys": 12,
+          "sells": 11,
+          "costs_usd": 131.35,
+          "deepest_fall": -0.3271,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "210 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $886, after $34 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 11 of 14 tokens: -11.4% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: -6.3% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -20.2%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": false,
+          "why": "Beat 38% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 4,
+      "of": 6,
+      "bot_usd": 885.5675807857101,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": 0,
-     "hold": -0.3056690717941186,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.49303302280389283
+      "schema": "sledgit.trials/1",
+      "name": "Momentum Chaser",
+      "idea": "Buy when the price is up 3% in four hours on double the usual volume. Sell when it turns down 2% or loses 5%.",
+      "rules_sha256": "b71bd5a2e01ee7662913868fe04d9cb1898a7bcf95781b43abccbed8135becf6",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": -0.2878,
+          "hold": -0.468,
+          "buys": 7,
+          "sells": 7,
+          "costs_usd": 41.7,
+          "deepest_fall": -0.2878,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.0705,
+          "hold": -0.4479,
+          "buys": 2,
+          "sells": 2,
+          "costs_usd": 14.49,
+          "deepest_fall": -0.1172,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.1014,
+          "hold": -0.4479,
+          "buys": 3,
+          "sells": 3,
+          "costs_usd": 27.61,
+          "deepest_fall": -0.1293,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.1434,
+          "hold": -0.4799,
+          "buys": 6,
+          "sells": 6,
+          "costs_usd": 40.84,
+          "deepest_fall": -0.1824,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": -0.337,
+          "hold": -0.3326,
+          "buys": 18,
+          "sells": 18,
+          "costs_usd": 102.85,
+          "deepest_fall": -0.3468,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.0521,
+          "hold": -0.3057,
+          "buys": 19,
+          "sells": 19,
+          "costs_usd": 290.85,
+          "deepest_fall": -0.3048,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.5764,
+          "hold": -0.8493,
+          "buys": 53,
+          "sells": 53,
+          "costs_usd": 356.01,
+          "deepest_fall": -0.7131,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": 0.4841,
+          "hold": 0.1871,
+          "buys": 32,
+          "sells": 32,
+          "costs_usd": 1479.79,
+          "deepest_fall": -0.5582,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": -0.0017,
+          "hold": 0,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.34,
+          "deepest_fall": -0.0239,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.2103,
+          "hold": -0.2903,
+          "buys": 17,
+          "sells": 17,
+          "costs_usd": 185.68,
+          "deepest_fall": -0.2342,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.5698,
+          "hold": -0.251,
+          "buys": 51,
+          "sells": 51,
+          "costs_usd": 475.54,
+          "deepest_fall": -0.6963,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.1854,
+          "hold": -0.6744,
+          "buys": 13,
+          "sells": 13,
+          "costs_usd": 130.78,
+          "deepest_fall": -0.2848,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.05,
+          "hold": -0.4679,
+          "buys": 6,
+          "sells": 6,
+          "costs_usd": 60.48,
+          "deepest_fall": -0.1574,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.607,
+          "hold": -0.0549,
+          "buys": 39,
+          "sells": 39,
+          "costs_usd": 964.29,
+          "deepest_fall": -0.6729,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "533 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $807, after $298 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 10 of 14 tokens: -19.3% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: -10.5% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -33.6%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": false,
+          "why": "Beat 89% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 4,
+      "of": 6,
+      "bot_usd": 806.5171430122151,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "809301b0595d7287f905e327652e2cef5575a995637c1445869b57ab53bfa2ee",
-     "bot": 0.1394591868511561,
-     "hold": -0.8492659303902359,
-     "buys": 15,
-     "sells": 14,
-     "costs_usd": 229.20116455265264,
-     "deepest_fall": -0.38646848083104834,
-     "hold_deepest_fall": -0.9296832178121172
+      "schema": "sledgit.trials/1",
+      "name": "Trend Rider",
+      "idea": "Hold the token only while its price is above its three-day average.",
+      "rules_sha256": "3976b30dfe25a31d3797768504d385cf68e9441050c40f2217c5f4a1ea2c6715",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": -0.2514,
+          "hold": -0.468,
+          "buys": 9,
+          "sells": 9,
+          "costs_usd": 57.46,
+          "deepest_fall": -0.2907,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.2309,
+          "hold": -0.4479,
+          "buys": 8,
+          "sells": 8,
+          "costs_usd": 53.31,
+          "deepest_fall": -0.2737,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.1989,
+          "hold": -0.4479,
+          "buys": 7,
+          "sells": 7,
+          "costs_usd": 60.42,
+          "deepest_fall": -0.2445,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.3101,
+          "hold": -0.4799,
+          "buys": 12,
+          "sells": 12,
+          "costs_usd": 74.3,
+          "deepest_fall": -0.3578,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": -0.3011,
+          "hold": -0.3326,
+          "buys": 14,
+          "sells": 14,
+          "costs_usd": 87,
+          "deepest_fall": -0.3603,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.4964,
+          "hold": -0.3057,
+          "buys": 20,
+          "sells": 20,
+          "costs_usd": 235.74,
+          "deepest_fall": -0.59,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.571,
+          "hold": -0.8493,
+          "buys": 25,
+          "sells": 25,
+          "costs_usd": 154.92,
+          "deepest_fall": -0.7963,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": -0.0518,
+          "hold": 0.1871,
+          "buys": 18,
+          "sells": 18,
+          "costs_usd": 360.35,
+          "deepest_fall": -0.6289,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 0,
+          "sells": 0,
+          "costs_usd": 0,
+          "deepest_fall": 0,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.2106,
+          "hold": -0.2903,
+          "buys": 17,
+          "sells": 17,
+          "costs_usd": 262.41,
+          "deepest_fall": -0.5809,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.5889,
+          "hold": -0.251,
+          "buys": 26,
+          "sells": 26,
+          "costs_usd": 210.07,
+          "deepest_fall": -0.6481,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.5597,
+          "hold": -0.6744,
+          "buys": 16,
+          "sells": 16,
+          "costs_usd": 125.78,
+          "deepest_fall": -0.565,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.336,
+          "hold": -0.4679,
+          "buys": 12,
+          "sells": 12,
+          "costs_usd": 99.71,
+          "deepest_fall": -0.374,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.6718,
+          "hold": -0.0549,
+          "buys": 26,
+          "sells": 26,
+          "costs_usd": 656.16,
+          "deepest_fall": -0.7853,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "420 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $659, after $174 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": true,
+          "why": "Beat holding on 9 of 14 tokens: -34.1% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": true,
+          "why": "On weeks it never saw: -19.7% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": true,
+          "why": "Deepest fall -46.4%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": false,
+          "why": "Beat 1% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 4,
+      "of": 6,
+      "bot_usd": 658.6738443710021,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "90d50bfcee93e89a00e40bf1adeaccd66da8ea13f650dbcef47272a82226b57b",
-     "bot": 0.17923904659591972,
-     "hold": 0.18708742584315008,
-     "buys": 1,
-     "sells": 1,
-     "costs_usd": 13.681578820645193,
-     "deepest_fall": -0.051038965586573504,
-     "hold_deepest_fall": -0.5874194711174595
+      "schema": "sledgit.trials/1",
+      "name": "The Holder",
+      "idea": "Buy at the start and never sell. The bar every other card has to clear.",
+      "rules_sha256": "e3663d70cbe06807b5ccab863108b8f8248d339d0c835850c3b4d5d63fa083f4",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": -0.468,
+          "hold": -0.468,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.67,
+          "deepest_fall": -0.5003,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.4479,
+          "hold": -0.4479,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.76,
+          "deepest_fall": -0.4786,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.4479,
+          "hold": -0.4479,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 4.8,
+          "deepest_fall": -0.4793,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.4799,
+          "hold": -0.4799,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.72,
+          "deepest_fall": -0.5445,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": -0.3326,
+          "hold": -0.3326,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.89,
+          "deepest_fall": -0.423,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.3057,
+          "hold": -0.3057,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 8.24,
+          "deepest_fall": -0.493,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.8493,
+          "hold": -0.8493,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 6.13,
+          "deepest_fall": -0.9297,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": 0.1871,
+          "hold": 0.1871,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 5.96,
+          "deepest_fall": -0.5874,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": 0,
+          "hold": 0,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 3.34,
+          "deepest_fall": -0.0429,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.2903,
+          "hold": -0.2903,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 6.46,
+          "deepest_fall": -0.6806,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.251,
+          "hold": -0.251,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 5.96,
+          "deepest_fall": -0.6561,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.6744,
+          "hold": -0.6744,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 6.58,
+          "deepest_fall": -0.6979,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.4679,
+          "hold": -0.4679,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 5.39,
+          "deepest_fall": -0.5431,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.0549,
+          "hold": -0.0549,
+          "buys": 1,
+          "sells": 0,
+          "costs_usd": 18.73,
+          "deepest_fall": -0.6581,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "14 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $651, after $6 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": false,
+          "why": "Beat holding on 0 of 14 tokens: -34.9% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": false,
+          "why": "On weeks it never saw: -30.1% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": false,
+          "why": "Deepest fall -55.1%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": false,
+          "why": "Beat 0% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 1,
+      "of": 6,
+      "bot_usd": 651.2504116122906,
+      "hold_usd": 651.2504116122906
     },
     {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0,
-     "hold": 0.000014055794918643727,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": 0.06195622513024812,
-     "hold": -0.29026531364569075,
-     "buys": 1,
-     "sells": 1,
-     "costs_usd": 13.61713987324772,
-     "deepest_fall": -0.009598869610308314,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "ed718f058d3ac6cb5754548b08b4f5d6ea01c69e07c3c2c294830f7f74241443",
-     "bot": 0.26877686021763125,
-     "hold": -0.2509955480155286,
-     "buys": 4,
-     "sells": 4,
-     "costs_usd": 57.28252016933609,
-     "deepest_fall": -0.06678868474486299,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.006672150629742912,
-     "hold": -0.6743655067754308,
-     "buys": 2,
-     "sells": 2,
-     "costs_usd": 25.105315237923413,
-     "deepest_fall": -0.13166511923736568,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": 0,
-     "hold": -0.467899030137501,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": 0.12578596034848277,
-     "hold": -0.0549485075054168,
-     "buys": 2,
-     "sells": 2,
-     "costs_usd": 85.88751692571842,
-     "deepest_fall": -0.08912663964570855,
-     "hold_deepest_fall": -0.6580657855081867
+      "schema": "sledgit.trials/1",
+      "name": "Nervous Scalper",
+      "idea": "Buy any small rise and sell at a 1% gain or a 1% loss.",
+      "rules_sha256": "c4af211aa2ae34fdab3af9099857e92e8f2728810dcc04f1413df7b256d7b8f0",
+      "claimed": {},
+      "window": {
+        "from": "2026-09-20T07:00:00.000Z",
+        "to": "2026-12-04T23:00:00.000Z",
+        "hours": 1816,
+        "unseen_from": "2026-11-09T17:00:00.000Z"
+      },
+      "tokens": [
+        {
+          "symbol": "WETH/SOL",
+          "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
+          "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
+          "bot": -0.7686,
+          "hold": -0.468,
+          "buys": 138,
+          "sells": 138,
+          "costs_usd": 510.8,
+          "deepest_fall": -0.773,
+          "hold_deepest_fall": -0.5003
+        },
+        {
+          "symbol": "cbBTC/USDC",
+          "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
+          "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
+          "bot": -0.7231,
+          "hold": -0.4479,
+          "buys": 128,
+          "sells": 128,
+          "costs_usd": 515.14,
+          "deepest_fall": -0.7281,
+          "hold_deepest_fall": -0.4786
+        },
+        {
+          "symbol": "WBTC/SOL",
+          "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
+          "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
+          "bot": -0.7589,
+          "hold": -0.4479,
+          "buys": 127,
+          "sells": 127,
+          "costs_usd": 537.3,
+          "deepest_fall": -0.7711,
+          "hold_deepest_fall": -0.4793
+        },
+        {
+          "symbol": "JitoSOL/SOL",
+          "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
+          "candles_sha256": "cd2359568bab7b43d4ed028aef013b94c1c727acc96ec8178fdda6861771adf1",
+          "bot": -0.7981,
+          "hold": -0.4799,
+          "buys": 166,
+          "sells": 166,
+          "costs_usd": 635.3,
+          "deepest_fall": -0.8028,
+          "hold_deepest_fall": -0.5445
+        },
+        {
+          "symbol": "HYPE/SOL",
+          "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
+          "candles_sha256": "567308968e737282e19264d3b17da756221c7e6b55336ff69c8e5ca939131c0a",
+          "bot": -0.9239,
+          "hold": -0.3326,
+          "buys": 265,
+          "sells": 265,
+          "costs_usd": 606.4,
+          "deepest_fall": -0.9266,
+          "hold_deepest_fall": -0.423
+        },
+        {
+          "symbol": "JUP/SOL",
+          "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+          "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
+          "bot": -0.917,
+          "hold": -0.3057,
+          "buys": 279,
+          "sells": 279,
+          "costs_usd": 1067.94,
+          "deepest_fall": -0.9177,
+          "hold_deepest_fall": -0.493
+        },
+        {
+          "symbol": "STONK/SOL",
+          "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
+          "candles_sha256": "cef5f646b7f6a7ba23332a76ceb1b75ccd492b29d98aca9bed4e04c33dd687c5",
+          "bot": -0.996,
+          "hold": -0.8493,
+          "buys": 463,
+          "sells": 463,
+          "costs_usd": 746.38,
+          "deepest_fall": -0.9963,
+          "hold_deepest_fall": -0.9297
+        },
+        {
+          "symbol": "MPLX/USDC",
+          "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
+          "candles_sha256": "101e0ac42458cad68074ee2fc622b3a2fe354ae447982de3352cfe31c0575035",
+          "bot": -0.6208,
+          "hold": 0.1871,
+          "buys": 255,
+          "sells": 255,
+          "costs_usd": 2328.06,
+          "deepest_fall": -0.7252,
+          "hold_deepest_fall": -0.5874
+        },
+        {
+          "symbol": "USX/USDC",
+          "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
+          "candles_sha256": "f36fc4cfc89a49469a7ef31939ad207444a1b6eddfa11456e263bdf322445b79",
+          "bot": -0.126,
+          "hold": 0,
+          "buys": 10,
+          "sells": 9,
+          "costs_usd": 58.47,
+          "deepest_fall": -0.1335,
+          "hold_deepest_fall": -0.0429
+        },
+        {
+          "symbol": "ORCA/USDC",
+          "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
+          "candles_sha256": "0d9338fcdc020be5295907a070fd12df6dda7a01c5419ce20c1d890d1d6ea84f",
+          "bot": -0.9713,
+          "hold": -0.2903,
+          "buys": 319,
+          "sells": 319,
+          "costs_usd": 802.36,
+          "deepest_fall": -0.9713,
+          "hold_deepest_fall": -0.6806
+        },
+        {
+          "symbol": "CARDS/SOL",
+          "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
+          "candles_sha256": "923534a5ad006296f964ebc21487cbafe12948b36e8e0e8c765d80e8c0dbafd7",
+          "bot": -0.9862,
+          "hold": -0.251,
+          "buys": 383,
+          "sells": 383,
+          "costs_usd": 929.37,
+          "deepest_fall": -0.9863,
+          "hold_deepest_fall": -0.6561
+        },
+        {
+          "symbol": "TRUMP/USDC",
+          "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
+          "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
+          "bot": -0.951,
+          "hold": -0.6744,
+          "buys": 272,
+          "sells": 272,
+          "costs_usd": 672.55,
+          "deepest_fall": -0.9514,
+          "hold_deepest_fall": -0.6979
+        },
+        {
+          "symbol": "PSOL/SOL",
+          "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
+          "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
+          "bot": -0.8356,
+          "hold": -0.4679,
+          "buys": 161,
+          "sells": 161,
+          "costs_usd": 664.96,
+          "deepest_fall": -0.839,
+          "hold_deepest_fall": -0.5431
+        },
+        {
+          "symbol": "ORE/SOL",
+          "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
+          "candles_sha256": "eda9b82fccff30f770808cd47fa983cf7aee44e33589e68a30096f3dc9dca6e0",
+          "bot": -0.9933,
+          "hold": -0.0549,
+          "buys": 380,
+          "sells": 380,
+          "costs_usd": 922.29,
+          "deepest_fall": -0.9934,
+          "hold_deepest_fall": -0.6581
+        }
+      ],
+      "events": [
+        {
+          "id": "starts",
+          "name": "Shows up",
+          "pass": true,
+          "why": "6691 trades in 76 days."
+        },
+        {
+          "id": "costs",
+          "name": "Keeps money",
+          "pass": false,
+          "why": "$1,000 became $188, after $786 in costs."
+        },
+        {
+          "id": "holding",
+          "name": "Beats holding",
+          "pass": false,
+          "why": "Beat holding on 0 of 14 tokens: -81.2% against -34.9%."
+        },
+        {
+          "id": "unseen",
+          "name": "Unseen weeks",
+          "pass": false,
+          "why": "On weeks it never saw: -54.2% against -30.1% for holding."
+        },
+        {
+          "id": "falls",
+          "name": "Bad days",
+          "pass": false,
+          "why": "Deepest fall -82.3%; holding's was -55.1%."
+        },
+        {
+          "id": "luck",
+          "name": "Not luck",
+          "pass": false,
+          "why": "Beat 14% of 200 random bots. Needs 90%."
+        }
+      ],
+      "passed": 1,
+      "of": 6,
+      "bot_usd": 187.86798075763855,
+      "hold_usd": 651.2504116122906
     }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "49 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": true,
-     "why": "$1,000 became $1,055, after $30 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 12 of 14 tokens: +5.5% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: +2.4% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -5.2%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": true,
-     "why": "Beat 100% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 6,
-   "of": 6,
-   "bot_usd": 1054.896080608121,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Patient Dipper",
-   "idea": "Buy: after a drop (12% in a day). Sell: take the win (10% up), cut the loss (15% down).",
-   "rules_sha256": "d8c79d4a8b15d86953f29b4ab87781eb36e17bc8185c1ab7357170f720f1b21f",
-   "claimed": {
-    "builder": "Sledgit test entry"
-   },
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": 0.005168888465058918,
-     "hold": -0.4679685276813589,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.6694345554084284,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.13941647823867642,
-     "hold": -0.44787994296010103,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.757272848436383,
-     "deepest_fall": -0.17022321655343509,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.1393503744621717,
-     "hold": -0.4478635856171488,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 4.8035956482844195,
-     "deepest_fall": -0.16819173647358598,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.2050544551508312,
-     "hold": -0.47989982604852677,
-     "buys": 1,
-     "sells": 1,
-     "costs_usd": 6.575933352542426,
-     "deepest_fall": -0.2698652119551933,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": 0.36982895801919446,
-     "hold": -0.3325749284949444,
-     "buys": 3,
-     "sells": 3,
-     "costs_usd": 28.432548120728796,
-     "deepest_fall": -0.07783908074926316,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.15414882460430146,
-     "hold": -0.3056690717941186,
-     "buys": 5,
-     "sells": 4,
-     "costs_usd": 66.30942626329431,
-     "deepest_fall": -0.32446578319930564,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.7628307201192892,
-     "hold": -0.8492659303902359,
-     "buys": 28,
-     "sells": 28,
-     "costs_usd": 168.0473599793018,
-     "deepest_fall": -0.795294641564024,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": 0.4539905662759882,
-     "hold": 0.18708742584315008,
-     "buys": 11,
-     "sells": 10,
-     "costs_usd": 262.55091293953484,
-     "deepest_fall": -0.3503658471398893,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0,
-     "hold": 0.000014055794918643727,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.1604916609917224,
-     "hold": -0.29026531364569075,
-     "buys": 2,
-     "sells": 1,
-     "costs_usd": 16.331982612177292,
-     "deepest_fall": -0.20419741569936412,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.2325452114748101,
-     "hold": -0.2509955480155286,
-     "buys": 16,
-     "sells": 15,
-     "costs_usd": 258.40901968899027,
-     "deepest_fall": -0.6650209008622705,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.21109971103574932,
-     "hold": -0.6743655067754308,
-     "buys": 8,
-     "sells": 7,
-     "costs_usd": 95.7514818588895,
-     "deepest_fall": -0.44937459440497995,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.2060773512102423,
-     "hold": -0.467899030137501,
-     "buys": 1,
-     "sells": 1,
-     "costs_usd": 9.304451690014481,
-     "deepest_fall": -0.26786652735737637,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.12387559024007133,
-     "hold": -0.0549485075054168,
-     "buys": 16,
-     "sells": 15,
-     "costs_usd": 750.1137710355368,
-     "deepest_fall": -0.5411663221643245,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "179 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $892, after $120 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 12 of 14 tokens: -10.8% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: -11.2% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -30.6%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": true,
-     "why": "Beat 98% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 5,
-   "of": 6,
-   "bot_usd": 892.4355739451697,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Dip Buyer",
-   "idea": "Buy after a token drops 8% in a day. Sell at a 6% gain, a 10% loss, or after three days.",
-   "rules_sha256": "ce3720409963488ecfc2bbf8d8c535685ddc2fdb8d3c5552eb80dfd0c9234607",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": 0.006474174564791602,
-     "hold": -0.4679685276813589,
-     "buys": 5,
-     "sells": 4,
-     "costs_usd": 33.0043907552866,
-     "deepest_fall": -0.09103735992670126,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.09097277235918777,
-     "hold": -0.44787994296010103,
-     "buys": 2,
-     "sells": 2,
-     "costs_usd": 15.217513878162512,
-     "deepest_fall": -0.166474767601567,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.05109474382757029,
-     "hold": -0.4478635856171488,
-     "buys": 3,
-     "sells": 3,
-     "costs_usd": 30.035779063629654,
-     "deepest_fall": -0.14926809375440941,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.08927086215974434,
-     "hold": -0.47989982604852677,
-     "buys": 5,
-     "sells": 5,
-     "costs_usd": 38.80350123138211,
-     "deepest_fall": -0.19843704498328152,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": 0.03104354135936327,
-     "hold": -0.3325749284949444,
-     "buys": 6,
-     "sells": 6,
-     "costs_usd": 43.93641445580414,
-     "deepest_fall": -0.1603540215369733,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.10134602555421224,
-     "hold": -0.3056690717941186,
-     "buys": 14,
-     "sells": 13,
-     "costs_usd": 189.76017861505653,
-     "deepest_fall": -0.3439373454868746,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.754665484332096,
-     "hold": -0.8492659303902359,
-     "buys": 62,
-     "sells": 61,
-     "costs_usd": 471.8904429753159,
-     "deepest_fall": -0.8034722799921733,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": -0.270223264037717,
-     "hold": 0.18708742584315008,
-     "buys": 24,
-     "sells": 24,
-     "costs_usd": 215.2352609650295,
-     "deepest_fall": -0.4829298831511205,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0,
-     "hold": 0.000014055794918643727,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.4454728198743668,
-     "hold": -0.29026531364569075,
-     "buys": 12,
-     "sells": 12,
-     "costs_usd": 100.2279519901591,
-     "deepest_fall": -0.4712378674518186,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.30429422731705125,
-     "hold": -0.2509955480155286,
-     "buys": 38,
-     "sells": 37,
-     "costs_usd": 375.5310959526066,
-     "deepest_fall": -0.4326060555207861,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.173051661241299,
-     "hold": -0.6743655067754308,
-     "buys": 16,
-     "sells": 15,
-     "costs_usd": 167.98300381592537,
-     "deepest_fall": -0.37252121244632463,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.10373842100009056,
-     "hold": -0.467899030137501,
-     "buys": 5,
-     "sells": 5,
-     "costs_usd": 55.85480062273052,
-     "deepest_fall": -0.19772600623668257,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.3469304453173151,
-     "hold": -0.0549485075054168,
-     "buys": 38,
-     "sells": 37,
-     "costs_usd": 1639.9972504191078,
-     "deepest_fall": -0.6003897969670312,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "454 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $808, after $241 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 9 of 14 tokens: -19.2% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: -8.0% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -31.9%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": true,
-     "why": "Beat 90% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 5,
-   "of": 6,
-   "bot_usd": 807.6040706359646,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "The Sleeper",
-   "idea": "Wait for a token to rise 60% in a day, then buy.",
-   "rules_sha256": "f73709e3eae8ae2ae3937e145cba8b58605e55257bb841353ba89045940dc317",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": 0,
-     "hold": -0.4679685276813589,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": 0,
-     "hold": -0.44787994296010103,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": 0,
-     "hold": -0.4478635856171488,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": 0,
-     "hold": -0.47989982604852677,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": 0,
-     "hold": -0.3325749284949444,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": 0,
-     "hold": -0.3056690717941186,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.22921256161564396,
-     "hold": -0.8492659303902359,
-     "buys": 1,
-     "sells": 1,
-     "costs_usd": 10.336356292837253,
-     "deepest_fall": -0.3521221501997054,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": -0.40930271857772094,
-     "hold": 0.18708742584315008,
-     "buys": 2,
-     "sells": 2,
-     "costs_usd": 16.54113138973517,
-     "deepest_fall": -0.40930271857772094,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0,
-     "hold": 0.000014055794918643727,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": 0,
-     "hold": -0.29026531364569075,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": 0,
-     "hold": -0.2509955480155286,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": 0,
-     "hold": -0.6743655067754308,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": 0,
-     "hold": -0.467899030137501,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": 0,
-     "hold": -0.0549485075054168,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "6 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $954, after $2 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 12 of 14 tokens: -4.6% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: -1.6% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -5.4%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": false,
-     "why": "Beat 1% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 4,
-   "of": 6,
-   "bot_usd": 954.3917657004739,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Calm Dipper",
-   "idea": "Buy when a token is 6% under its weekly average and has started rising. Sell back above the average, or at a 12% loss.",
-   "rules_sha256": "859c099e808089fe316369fa7f33151bbb6ed784c4560ad60aa1d3e4ddebbcd1",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": -0.08050432411811537,
-     "hold": -0.4679685276813589,
-     "buys": 4,
-     "sells": 4,
-     "costs_usd": 12.330248585150217,
-     "deepest_fall": -0.16014931823966427,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.09943308856258681,
-     "hold": -0.44787994296010103,
-     "buys": 3,
-     "sells": 3,
-     "costs_usd": 9.370532414828352,
-     "deepest_fall": -0.1021519139898911,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.10233430490435014,
-     "hold": -0.4478635856171488,
-     "buys": 3,
-     "sells": 3,
-     "costs_usd": 10.706594717554863,
-     "deepest_fall": -0.10432725539393206,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.12192532646610743,
-     "hold": -0.47989982604852677,
-     "buys": 4,
-     "sells": 4,
-     "costs_usd": 12.510449395159023,
-     "deepest_fall": -0.13136558098720186,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": -0.06297012739352703,
-     "hold": -0.3325749284949444,
-     "buys": 5,
-     "sells": 5,
-     "costs_usd": 15.627963727579228,
-     "deepest_fall": -0.17246143272300962,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.08158641388033794,
-     "hold": -0.3056690717941186,
-     "buys": 7,
-     "sells": 7,
-     "costs_usd": 36.29910997222225,
-     "deepest_fall": -0.13986091404968493,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.45151998444766694,
-     "hold": -0.8492659303902359,
-     "buys": 23,
-     "sells": 23,
-     "costs_usd": 61.26678513085813,
-     "deepest_fall": -0.5670206533125965,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": 0.05167399119975791,
-     "hold": 0.18708742584315008,
-     "buys": 9,
-     "sells": 9,
-     "costs_usd": 41.972505127554435,
-     "deepest_fall": -0.12615509482223775,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0,
-     "hold": 0.000014055794918643727,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.18963888509965832,
-     "hold": -0.29026531364569075,
-     "buys": 6,
-     "sells": 6,
-     "costs_usd": 22.955981284796856,
-     "deepest_fall": -0.2582478734112159,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.1906553459484528,
-     "hold": -0.2509955480155286,
-     "buys": 16,
-     "sells": 15,
-     "costs_usd": 65.8493008418747,
-     "deepest_fall": -0.33947298178126184,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.08522858825439117,
-     "hold": -0.6743655067754308,
-     "buys": 10,
-     "sells": 10,
-     "costs_usd": 44.36946251974536,
-     "deepest_fall": -0.2735127654563786,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.12164381363574583,
-     "hold": -0.467899030137501,
-     "buys": 4,
-     "sells": 4,
-     "costs_usd": 15.493122232220209,
-     "deepest_fall": -0.1306493831940525,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.06628765748887733,
-     "hold": -0.0549485075054168,
-     "buys": 12,
-     "sells": 11,
-     "costs_usd": 131.352203491868,
-     "deepest_fall": -0.3270911545836467,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "210 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $886, after $34 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 11 of 14 tokens: -11.4% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: -6.3% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -20.2%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": false,
-     "why": "Beat 38% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 4,
-   "of": 6,
-   "bot_usd": 885.5675807857101,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Momentum Chaser",
-   "idea": "Buy when the price is up 3% in four hours on double the usual volume. Sell when it turns down 2% or loses 5%.",
-   "rules_sha256": "b71bd5a2e01ee7662913868fe04d9cb1898a7bcf95781b43abccbed8135becf6",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": -0.287755686446894,
-     "hold": -0.4679685276813589,
-     "buys": 7,
-     "sells": 7,
-     "costs_usd": 41.70484126149126,
-     "deepest_fall": -0.287755686446894,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.07054507802449261,
-     "hold": -0.44787994296010103,
-     "buys": 2,
-     "sells": 2,
-     "costs_usd": 14.485603864942743,
-     "deepest_fall": -0.11721751948952364,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.10142767745640713,
-     "hold": -0.4478635856171488,
-     "buys": 3,
-     "sells": 3,
-     "costs_usd": 27.613734833261944,
-     "deepest_fall": -0.12933705261180328,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.14335979378184716,
-     "hold": -0.47989982604852677,
-     "buys": 6,
-     "sells": 6,
-     "costs_usd": 40.84213591983513,
-     "deepest_fall": -0.18237267449812022,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": -0.3369646428869767,
-     "hold": -0.3325749284949444,
-     "buys": 18,
-     "sells": 18,
-     "costs_usd": 102.84783093740187,
-     "deepest_fall": -0.3468325386945136,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.052107739137947306,
-     "hold": -0.3056690717941186,
-     "buys": 19,
-     "sells": 19,
-     "costs_usd": 290.8496964237837,
-     "deepest_fall": -0.30481374555059515,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.5764433308765337,
-     "hold": -0.8492659303902359,
-     "buys": 53,
-     "sells": 53,
-     "costs_usd": 356.00885071979474,
-     "deepest_fall": -0.7130817735867054,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": 0.48411613685032595,
-     "hold": 0.18708742584315008,
-     "buys": 32,
-     "sells": 32,
-     "costs_usd": 1479.7884100976125,
-     "deepest_fall": -0.5582310651488458,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": -0.001732170143980083,
-     "hold": 0.000014055794918643727,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.344962954428324,
-     "deepest_fall": -0.023930341418365586,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.21027723678387777,
-     "hold": -0.29026531364569075,
-     "buys": 17,
-     "sells": 17,
-     "costs_usd": 185.68099325414516,
-     "deepest_fall": -0.23423489671539122,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.5698320142473621,
-     "hold": -0.2509955480155286,
-     "buys": 51,
-     "sells": 51,
-     "costs_usd": 475.53911281931806,
-     "deepest_fall": -0.6963252285989587,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.18544786649508038,
-     "hold": -0.6743655067754308,
-     "buys": 13,
-     "sells": 13,
-     "costs_usd": 130.78042584335495,
-     "deepest_fall": -0.284825931116117,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.05000158238117147,
-     "hold": -0.467899030137501,
-     "buys": 6,
-     "sells": 6,
-     "costs_usd": 60.47993712935182,
-     "deepest_fall": -0.15743836728052052,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.6069813160167437,
-     "hold": -0.0549485075054168,
-     "buys": 39,
-     "sells": 39,
-     "costs_usd": 964.287789951558,
-     "deepest_fall": -0.6729315809198626,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "533 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $807, after $298 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 10 of 14 tokens: -19.3% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: -10.5% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -33.6%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": false,
-     "why": "Beat 89% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 4,
-   "of": 6,
-   "bot_usd": 806.5171430122151,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Trend Rider",
-   "idea": "Hold the token only while its price is above its three-day average.",
-   "rules_sha256": "3976b30dfe25a31d3797768504d385cf68e9441050c40f2217c5f4a1ea2c6715",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": -0.25142121909016546,
-     "hold": -0.4679685276813589,
-     "buys": 9,
-     "sells": 9,
-     "costs_usd": 57.45835028611013,
-     "deepest_fall": -0.2907379967719218,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.23092349326457773,
-     "hold": -0.44787994296010103,
-     "buys": 8,
-     "sells": 8,
-     "costs_usd": 53.310256365339626,
-     "deepest_fall": -0.2736563100293744,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.19886068744922847,
-     "hold": -0.4478635856171488,
-     "buys": 7,
-     "sells": 7,
-     "costs_usd": 60.417600298741036,
-     "deepest_fall": -0.24445778380233263,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.31011307031951274,
-     "hold": -0.47989982604852677,
-     "buys": 12,
-     "sells": 12,
-     "costs_usd": 74.3029864261792,
-     "deepest_fall": -0.3577505822315411,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": -0.3010577719683337,
-     "hold": -0.3325749284949444,
-     "buys": 14,
-     "sells": 14,
-     "costs_usd": 87.00217446343373,
-     "deepest_fall": -0.36027471719384985,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.4963957924513268,
-     "hold": -0.3056690717941186,
-     "buys": 20,
-     "sells": 20,
-     "costs_usd": 235.73698317861388,
-     "deepest_fall": -0.5899553853000359,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.5710101841636869,
-     "hold": -0.8492659303902359,
-     "buys": 25,
-     "sells": 25,
-     "costs_usd": 154.92212588122993,
-     "deepest_fall": -0.7962873795029477,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": -0.05179494824814601,
-     "hold": 0.18708742584315008,
-     "buys": 18,
-     "sells": 18,
-     "costs_usd": 360.3473777243174,
-     "deepest_fall": -0.6288970602927204,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0,
-     "hold": 0.000014055794918643727,
-     "buys": 0,
-     "sells": 0,
-     "costs_usd": 0,
-     "deepest_fall": 0,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.21057237056701705,
-     "hold": -0.29026531364569075,
-     "buys": 17,
-     "sells": 17,
-     "costs_usd": 262.40645614970606,
-     "deepest_fall": -0.5808509477448824,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.5888639539116759,
-     "hold": -0.2509955480155286,
-     "buys": 26,
-     "sells": 26,
-     "costs_usd": 210.0686271719437,
-     "deepest_fall": -0.648140843267794,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.5597319914788773,
-     "hold": -0.6743655067754308,
-     "buys": 16,
-     "sells": 16,
-     "costs_usd": 125.77835566561681,
-     "deepest_fall": -0.5649748809007448,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.33597720408268383,
-     "hold": -0.467899030137501,
-     "buys": 12,
-     "sells": 12,
-     "costs_usd": 99.70973345326703,
-     "deepest_fall": -0.3739540051618675,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.6718434918107377,
-     "hold": -0.0549485075054168,
-     "buys": 26,
-     "sells": 26,
-     "costs_usd": 656.1554186154154,
-     "deepest_fall": -0.7853420185939569,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "420 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $659, after $174 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": true,
-     "why": "Beat holding on 9 of 14 tokens: -34.1% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": true,
-     "why": "On weeks it never saw: -19.7% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": true,
-     "why": "Deepest fall -46.4%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": false,
-     "why": "Beat 1% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 4,
-   "of": 6,
-   "bot_usd": 658.6738443710021,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "The Holder",
-   "idea": "Buy at the start and never sell. The bar every other card has to clear.",
-   "rules_sha256": "e3663d70cbe06807b5ccab863108b8f8248d339d0c835850c3b4d5d63fa083f4",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": -0.4679685276813589,
-     "hold": -0.4679685276813589,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.6694345554084284,
-     "deepest_fall": -0.5003442134916019,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.44787994296010103,
-     "hold": -0.44787994296010103,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.757272848436383,
-     "deepest_fall": -0.4785578339410719,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.4478635856171488,
-     "hold": -0.4478635856171488,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 4.8035956482844195,
-     "deepest_fall": -0.47928860357877434,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.47989982604852677,
-     "hold": -0.47989982604852677,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.7226086171077593,
-     "deepest_fall": -0.5445452833863542,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": -0.3325749284949444,
-     "hold": -0.3325749284949444,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.885117893277795,
-     "deepest_fall": -0.42300316528580517,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.3056690717941186,
-     "hold": -0.3056690717941186,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 8.23870143068936,
-     "deepest_fall": -0.49303302280389283,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.8492659303902359,
-     "hold": -0.8492659303902359,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 6.130909591854626,
-     "deepest_fall": -0.9296832178121172,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": 0.18708742584315008,
-     "hold": 0.18708742584315008,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 5.956008678841481,
-     "deepest_fall": -0.5874194711174595,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": 0.000014055794918643727,
-     "hold": 0.000014055794918643727,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 3.344962954428324,
-     "deepest_fall": -0.04289380224840311,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.29026531364569075,
-     "hold": -0.29026531364569075,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 6.457659233851867,
-     "deepest_fall": -0.6805557521502824,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.2509955480155286,
-     "hold": -0.2509955480155286,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 5.963656678155775,
-     "deepest_fall": -0.6561012239498433,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.6743655067754308,
-     "hold": -0.6743655067754308,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 6.576806555571055,
-     "deepest_fall": -0.6979493950435671,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.467899030137501,
-     "hold": -0.467899030137501,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 5.389754643890711,
-     "deepest_fall": -0.5430628723864801,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.0549485075054168,
-     "hold": -0.0549485075054168,
-     "buys": 1,
-     "sells": 0,
-     "costs_usd": 18.733413049292782,
-     "deepest_fall": -0.6580657855081867,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "14 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $651, after $6 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": false,
-     "why": "Beat holding on 0 of 14 tokens: -34.9% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": false,
-     "why": "On weeks it never saw: -30.1% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": false,
-     "why": "Deepest fall -55.1%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": false,
-     "why": "Beat 0% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 1,
-   "of": 6,
-   "bot_usd": 651.2504116122906,
-   "hold_usd": 651.2504116122906
-  },
-  {
-   "schema": "sledgit.trials/1",
-   "name": "Nervous Scalper",
-   "idea": "Buy any small rise and sell at a 1% gain or a 1% loss.",
-   "rules_sha256": "c4af211aa2ae34fdab3af9099857e92e8f2728810dcc04f1413df7b256d7b8f0",
-   "claimed": {},
-   "window": {
-    "from": "2026-09-20T07:00:00.000Z",
-    "to": "2026-12-04T23:00:00.000Z",
-    "hours": 1816,
-    "unseen_from": "2026-11-09T17:00:00.000Z"
-   },
-   "tokens": [
-    {
-     "symbol": "WETH/SOL",
-     "pool": "HktfL7iwGKT5QHjywQkcDnZXScoh811k7akrMZJkCcEF",
-     "candles_sha256": "006e8f059262e943df1d25cbf78d92ecba01bdeaa22dcee333d2bbcd2b713d00",
-     "bot": -0.7685547300504574,
-     "hold": -0.4679685276813589,
-     "buys": 138,
-     "sells": 138,
-     "costs_usd": 510.7989940675161,
-     "deepest_fall": -0.7730380612845814,
-     "hold_deepest_fall": -0.5003442134916019
-    },
-    {
-     "symbol": "cbBTC/USDC",
-     "pool": "HxA6SKW5qA4o12fjVgTpXdq2YnZ5Zv1s7SB4FFomsyLM",
-     "candles_sha256": "2453cd2fc7a7706ffc20db2658502a4feee63cdfe0f204a798b51037d82cfb2f",
-     "bot": -0.7230935282943824,
-     "hold": -0.44787994296010103,
-     "buys": 128,
-     "sells": 128,
-     "costs_usd": 515.1446432381666,
-     "deepest_fall": -0.7280806380390488,
-     "hold_deepest_fall": -0.4785578339410719
-    },
-    {
-     "symbol": "WBTC/SOL",
-     "pool": "B5EwJVDuAauzUEEdwvbuXzbFFgEYnUqqS37TUM1c4PQA",
-     "candles_sha256": "48490bfd09201735e9d065dddcec245caf22fdf537546abc2f40151b4e51687c",
-     "bot": -0.7589469082950173,
-     "hold": -0.4478635856171488,
-     "buys": 127,
-     "sells": 127,
-     "costs_usd": 537.3042578836956,
-     "deepest_fall": -0.7711370368756224,
-     "hold_deepest_fall": -0.47928860357877434
-    },
-    {
-     "symbol": "JitoSOL/SOL",
-     "pool": "Hp53XEtt4S8SvPCXarsLSdGfZBuUr5mMmZmX2DRNXQKp",
-     "candles_sha256": "6157a0b7ab5bc091f5b4139819ba40ecaf33de827a7ecc5253e5da1f7fc70928",
-     "bot": -0.798140894147333,
-     "hold": -0.47989982604852677,
-     "buys": 166,
-     "sells": 166,
-     "costs_usd": 635.2969988537536,
-     "deepest_fall": -0.8028149239216014,
-     "hold_deepest_fall": -0.5445452833863542
-    },
-    {
-     "symbol": "HYPE/SOL",
-     "pool": "31KrYUDzgEQhEgr1JSNVfHAknWACcF97CtUaU8enKQsy",
-     "candles_sha256": "0bd03f2ac9787b2340e97f65df9409e63bee4098b9e55369c529237cb0594c3f",
-     "bot": -0.9239469272789076,
-     "hold": -0.3325749284949444,
-     "buys": 265,
-     "sells": 265,
-     "costs_usd": 606.3980967821597,
-     "deepest_fall": -0.9266152616872422,
-     "hold_deepest_fall": -0.42300316528580517
-    },
-    {
-     "symbol": "JUP/SOL",
-     "pool": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
-     "candles_sha256": "12634594d5f9e27a73253f56c9253798e465c2a64c49898bb1b8cd2d1972cef7",
-     "bot": -0.916968634118158,
-     "hold": -0.3056690717941186,
-     "buys": 279,
-     "sells": 279,
-     "costs_usd": 1067.9392380000054,
-     "deepest_fall": -0.9177123918885285,
-     "hold_deepest_fall": -0.49303302280389283
-    },
-    {
-     "symbol": "STONK/SOL",
-     "pool": "AfrddTGYwCVEQB1gxCAhR8i48o6qtxYqksdVkeLudEhg",
-     "candles_sha256": "c974a7e74010e905fa391627537629e852ca620639fb2f95bec62283407b1d23",
-     "bot": -0.9960539806429664,
-     "hold": -0.8492659303902359,
-     "buys": 463,
-     "sells": 463,
-     "costs_usd": 745.937667598585,
-     "deepest_fall": -0.9963363614294829,
-     "hold_deepest_fall": -0.9296832178121172
-    },
-    {
-     "symbol": "MPLX/USDC",
-     "pool": "78QBVQz3EnpuzmY42LRcCkn7gSyuFEMmQn1m5bY1yHgw",
-     "candles_sha256": "3d3966971f8577cc984c601156727e18a77aff2a9951592c7705ab0a131a2f43",
-     "bot": -0.6207986111883341,
-     "hold": 0.18708742584315008,
-     "buys": 255,
-     "sells": 255,
-     "costs_usd": 2328.0559259229312,
-     "deepest_fall": -0.7252162861491179,
-     "hold_deepest_fall": -0.5874194711174595
-    },
-    {
-     "symbol": "USX/USDC",
-     "pool": "2e3WeM4WwdEqwTtRnWN3gJSbhNg1P6Aj2y7kEdfrYbix",
-     "candles_sha256": "d2da2fddf43df72c8231e502a442784bd9ca22ca359629b08fb8eb7b334c2b9c",
-     "bot": -0.12601106184832378,
-     "hold": 0.000014055794918643727,
-     "buys": 10,
-     "sells": 9,
-     "costs_usd": 58.46931430585456,
-     "deepest_fall": -0.13351258949865652,
-     "hold_deepest_fall": -0.04289380224840311
-    },
-    {
-     "symbol": "ORCA/USDC",
-     "pool": "2p7nYbtPBgtmY69NsE8DAW6szpRJn7tQvDnqvoEWQvjY",
-     "candles_sha256": "efa69253ed594743027ed354a1ffe2e2f5aca755a2c07953c955c84ea79b73cf",
-     "bot": -0.9713157880746364,
-     "hold": -0.29026531364569075,
-     "buys": 319,
-     "sells": 319,
-     "costs_usd": 802.356818649818,
-     "deepest_fall": -0.9713157880746364,
-     "hold_deepest_fall": -0.6805557521502824
-    },
-    {
-     "symbol": "CARDS/SOL",
-     "pool": "HNXTRVNoi63PZvBnVmZCUBouyF76zQbXHYtUpZcxKinc",
-     "candles_sha256": "368ae1305f01d0764b65d0807c334f74990c133878f9b123e9e1fe74ac7857ae",
-     "bot": -0.9860543638707319,
-     "hold": -0.2509955480155286,
-     "buys": 383,
-     "sells": 383,
-     "costs_usd": 930.319485366384,
-     "deepest_fall": -0.9861603807616481,
-     "hold_deepest_fall": -0.6561012239498433
-    },
-    {
-     "symbol": "TRUMP/USDC",
-     "pool": "5WrgXzWiz93g4L5XBmr3ggMybW5gfL7drNAKoQMgpDHc",
-     "candles_sha256": "825d927fa7b07066b022fbd4b58d06059135af567bfcde94c68889f4944331d6",
-     "bot": -0.9509738855821052,
-     "hold": -0.6743655067754308,
-     "buys": 272,
-     "sells": 272,
-     "costs_usd": 672.550099113695,
-     "deepest_fall": -0.9514008017212825,
-     "hold_deepest_fall": -0.6979493950435671
-    },
-    {
-     "symbol": "PSOL/SOL",
-     "pool": "3XLkRVg69AgwKAbnSjJpm3PB4QgVeXFEjiXfw5shWMBT",
-     "candles_sha256": "710ab1dc13b6ce4a868be5aa468f4626805e957a920e49e53a849009c27aa4a4",
-     "bot": -0.8356473391391913,
-     "hold": -0.467899030137501,
-     "buys": 161,
-     "sells": 161,
-     "costs_usd": 664.964018056854,
-     "deepest_fall": -0.8390244823952708,
-     "hold_deepest_fall": -0.5430628723864801
-    },
-    {
-     "symbol": "ORE/SOL",
-     "pool": "27ExzqiGapKFd6NhffapRfdSkuykTVUqY5qeuNnrzBNm",
-     "candles_sha256": "87710c53437b8c57ca845e3e6bd1b672fc8b659d6aba072f12a674be15f11d6a",
-     "bot": -0.993619285066971,
-     "hold": -0.0549485075054168,
-     "buys": 382,
-     "sells": 382,
-     "costs_usd": 920.5420533853093,
-     "deepest_fall": -0.9937436163209679,
-     "hold_deepest_fall": -0.6580657855081867
-    }
-   ],
-   "events": [
-    {
-     "id": "starts",
-     "name": "Shows up",
-     "pass": true,
-     "why": "6695 trades in 76 days."
-    },
-    {
-     "id": "costs",
-     "name": "Keeps money",
-     "pass": false,
-     "why": "$1,000 became $188, after $785 in costs."
-    },
-    {
-     "id": "holding",
-     "name": "Beats holding",
-     "pass": false,
-     "why": "Beat holding on 0 of 14 tokens: -81.2% against -34.9%."
-    },
-    {
-     "id": "unseen",
-     "name": "Unseen weeks",
-     "pass": false,
-     "why": "On weeks it never saw: -54.2% against -30.1% for holding."
-    },
-    {
-     "id": "falls",
-     "name": "Bad days",
-     "pass": false,
-     "why": "Deepest fall -82.3%; holding's was -55.1%."
-    },
-    {
-     "id": "luck",
-     "name": "Not luck",
-     "pass": false,
-     "why": "Beat 14% of 200 random bots. Needs 90%."
-    }
-   ],
-   "passed": 1,
-   "of": 6,
-   "bot_usd": 187.8481473144632,
-   "hold_usd": 651.2504116122906
-  }
- ]
+  ]
 }
