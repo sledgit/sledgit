@@ -8,7 +8,9 @@ import * as V from "./vault.js";
 export function loadSolanaKey(path: string): Keypair {
   const mode = statSync(path).mode & 0o777;
   if (mode & 0o077) throw new Error(`${path} is readable by others (mode ${mode.toString(8)}); chmod 600 it`);
-  const arr = JSON.parse(readFileSync(path, "utf8")) as unknown;
+  // A parse error can quote the file: never let it out.
+  let arr: unknown;
+  try { arr = JSON.parse(readFileSync(path, "utf8")); } catch { throw new Error(`${path} is not a Solana keypair file`); }
   if (!Array.isArray(arr) || arr.length !== 64 || !arr.every((x) => Number.isInteger(x) && x >= 0 && x < 256)) throw new Error(`${path} is not a Solana keypair file`);
   return Keypair.fromSecretKey(Uint8Array.from(arr as number[]));
 }
