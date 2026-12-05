@@ -1,6 +1,6 @@
 // A card is one trading bot: an idea in plain words and the fixed rules it runs. The rules are the whole bot as far as
 // the trials go, so anyone can re-run them. Who built it, and which engine or model wrote the rules, is only a claim.
-import { createHash } from "node:crypto";
+import { sha256Hex } from "./sha256.js";
 
 export const CARD_SCHEMA = "sledgit.card/1";
 /** change: % price move over `hours`. vs_average: % above (+) or below (-) the `hours` average. volume_surge: the
@@ -51,5 +51,5 @@ export function parseCard(json: unknown): Card {
 }
 
 /** The rules' fingerprint: two cards with the same rules are the same bot, whatever they are called. */
-export const rulesHash = (r: Rules): string => createHash("sha256").update(JSON.stringify([r.buy_when, r.sell_when, r.stake].map((x) =>
-  Array.isArray(x) ? x.map((c) => [c.signal, c.hours ?? null, c.op, c.value]) : x))).digest("hex");
+export const rulesHash = (r: Rules): string => sha256Hex(JSON.stringify([r.buy_when, r.sell_when, r.stake].map((x) =>
+  Array.isArray(x) ? x.map((c) => [c.signal, c.hours ?? null, c.op, c.value]) : x)));

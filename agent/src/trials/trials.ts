@@ -1,6 +1,6 @@
 // The trials: every card runs the same events on the same tokens and hours. An event is passed or failed, and a
 // failure says why in a sentence. Results are a replay of past prices, not a forecast.
-import { createHash } from "node:crypto";
+import { sha256Hex } from "./sha256.js";
 import { type Card, rulesHash } from "./card.js";
 import { type Candle, type Run, deepestFall, holdBot, POOL_FEE, randomBot, ruleBot, simulate, START_USD, total, WARMUP } from "./backtest.js";
 
@@ -24,7 +24,7 @@ const mean = (xs: number[]) => xs.reduce((a, b) => a + b, 0) / xs.length;
 const pct = (x: number) => `${x >= 0 ? "+" : "-"}${Math.abs(x * 100).toFixed(1)}%`;
 const usd = (x: number) => `$${Math.round(x).toLocaleString("en-US")}`;
 const iso = (t: number) => new Date(t * 1000).toISOString();
-const sha = (c: Candle[]) => createHash("sha256").update(JSON.stringify(c)).digest("hex");
+const sha = (c: Candle[]) => sha256Hex(JSON.stringify(c));
 
 /** Fields cut to the stretch of time they all cover, so every token is replayed over the same days. A pool with
  * missing hours simply has fewer candles in that stretch. */

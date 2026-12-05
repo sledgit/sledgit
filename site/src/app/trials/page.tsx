@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AgentCard } from "@/components/agent-card";
+import { BotMaker } from "@/components/bot-maker";
 import { PageHead } from "@/components/ui";
 import data from "@/data/trials-board.json";
 import liveData from "@/data/trials-live.json";
@@ -49,7 +50,9 @@ export default function Trials() {
   return (
     <>
       <PageHead eyebrow="Bot trials" title="Build a bot. We try to break it."
-        lede="Every bot faces the same six trials on real Solana token prices. Tap a card to see why it passed or failed." />
+        lede="Pick when it buys and when it sells. We run it through six trials on real Solana token prices, before you risk real money." />
+      <BotMaker rivals={rs.map((r) => ({ passed: r.passed, edge: r.bot_usd - r.hold_usd }))} />
+      <h2 style={{ margin: "0 0 16px" }}>The board</h2>
       <div className="tc-grid">
         {rs.map((r, i) => {
           const l = live.get(r.rules_sha256);

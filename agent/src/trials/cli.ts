@@ -10,7 +10,7 @@ import { type Candle, parseCandles } from "./backtest.js";
 import { parseCard, rulesHash, type Card } from "./card.js";
 import { board, runTrials, type Field, type TrialResult } from "./trials.js";
 
-export const TRIALS_USAGE = `sledgit trials --cards <card.json or folder> --allow <allowed-pools.json> [--hours 2000] [--cache <folder>] [--out <file>]
+export const TRIALS_USAGE = `sledgit trials --cards <card.json or folder> --allow <allowed-pools.json> [--hours 2000] [--cache <folder>] [--out <file>] [--field-out <file>]
   Runs each card's rules over the last hours of CoinGecko candles for every allowed pool and prints the board.
   Every card on one day runs over the same hours, ending at the last 00:00 UTC. With --cache, a candle is fetched
   once and a card's result for the day is worked out once. Needs COINGECKO_API_KEY unless the cache has the candles.
@@ -80,7 +80,7 @@ export function printBoard(rs: TrialResult[], log: (s: string) => void): void {
 }
 
 /** The trial code's own fingerprint: a saved result is only reused by the code that produced it. */
-const ENGINE_SHA256 = createHash("sha256").update(["backtest.ts", "trials.ts", "card.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n")).join("\n")).digest("hex");
+const ENGINE_SHA256 = createHash("sha256").update(["backtest.ts", "trials.ts", "card.ts", "sha256.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n")).join("\n")).digest("hex");
 const DAY = 86_400;
 export interface CacheStats { candle_calls: number; pools: number; results_reused: number; results_run: number }
 
@@ -98,7 +98,7 @@ export function cachedTrials(card: Card, fields: Field[], dir: string | undefine
 
 export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log?: (s: string) => void; now?: () => number; cg?: Pick<CoinGecko, "ohlcv"> } = {}): Promise<number> {
   const log = deps.log ?? console.log;
-  const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string" }, allow: { type: "string" }, hours: { type: "string", default: "2000" }, cache: { type: "string" }, out: { type: "string" }, help: { type: "boolean" } } });
+  const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string" }, allow: { type: "string" }, hours: { type: "string", default: "2000" }, cache: { type: "string" }, out: { type: "string" }, "field-out": { type: "string" }, help: { type: "boolean" } } });
   if (v.help || !v.cards || !v.allow) { log(TRIALS_USAGE); return v.help ? 0 : 2; }
   const hours = Number(v.hours);
   if (!Number.isInteger(hours) || hours < 500 || hours > 4000) throw new Error("--hours must be a whole number from 500 to 4000");
@@ -116,6 +116,8 @@ export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log
     fields.push({ pool: p.pool, symbol: `${p.base_symbol}/${p.quote_symbol}`, money: p.money, depth_usd: Math.round(p.reserve_usd / 2), candles });
     stats.pools++;
   }
+  // The day's field as one file: the same candles, so a browser replays a card to the same result.
+  if (v["field-out"]) writeFileSync(v["field-out"], JSON.stringify({ schema: "sledgit.trials-field/1", field_until: new Date(until * 1000).toISOString(), attribution: ATTRIBUTION, fields }));
   const results = board(loadCards(v.cards).map((c) => cachedTrials(c, fields, results_dir, stats)));
   printBoard(results, log);
   log(`Field: ${fields.length} tokens to ${new Date(until * 1000).toISOString().slice(0, 10)} 00:00 UTC. CoinGecko calls: ${stats.candle_calls}. Results reused: ${stats.results_reused}, worked out: ${stats.results_run}.`);
