@@ -1,9 +1,12 @@
 // Visitor events, for the daily check of what people do on the site and what goes wrong.
-// Off unless NEXT_PUBLIC_LOG_URL is set at build time: then each event is one small POST to that address.
+// Off unless the site is built with a trials server (NEXT_PUBLIC_API_URL) or NEXT_PUBLIC_LOG_URL: then each event is
+// one small POST to it.
 // What is sent: the event name, the page path, a few fields of the event, and the UTC day. No cookie, no visitor id,
 // no wallet address, no time finer than the day. The receiving server must not keep the sender's IP address.
-export const LOG_URL = process.env.NEXT_PUBLIC_LOG_URL ?? "";
-export type LogName = "view" | "maker_run" | "maker_save" | "maker_error" | "page_error" | "wallet_connect" | "wallet_error" | "action_done" | "action_failed";
+import { API_URL } from "./api";
+
+export const LOG_URL = process.env.NEXT_PUBLIC_LOG_URL ?? (API_URL ? `${API_URL}/log` : "");
+export type LogName = "view" | "maker_run" | "maker_save" | "maker_enter" | "maker_error" | "page_error" | "wallet_connect" | "wallet_error" | "action_done" | "action_failed";
 type Field = string | number | boolean;
 
 const MAX_TEXT = 120;
