@@ -1,0 +1,35 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "Calm Dipper",
+ "idea": "Buy when a token is 6% under its weekly average and has started rising. Sell back above the average, or at a 12% loss.",
+ "rules": {
+  "buy_when": [
+   {
+    "signal": "vs_average",
+    "hours": 168,
+    "op": "below",
+    "value": -6
+   },
+   {
+    "signal": "change",
+    "hours": 6,
+    "op": "above",
+    "value": 0
+   }
+  ],
+  "sell_when": [
+   {
+    "signal": "vs_average",
+    "hours": 168,
+    "op": "above",
+    "value": 2
+   },
+   {
+    "signal": "gain",
+    "op": "below",
+    "value": -12
+   }
+  ],
+  "stake": 0.5
+ }
+}

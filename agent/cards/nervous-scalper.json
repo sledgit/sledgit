@@ -1,0 +1,28 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "Nervous Scalper",
+ "idea": "Buy any small rise and sell at a 1% gain or a 1% loss.",
+ "rules": {
+  "buy_when": [
+   {
+    "signal": "change",
+    "hours": 1,
+    "op": "above",
+    "value": 0.5
+   }
+  ],
+  "sell_when": [
+   {
+    "signal": "gain",
+    "op": "above",
+    "value": 1
+   },
+   {
+    "signal": "gain",
+    "op": "below",
+    "value": -1
+   }
+  ],
+  "stake": 1
+ }
+}

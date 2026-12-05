@@ -1,0 +1,33 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "Dip Buyer",
+ "idea": "Buy after a token drops 8% in a day. Sell at a 6% gain, a 10% loss, or after three days.",
+ "rules": {
+  "buy_when": [
+   {
+    "signal": "change",
+    "hours": 24,
+    "op": "below",
+    "value": -8
+   }
+  ],
+  "sell_when": [
+   {
+    "signal": "gain",
+    "op": "above",
+    "value": 6
+   },
+   {
+    "signal": "gain",
+    "op": "below",
+    "value": -10
+   },
+   {
+    "signal": "held",
+    "op": "above",
+    "value": 72
+   }
+  ],
+  "stake": 1
+ }
+}

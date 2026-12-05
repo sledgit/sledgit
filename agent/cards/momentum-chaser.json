@@ -1,0 +1,35 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "Momentum Chaser",
+ "idea": "Buy when the price is up 3% in four hours on double the usual volume. Sell when it turns down 2% or loses 5%.",
+ "rules": {
+  "buy_when": [
+   {
+    "signal": "change",
+    "hours": 4,
+    "op": "above",
+    "value": 3
+   },
+   {
+    "signal": "volume_surge",
+    "hours": 24,
+    "op": "above",
+    "value": 2
+   }
+  ],
+  "sell_when": [
+   {
+    "signal": "change",
+    "hours": 2,
+    "op": "below",
+    "value": -2
+   },
+   {
+    "signal": "gain",
+    "op": "below",
+    "value": -5
+   }
+  ],
+  "stake": 1
+ }
+}

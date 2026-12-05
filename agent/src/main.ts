@@ -11,6 +11,7 @@ import { nearUsdt, type RefPrice } from "./price.js";
 import { tick, loadPrompt, attestationsDir } from "./arena.js";
 import { solanaArena, solanaCollect } from "./solana/arena.js";
 import { solanaPaper } from "./solana/paper.js";
+import { trials } from "./trials/cli.js";
 import { reportCard } from "./coingecko/report.js";
 import { allowedPools } from "./coingecko/allowlist.js";
 import { fetchConfirmation } from "./coingecko/confirm.js";
@@ -170,6 +171,7 @@ export async function main(argv: string[], deps: MainDeps = {}): Promise<number>
   if (argv[0] === "solana-arena") return solanaArena(argv.slice(1), { env, log, warn, defaultModel });
   if (argv[0] === "solana-paper") return solanaPaper(argv.slice(1), { env, log, warn, defaultModel });
   if (argv[0] === "solana-collect") return solanaCollect(argv.slice(1), { env, log, warn });
+  if (argv[0] === "trials") return trials(argv.slice(1), env, { log });
   if (argv[0] === "report-card") return reportCard(argv.slice(1), { log });
   if (argv[0] === "allowed-pools") return allowedPools(argv.slice(1), env, { log });
   if (argv[0] === "confirm-trade") {

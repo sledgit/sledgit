@@ -1,0 +1,28 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "The Sleeper",
+ "idea": "Wait for a token to rise 60% in a day, then buy.",
+ "rules": {
+  "buy_when": [
+   {
+    "signal": "change",
+    "hours": 24,
+    "op": "above",
+    "value": 60
+   }
+  ],
+  "sell_when": [
+   {
+    "signal": "gain",
+    "op": "above",
+    "value": 20
+   },
+   {
+    "signal": "gain",
+    "op": "below",
+    "value": -20
+   }
+  ],
+  "stake": 1
+ }
+}

@@ -1,0 +1,156 @@
+import assert from "node:assert/strict";
+import { mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { test } from "node:test";
+import { ALLOW_SCHEMA, DEFAULT_RULES, USDC, WSOL, type AllowList } from "../src/coingecko/allowlist.js";
+import { CoinGecko } from "../src/coingecko/client.js";
+import { type Candle, deepestFall, holdBot, parseCandles, randomBot, ruleBot, simulate, START_USD, total, WARMUP } from "../src/trials/backtest.js";
+import { CARD_SCHEMA, parseCard, rulesHash, type Card } from "../src/trials/card.js";
+import { candlesFor, fieldPools } from "../src/trials/cli.js";
+import { align, board, MIN_HOURS, runTrials, type Field } from "../src/trials/trials.js";
+
+const T0 = 1_780_000_000 - (1_780_000_000 % 3600);
+/** Candles from closes: each opens at the last close. */
+const candles = (closes: number[], volume: (i: number) => number = () => 1000): Candle[] =>
+  closes.map((c, i) => { const o = i ? closes[i - 1] : c; return [T0 + i * 3600, o, Math.max(o, c), Math.min(o, c), c, volume(i)]; });
+const FREE = { start_usd: START_USD, fee: 0, depth_usd: Infinity }, REAL = { start_usd: START_USD, fee: 0.003, depth_usd: 500_000 };
+const card = (rules: Card["rules"], name = "Test", extra: Partial<Card> = {}): Card => ({ schema: CARD_SCHEMA, name, idea: "an idea", rules, ...extra });
+const wave = (n: number, period: number, amp: number, drift = 0) => Array.from({ length: n }, (_, i) => 100 * (1 + amp * Math.sin((2 * Math.PI * i) / period)) * (1 + drift) ** i);
+const field = (symbol: string, closes: number[], pool = symbol): Field => ({ pool, symbol, money: "USDC", depth_usd: 500_000, candles: candles(closes) });
+
+test("a card is parsed strictly: unknown signals, missing hours and position signals on the buy side are refused", () => {
+  const ok = { schema: CARD_SCHEMA, name: " Dip ", idea: "buy dips", engine: "some engine", rules: { stake: 1, buy_when: [{ signal: "change", hours: 24, op: "below", value: -8 }], sell_when: [{ signal: "gain", op: "above", value: 5 }] } };
+  const c = parseCard(ok);
+  assert.equal(c.name, "Dip");
+  assert.equal(c.engine, "some engine");
+  const bad = (patch: (o: typeof ok) => unknown, re: RegExp) => assert.throws(() => parseCard(patch(structuredClone(ok))), re);
+  bad((o) => ({ ...o, schema: "x" }), /schema/);
+  bad((o) => ({ ...o, idea: "" }), /name and an idea/);
+  bad((o) => { o.rules.stake = 2; return o; }, /stake/);
+  bad((o) => { (o.rules.buy_when[0] as { signal: string }).signal = "moon"; return o; }, /signal must be/);
+  bad((o) => { (o.rules.buy_when[0] as { hours?: number }).hours = 500; return o; }, /hours/);
+  bad((o) => { delete (o.rules.buy_when[0] as { hours?: number }).hours; return o; }, /hours/);
+  bad((o) => { o.rules.buy_when = [{ signal: "gain", op: "above", value: 1 }] as never; return o; }, /only makes sense for selling/);
+  bad((o) => { o.rules.sell_when = Array(5).fill(o.rules.sell_when[0]); return o; }, /at most 4/);
+  bad((o) => { (o.rules.sell_when[0] as { value: unknown }).value = "5"; return o; }, /value must be a number/);
+});
+
+test("the same rules under another name are the same bot", () => {
+  const r = { stake: 1, buy_when: [{ signal: "change" as const, hours: 4, op: "above" as const, value: 3 }], sell_when: [] };
+  assert.equal(rulesHash(r), rulesHash(structuredClone(r)));
+  assert.notEqual(rulesHash(r), rulesHash({ ...r, stake: 0.5 }));
+  const fields = [field("A", wave(MIN_HOURS + 100, 48, 0.1)), field("B", wave(MIN_HOURS + 100, 30, 0.2))];
+  const b = board([runTrials(card(r, "One"), fields), runTrials(card(r, "Two"), fields)]);
+  assert.equal(b.length, 1);
+});
+
+test("CoinGecko's candles come back oldest first, without bad or repeated rows", () => {
+  const json = { data: { attributes: { ohlcv_list: [[T0 + 7200, 3, 3, 3, 3, 9], [T0 + 3600, 2, 2, 2, 2, 9], [T0 + 3600, 2, 2, 2, 2, 9], [T0, 1, 1, 1, "1", 9], [T0 - 3600, 0, 1, 1, 1, 9], "x"] } } };
+  assert.deepEqual(parseCandles(json).map((c) => c[0]), [T0 + 3600, T0 + 7200]);
+  assert.deepEqual(parseCandles({}), []);
+});
+
+test("a decision at one hour's close is filled at the next hour's open, never at a price already gone", () => {
+  // Flat at 100, one jump to 200 at hour 300, flat after. A bot that buys on the jump pays 200, not 100.
+  const closes = Array.from({ length: 400 }, (_, i) => (i < 300 ? 100 : 200));
+  const cs = candles(closes);
+  const r = simulate(ruleBot({ stake: 1, buy_when: [{ signal: "change", hours: 1, op: "above", value: 50 }], sell_when: [] }, cs), 1, cs, FREE);
+  assert.equal(r.buys, 1);
+  assert.ok(Math.abs(r.equity[r.equity.length - 1] - START_USD) < 1e-9, "bought after the jump, so no gain");
+});
+
+test("holding tracks the price, less the cost of one buy", () => {
+  const cs = candles(wave(600, 50, 0.1, 0.0005));
+  const free = simulate(holdBot, 1, cs, FREE), real = simulate(holdBot, 1, cs, REAL);
+  // Bought at the open of the second scored hour, which is the close of the first.
+  assert.ok(Math.abs(total(free) - (cs[cs.length - 1][4] / cs[WARMUP][4] - 1)) < 1e-9);
+  assert.equal(real.buys, 1);
+  assert.ok(Math.abs(real.costs_usd - (START_USD * (0.003 + START_USD / 500_000))) < 1e-9);
+  assert.ok(total(real) < total(free));
+  assert.ok(deepestFall(free) < 0);
+});
+
+test("gain and held are measured from the buy; a stop sells everything", () => {
+  const closes = Array.from({ length: 300 }, (_, i) => (i < 200 ? 100 : i < 210 ? 100 : 80));
+  const cs = candles(closes);
+  const rules = { stake: 0.5, buy_when: [], sell_when: [{ signal: "gain" as const, op: "below" as const, value: -10 }] };
+  const r = simulate(ruleBot(rules, cs), rules.stake, cs, FREE);
+  // Buys with half at the start, sells at 80 after the fall, then buys again with half of what is left.
+  assert.ok(r.sells >= 1 && r.buys >= 2);
+  const held = simulate(ruleBot({ stake: 1, buy_when: [], sell_when: [{ signal: "held", op: "above", value: 10 }] }, cs), 1, cs, FREE);
+  assert.ok(held.sells > 5, "sells about every eleven hours");
+});
+
+test("a random bot is the same bot for the same seed and trades about as often as the card it shadows", () => {
+  const cs = candles(wave(1500, 40, 0.15));
+  const rules = { stake: 1, buy_when: [{ signal: "vs_average" as const, hours: 24, op: "below" as const, value: -5 }], sell_when: [{ signal: "vs_average" as const, hours: 24, op: "above" as const, value: 5 }] };
+  const bot = simulate(ruleBot(rules, cs), 1, cs, REAL);
+  const a = simulate(randomBot(bot, 7), 1, cs, REAL), b = simulate(randomBot(bot, 7), 1, cs, REAL), c = simulate(randomBot(bot, 8), 1, cs, REAL);
+  assert.deepEqual(a.equity, b.equity);
+  assert.notDeepEqual(a.equity, c.equity);
+  assert.ok(bot.buys > 10 && a.buys > bot.buys / 3 && a.buys < bot.buys * 3);
+});
+
+test("the trials: a bot that buys low and sells high on a wave passes; one that churns loses to costs; one that never trades cannot be judged", () => {
+  const n = MIN_HOURS + 900;
+  const fields = [field("A", wave(n, 48, 0.12)), field("B", wave(n, 60, 0.15)), field("C", wave(n, 36, 0.10, -0.0001))];
+  const swing = runTrials(card({ stake: 1, buy_when: [{ signal: "vs_average", hours: 48, op: "below", value: -6 }], sell_when: [{ signal: "vs_average", hours: 48, op: "above", value: 6 }] }, "Swing"), fields);
+  assert.equal(swing.passed, swing.of, JSON.stringify(swing.events, null, 1));
+  assert.ok(swing.bot_usd > swing.hold_usd);
+  const churn = runTrials(card({ stake: 1, buy_when: [{ signal: "change", hours: 1, op: "above", value: -100 }], sell_when: [{ signal: "held", op: "above", value: 0 }] }, "Churn"), fields);
+  assert.equal(churn.events.find((e) => e.id === "costs")!.pass, false);
+  assert.match(churn.events.find((e) => e.id === "costs")!.why, /fees and price impact/);
+  const idle = runTrials(card({ stake: 1, buy_when: [{ signal: "change", hours: 1, op: "above", value: 900 }], sell_when: [] }, "Idle", { engine: "an engine", model: "a model" }), fields);
+  assert.equal(idle.events.find((e) => e.id === "starts")!.pass, false);
+  assert.equal(idle.events.find((e) => e.id === "luck")!.pass, false);
+  assert.deepEqual(idle.claimed, { engine: "an engine", model: "a model" });
+  assert.deepEqual(board([idle, churn, swing]).map((r) => r.name)[0], "Swing");
+  // Same card, same candles: the same result, down to the random bots.
+  assert.deepEqual(runTrials(card({ stake: 1, buy_when: [{ signal: "vs_average", hours: 48, op: "below", value: -6 }], sell_when: [{ signal: "vs_average", hours: 48, op: "above", value: 6 }] }, "Swing"), fields), swing);
+  assert.equal(swing.tokens[0].candles_sha256.length, 64);
+});
+
+test("tokens are replayed over the days they all cover; one with too little history sits out", () => {
+  const long = field("LONG", wave(MIN_HOURS + 500, 48, 0.1)), short = field("SHORT", wave(MIN_HOURS + 100, 48, 0.1));
+  short.candles = short.candles.map((c, i) => [long.candles[400 + i][0], c[1], c[2], c[3], c[4], c[5]]);
+  const tiny = field("TINY", wave(50, 10, 0.1));
+  const a = align([long, short, tiny]);
+  assert.deepEqual(a.map((f) => f.symbol), ["LONG", "SHORT"]);
+  assert.equal(a[0].candles[0][0], short.candles[0][0]);
+  assert.throws(() => runTrials(card({ stake: 1, buy_when: [], sell_when: [] }), [tiny]), /no token has/);
+});
+
+test("candles are asked for by header-keyed client, paged back in time, cut to finished hours and cached", async () => {
+  const urls: string[] = [];
+  const POOL = "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9";
+  const now = (T0 + 3000 * 3600 + 1800) * 1000;
+  const cg = new CoinGecko("test-key", async (url, init) => {
+    urls.push(url);
+    assert.equal(init.headers["x-cg-pro-api-key"], "test-key");
+    const before = Number(new URL(url).searchParams.get("before_timestamp") ?? T0 + 3001 * 3600);
+    const rows = Array.from({ length: 1000 }, (_, i) => { const t = before - (i + 1) * 3600 + (url.includes("before") ? 0 : 3600); return [t, 1, 1, 1, 1, 5]; }).filter((r) => r[0] >= T0);
+    return { status: 200, ok: true, json: async () => ({ data: { attributes: { ohlcv_list: rows } } }) };
+  });
+  const dir = mkdtempSync(join(tmpdir(), "trials-"));
+  const got = await candlesFor(cg, "solana", POOL, 1500, dir, now);
+  assert.equal(got.length, 1500);
+  assert.ok(urls.every((u) => !u.includes("test-key")), "the key is never in a URL");
+  assert.match(urls[0], /\/onchain\/networks\/solana\/pools\/5zpy.*\/ohlcv\/hour\?aggregate=1&limit=1000&currency=usd&token=base$/);
+  assert.match(urls[1], /before_timestamp=\d+$/);
+  assert.equal(got[got.length - 1][0], T0 + 2999 * 3600, "the hour still open is left out");
+  assert.ok(got.every((c, i) => i === 0 || c[0] - got[i - 1][0] === 3600));
+  const calls = urls.length;
+  assert.deepEqual(await candlesFor(cg, "solana", POOL, 1500, dir, now + 60_000), got);
+  assert.equal(urls.length, calls, "a fresh cache is not fetched again");
+  assert.deepEqual(await candlesFor(undefined, "solana", POOL, 1500, dir, now + 9e9), got, "without a key an old cache still replays");
+  await assert.rejects(candlesFor(undefined, "solana", "So11111111111111111111111111111111111111112", 1500, dir, now), /no candles cached/);
+  assert.throws(() => cg.ohlcv("solana", "not an address"), /bad address/);
+});
+
+test("the field is one pool per token, the deepest, and never a money-against-money pool", () => {
+  const p = (pool: string, base: string, quote: string, reserve: number) => ({ pool, base, quote, base_symbol: base.slice(0, 3), quote_symbol: quote === WSOL ? "SOL" : "USDC", reserve_usd: reserve, volume_24h_usd: 1, created_at: "2026-01-01T00:00:00Z", money: (quote === WSOL ? "SOL" : "USDC") as "SOL" | "USDC" });
+  const allow: AllowList = { schema: ALLOW_SCHEMA, generated_at: "2026-12-05T00:00:00Z", attribution: "Data provided by CoinGecko", rules: DEFAULT_RULES, dropped: [],
+    pools: [p("p1", "TOKA", WSOL, 100), p("p2", "TOKA", USDC, 300), p("p3", "TOKB", USDC, 50), p("p4", USDC, "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", 900), p("p5", WSOL, USDC, 900)] };
+  assert.deepEqual(fieldPools(allow).map((x) => x.pool), ["p2", "p3"]);
+});

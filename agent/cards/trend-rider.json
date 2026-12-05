@@ -1,0 +1,24 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "Trend Rider",
+ "idea": "Hold the token only while its price is above its three-day average.",
+ "rules": {
+  "buy_when": [
+   {
+    "signal": "vs_average",
+    "hours": 72,
+    "op": "above",
+    "value": 2
+   }
+  ],
+  "sell_when": [
+   {
+    "signal": "vs_average",
+    "hours": 72,
+    "op": "below",
+    "value": -1
+   }
+  ],
+  "stake": 1
+ }
+}

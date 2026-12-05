@@ -51,6 +51,13 @@ export class CoinGecko {
     check(network, token);
     return this.get(`/onchain/networks/${network}/tokens/${token}/info`);
   }
+  /** Hourly price candles for one pool, newest first, in USD for the pool's base token: [time (s), open, high, low, close, volume]. Up to 1000 a call. */
+  ohlcv(network: string, pool: string, o: { limit?: number; before?: number } = {}): Promise<unknown> {
+    check(network, pool);
+    const limit = Math.min(1000, Math.max(1, Math.floor(o.limit ?? 1000)));
+    const before = o.before === undefined ? "" : `&before_timestamp=${Math.floor(o.before)}`;
+    return this.get(`/onchain/networks/${network}/pools/${pool}/ohlcv/hour?aggregate=1&limit=${limit}&currency=usd&token=base${before}`);
+  }
 }
 
 function check(network: string, address: string): void {

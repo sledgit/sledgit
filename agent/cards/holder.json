@@ -1,0 +1,10 @@
+{
+ "schema": "sledgit.card/1",
+ "name": "The Holder",
+ "idea": "Buy at the start and never sell. The bar every other card has to clear.",
+ "rules": {
+  "buy_when": [],
+  "sell_when": [],
+  "stake": 1
+ }
+}
