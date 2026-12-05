@@ -1,6 +1,6 @@
 {
  "schema": "sledgit.trials-live/1",
- "generated_at": "2026-12-05T02:27:48.506Z",
+ "generated_at": "2026-12-05T02:53:19.883Z",
  "network": "solana-devnet",
  "attribution": "Data provided by CoinGecko",
  "cards": [
@@ -127,6 +127,24 @@
     "tx": "3sEuE3bKXDWMWN7nRiqESrBhYJ9nPnryATbsW9pjjTgMjgm5qo9sD3PTBHJii15zsX1jworJTrBPgachCzKFZHuW",
     "url": "https://explorer.solana.com/tx/3sEuE3bKXDWMWN7nRiqESrBhYJ9nPnryATbsW9pjjTgMjgm5qo9sD3PTBHJii15zsX1jworJTrBPgachCzKFZHuW?cluster=devnet",
     "buys": 0,
+    "sells": 0
+   }
+  },
+  {
+   "name": "Patient Dipper",
+   "rules_sha256": "d8c79d4a8b15d86953f29b4ab87781eb36e17bc8185c1ab7357170f720f1b21f",
+   "vault": "8wpeCZi5C5TaGSaGuD7aXW29mFhdGta1bB83hWZe66dH",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "3ge2znrDgX9j4rGcHReCwddRUg1gsK4PmXYak9QSHNSdmosfnLHt2azkM4r8zssakrrwfrtCxWTch5XbMosKcea7",
+    "url": "https://explorer.solana.com/tx/3ge2znrDgX9j4rGcHReCwddRUg1gsK4PmXYak9QSHNSdmosfnLHt2azkM4r8zssakrrwfrtCxWTch5XbMosKcea7?cluster=devnet",
+    "buys": 12,
     "sells": 0
    }
   }
