@@ -163,6 +163,10 @@ test("candles: the key rides in a header, history is paged back once, and later 
   assert.deepEqual(calls.slice(3).map((c) => c.before !== undefined), [false, true], "one call for the new hour, one for the older history, none for the overlap");
 
   now += 3600_000;
+  now += 25 * 3600_000;
+  const before = calls.length;
+  await candlesFor(cg, "solana", POOL, 2500, dir, now);
+  assert.ok(calls.length - before >= 3 && calls.slice(before).every((c, i) => i === 0 || c.before !== undefined), "after a day the whole window is fetched again");
   const everything = await candlesFor(cg, "solana", POOL, 4000, dir, now);
   assert.equal(everything[0][0], T0, "a pool younger than the hours asked for gives all it has");
   const n = calls.length;
@@ -287,4 +291,35 @@ test("the built-in SHA-256 matches Node's, for short, long and non-ASCII text", 
   const { createHash } = await import("node:crypto");
   for (const x of ["", "abc", "a".repeat(55), "a".repeat(56), "a".repeat(64), "Fūin ドラゴン 🐉", JSON.stringify(candles(wave(3000, 48, 0.1)))])
     assert.equal(sha256Hex(x), createHash("sha256").update(x).digest("hex"));
+});
+
+test("the menu: every bot it can build parses, has its own fingerprint, and includes the example bots it can express", async () => {
+  const { allMenuCards, menuCard, BUY_MENU, SELL_MENU } = await import("../src/trials/menu.js");
+  const cards = allMenuCards();
+  const per = SELL_MENU.reduce((n, o) => n * (o.steps.length + 1), 1);
+  assert.equal(cards.length, BUY_MENU.reduce((n, o) => n + o.steps.length, 0) * per);
+  const shas = new Set(cards.map((c) => rulesHash(c.rules)));
+  assert.equal(shas.size, cards.length);
+  for (const c of cards) assert.deepEqual(parseCard(JSON.parse(JSON.stringify(c))).rules, c.rules);
+  const dip = parseCard(JSON.parse(readFileSync(new URL("../cards/dip-buyer.json", import.meta.url), "utf8")));
+  const hold = parseCard(JSON.parse(readFileSync(new URL("../cards/holder.json", import.meta.url), "utf8")));
+  assert.ok(shas.has(rulesHash(dip.rules)) && shas.has(rulesHash(hold.rules)));
+  assert.equal(rulesHash(menuCard({ buy: "dip", buyStep: 8, sell: { win: 6, stop: 10, time: 72 } }).rules), rulesHash(dip.rules));
+  assert.throws(() => menuCard({ buy: "dip", buyStep: 9, sell: {} }), /not on the menu/);
+  assert.throws(() => menuCard({ buy: "dip", buyStep: 8, sell: { win: 7 } }), /not on the menu/);
+});
+
+test("the menu file holds results only, never prices", async () => {
+  const { buildMenu } = await import("../src/trials/cli.js");
+  const { menuCard } = await import("../src/trials/menu.js");
+  const fields = [field("A", wave(MIN_HOURS + 300, 48, 0.12)), field("B", wave(MIN_HOURS + 300, 60, 0.15))];
+  const cards = [menuCard({ buy: "cheap", buyStep: 6, sell: { win: 6 } }), menuCard({ buy: "now", buyStep: 0, sell: {} })];
+  const m = buildMenu(cards, fields, undefined, { candle_calls: 0, pools: 0, results_reused: 0, results_run: 0 }, "2026-12-05T00:00:00.000Z");
+  assert.equal(Object.keys(m.results).length, 2);
+  const e = m.results[rulesHash(cards[0].rules)];
+  assert.equal(e.pass.length, 6);
+  assert.equal(m.events.length, 6);
+  assert.equal(e.passed, [...e.pass].filter((x) => x === "1").length);
+  const text = JSON.stringify(m);
+  assert.ok(!text.includes("candles") && !text.includes(String(fields[0].candles[10][4])), "no candle or price is in the file");
 });

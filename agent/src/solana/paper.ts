@@ -211,7 +211,7 @@ export const PAPER_USAGE = `sledgit solana-paper --vault <devnet vault that reco
     [--receipts <file>] [--outcomes <file>] [--book <file>] [--picks <file>] [--harness <text>]
   One paper round for one agent: it is shown the allowed pools with CoinGecko's live figures (COINGECKO_API_KEY in the
   environment), picks one, and decides to buy, sell or hold it on paper, inside paper limits. Nothing is traded. Each
-  decision's receipt hash is recorded in the vault's record on Solana devnet. Data provided by CoinGecko.`;
+  decision's receipt hash is recorded in the vault's record on Solana devnet. Powered by CoinGecko API.`;
 
 export interface PaperDeps extends SolanaDeps {
   makeRecorder?: (vault: string, key: ReturnType<typeof loadSolanaKey>, rpc: string) => Promise<Recorder>;

@@ -36,7 +36,7 @@ export const SOLANA_USAGE = `sledgit solana-arena --network solana-localnet|sola
     [--facts-pool <Solana mainnet pool address>] [--base <mint> --quote <mint>]
   One arena tick per interval on a Solana vault. The agent key is a Solana CLI keypair file (mode 0600).
   With --facts-pool, the agent is given CoinGecko's figures for that pool (COINGECKO_API_KEY in the environment),
-  must cite the ones it relied on, and every decision is graded against them. Data provided by CoinGecko.
+  must cite the ones it relied on, and every decision is graded against them. Powered by CoinGecko API.
   --base and --quote trade another pair than SOL against the stablecoin (for example a memecoin against wrapped SOL).
   They need --pool and --facts-pool; the pair's reference price then comes from CoinGecko's figures for that pool.`;
 

@@ -1,8 +1,8 @@
 {
  "schema": "sledgit.trials-live/1",
- "generated_at": "2026-12-05T02:53:19.883Z",
+ "generated_at": "2026-12-05T02:59:03.584Z",
  "network": "solana-devnet",
- "attribution": "Data provided by CoinGecko",
+ "attribution": "Powered by CoinGecko API",
  "cards": [
   {
    "name": "Calm Dipper",

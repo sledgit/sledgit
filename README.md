@@ -25,7 +25,7 @@ Built for NEAR HACKATHON, tracks `security`, `defi`, `agents`. See [Hackathon di
 
 ## Long Tail hackathon entry: build a trading bot, we try to break it
 
-Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. Data by [CoinGecko API](https://www.coingecko.com/en/api).
+Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. [Powered by CoinGecko API](https://www.coingecko.com/en/api).
 
 **Tagline.** Build the best bot. Prove every claim. Top the board.
 
@@ -67,8 +67,9 @@ this is the network fee only. The pool's trading fee is separate and is not lowe
   exchange, which is where most bots are aimed and where most testing data runs out.
 - **The same figures before and after.** The prices a bot is replayed on, the figures a live agent cites, and the
   record a trade is checked against all come from the same place, so a result means the same thing at each step.
-- **Cheap to run for everyone.** A finished candle never changes, so each one is fetched once and kept. A class of
-  thirty people building bots costs no more CoinGecko calls than one person.
+- **Cheap to run for everyone.** The prices are fetched on our side, once a day in full and then an hour at a time, and
+  every bot the page can build is run once a day. A class of thirty people building bots costs no more CoinGecko calls
+  than one person, and the page itself never receives a price.
 
 **What Sledgit does not do.** It does not find winning bots and it does not predict anything. A bot that passes every
 trial can still lose money. The claim is narrower: a bot that fails here would very likely have failed with real money,
@@ -79,8 +80,9 @@ and now you know why before you paid for the lesson.
 - The trials are a **replay with pretend money**. Each trade is charged the pool's 0.3% fee plus price impact.
 - Each bot's live record is on **Solana devnet**: real transactions, test SOL. The decisions are recorded, not traded;
   the small tokens they concern exist only on mainnet. Nothing here has run on Solana mainnet.
-- The bot maker on the page runs the same trial code in your browser, on the same prices, and gives the same result as
-  the command line.
+- The bot maker on the page offers fixed steps (for example a drop of 4, 8, 12 or 20%), so every bot it can build is
+  known in advance: 1,600 of them, each run through the trials once a day on our side. The page looks your bot up; it
+  is never sent CoinGecko's prices.
 
 **Also in this entry, from earlier in the build** ([the report card page](docs/long-tail/report-card.jpg)):
 - **A vault whose limits are in a Solana program.** An agent can trade inside them and can never withdraw. We took an
@@ -145,9 +147,9 @@ card faces the same six trials on the same tokens and the same days:
 | Bad days | Was its deepest fall smaller than holding's? |
 | Not luck | Did it beat 90% of 200 bots that trade at random as often? |
 
-A bot decides at an hour's close and is filled at the next hour's open. A result can be re-run by anyone from the same
-rules and prices; the builder, engine and model a card names are claims and do not change the score. Each candle is
-fetched from CoinGecko once, and a card's result for a day is worked out once. It is a replay of past prices with
+A bot decides at an hour's close and is filled at the next hour's open. A result can be re-run by anyone with a CoinGecko key from
+the same rules; the builder, engine and model a card names are claims and do not change the score. Candles are fetched in
+full once a day and then an hour at a time, and a card's result for a day is worked out once. It is a replay of past prices with
 pretend money, not a forecast.
 
 A replay can be tuned until it looks good, so each card also runs live. It has its own vault on Solana devnet, and
@@ -169,7 +171,7 @@ a request header.
 | `/onchain/networks/{network}/pools/{pool}` | The figures the agent is shown before it decides: price, liquidity, 24 h and 1 h volume, buys and sells, price changes, pool age. Also the reference price for the trade. | [facts.ts](agent/src/coingecko/facts.ts) |
 | `/onchain/networks/{network}/tokens/{token}/info` | Token facts: holders, share held by the top 10, whether anyone can still mint or freeze it, GeckoTerminal score. | [facts.ts](agent/src/coingecko/facts.ts) |
 | `/onchain/pools/megafilter` | The list of pools an agent may be pointed at: Orca pools with enough liquidity, volume and age that pass CoinGecko's quality checks. We then keep only pools a vault can hold. The same call, each hour, gives the scouting agent its live shortlist: liquidity, volume, price change and buys and sells per pool. | [allowlist.ts](agent/src/coingecko/allowlist.ts), [scan.ts](agent/src/coingecko/scan.ts) |
-| `/onchain/networks/{network}/pools/{pool}/ohlcv/hour` | The bot trials: hourly prices for every allowed pool, replayed against each card's rules. Each candle is fetched once and kept. | [trials/cli.ts](agent/src/trials/cli.ts), [trials/backtest.ts](agent/src/trials/backtest.ts) |
+| `/onchain/networks/{network}/pools/{pool}/ohlcv/hour` | The bot trials: hourly prices for every allowed pool, replayed against each card's rules. Fetched in full once a day, then an hour at a time; never passed to the page. | [trials/cli.ts](agent/src/trials/cli.ts), [trials/backtest.ts](agent/src/trials/backtest.ts) |
 | `/onchain/networks/{network}/pools/{pool}/trades` | A second witness for a trade: CoinGecko's own record of the transaction must match the vault's on tokens, amounts and sender. | [confirm.ts](agent/src/coingecko/confirm.ts) |
 
 How the grading works ([claims.ts](agent/src/coingecko/claims.ts)):
@@ -226,8 +228,8 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 - **Vault program, second version:** the running record hash and self-published events, the Pyth price check, the
   24-hour window for applying a policy, a day cap that cannot be spent twice inside 24 hours, token-account checks
   after each swap, and the fixes from a security review of the first version.
-- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six trials, the bot maker that
-  runs them in the browser, the candle and result cache, and the live record of each card on its own devnet vault. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
+- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six trials, the bot maker and
+  its daily table of results, the candle and result cache, and the live record of each card on its own devnet vault. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
   not used by it.
 - **CoinGecko data and grading:** the client, the 17 figures, the claims an agent must make, the grading and its
   tolerances, the report card built from decision records.

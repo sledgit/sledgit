@@ -9,27 +9,32 @@ import { loadAllowList } from "../solana/paper.js";
 import { type Candle, parseCandles } from "./backtest.js";
 import { parseCard, rulesHash, type Card } from "./card.js";
 import { board, runTrials, type Field, type TrialResult } from "./trials.js";
+import { allMenuCards, MENU_SCHEMA, type MenuEntry, type MenuFile } from "./menu.js";
 
-export const TRIALS_USAGE = `sledgit trials --cards <card.json or folder> [--cards ...] --allow <allowed-pools.json> [--hours 2000] [--cache <folder>] [--out <file>] [--field-out <file>]
+export const TRIALS_USAGE = `sledgit trials --cards <card.json or folder> [--cards ...] --allow <allowed-pools.json> [--hours 2000] [--cache <folder>] [--out <file>] [--menu-out <file>]
   Runs each card's rules over the last hours of CoinGecko candles for every allowed pool and prints the board.
   Every card on one day runs over the same hours, ending at the last 00:00 UTC. With --cache, a candle is fetched
   once and a card's result for the day is worked out once. Needs COINGECKO_API_KEY unless the cache has the candles.
+  --menu-out writes the result of every bot the page's menu can build (once a day; results only, no prices).
   A replay of past prices, not a forecast.`;
 
 const HOUR = 3600, FRESH_MS = 3_600_000;
 
-interface Cached { saved: number; candles: Candle[]; /** The pool has no older candles than the first one here. */ complete?: boolean }
+interface Cached { saved: number; candles: Candle[]; /** The pool has no older candles than the first one here. */ complete?: boolean; /** When every candle on file was last fetched. */ full?: number }
+/** Stored candles are all fetched again after this long (CoinGecko's API terms ask for a refresh at least every 24 hours). */
+export const REFRESH_MS = 24 * 3_600_000;
 const merge = (a: Candle[], b: Candle[]): Candle[] => [...new Map([...a, ...b].map((c) => [c[0], c])).values()].sort((x, y) => x[0] - y[0]);
 
-/** A pool's last `hours` candles. A finished hour never changes, so each one is fetched once and kept: a later call
- * asks CoinGecko only for the hours since the newest candle on file (and for older ones only if more history is
- * wanted), at most once an hour per pool. */
+/** A pool's last `hours` candles. Within a day a later call asks CoinGecko only for the hours since the newest candle
+ * on file (and for older ones only if more history is wanted), at most once an hour per pool. Once a day the whole
+ * window is fetched again. */
 export async function candlesFor(cg: Pick<CoinGecko, "ohlcv"> | undefined, network: string, pool: string, hours: number, cache: string | undefined, now: number): Promise<Candle[]> {
   const file = cache && join(cache, `${pool}.json`);
   const had: Cached | undefined = file && existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Cached) : undefined;
-  let all = had?.candles ?? [], complete = had?.complete ?? false;
+  const stale = !!cg && !!had && now - (had.full ?? 0) >= REFRESH_MS;
+  let all = stale ? [] : (had?.candles ?? []), complete = stale ? false : (had?.complete ?? false), full = stale || !had ? now : had.full!;
   const enough = () => all.length >= hours || complete;
-  if (!cg || (had && enough() && now - had.saved < FRESH_MS)) {
+  if (!cg || (had && !stale && enough() && now - had.saved < FRESH_MS)) {
     if (all.length === 0) throw new Error(`no candles cached for ${pool} and no CoinGecko key`);
     return all.slice(-hours);
   }
@@ -52,7 +57,7 @@ export async function candlesFor(cg: Pick<CoinGecko, "ohlcv"> | undefined, netwo
     all = merge(page, all);
     if (page.length < 999) complete = true;
   }
-  if (file) writeFileSync(file, JSON.stringify({ saved: now, candles: all, ...(complete ? { complete } : {}) } satisfies Cached));
+  if (file) writeFileSync(file, JSON.stringify({ saved: now, full, candles: all, ...(complete ? { complete } : {}) } satisfies Cached));
   return all.slice(-hours);
 }
 
@@ -96,9 +101,23 @@ export function cachedTrials(card: Card, fields: Field[], dir: string | undefine
   return { ...r, name: card.name, idea: card.idea, claimed };
 }
 
+/** Results for every bot the page's menu can build, keyed by rules fingerprint. Results only: no prices. */
+export function buildMenu(cards: Card[], fields: Field[], dir: string | undefined, stats: CacheStats, field_until: string): MenuFile {
+  const results: Record<string, MenuEntry> = {};
+  let first: TrialResult | undefined;
+  for (const c of cards) {
+    const r = cachedTrials(c, fields, dir, stats);
+    first ??= r;
+    results[r.rules_sha256] = { passed: r.passed, bot_usd: Math.round(r.bot_usd * 100) / 100, hold_usd: Math.round(r.hold_usd * 100) / 100,
+      trades: r.tokens.reduce((n, t) => n + t.buys + t.sells, 0), pass: r.events.map((e) => (e.pass ? "1" : "0")).join(""), why: r.events.map((e) => e.why) };
+  }
+  return { schema: MENU_SCHEMA, field_until, attribution: ATTRIBUTION, days: first ? Math.round(first.window.hours / 24) : 0, tokens: first?.tokens.length ?? 0,
+    events: first?.events.map((e) => e.name) ?? [], results };
+}
+
 export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log?: (s: string) => void; now?: () => number; cg?: Pick<CoinGecko, "ohlcv"> } = {}): Promise<number> {
   const log = deps.log ?? console.log;
-  const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string", multiple: true }, allow: { type: "string" }, hours: { type: "string", default: "2000" }, cache: { type: "string" }, out: { type: "string" }, "field-out": { type: "string" }, help: { type: "boolean" } } });
+  const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string", multiple: true }, allow: { type: "string" }, hours: { type: "string", default: "2000" }, cache: { type: "string" }, out: { type: "string" }, "menu-out": { type: "string" }, help: { type: "boolean" } } });
   if (v.help || !v.cards?.length || !v.allow) { log(TRIALS_USAGE); return v.help ? 0 : 2; }
   const hours = Number(v.hours);
   if (!Number.isInteger(hours) || hours < 500 || hours > 4000) throw new Error("--hours must be a whole number from 500 to 4000");
@@ -116,8 +135,6 @@ export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log
     fields.push({ pool: p.pool, symbol: `${p.base_symbol}/${p.quote_symbol}`, money: p.money, depth_usd: Math.round(p.reserve_usd / 2), candles });
     stats.pools++;
   }
-  // The day's field as one file: the same candles, so a browser replays a card to the same result.
-  if (v["field-out"]) writeFileSync(v["field-out"], JSON.stringify({ schema: "sledgit.trials-field/1", field_until: new Date(until * 1000).toISOString(), attribution: ATTRIBUTION, fields }));
   const results = board(v.cards.flatMap(loadCards).map((c) => cachedTrials(c, fields, results_dir, stats)));
   printBoard(results, log);
   log(`Field: ${fields.length} tokens to ${new Date(until * 1000).toISOString().slice(0, 10)} 00:00 UTC. CoinGecko calls: ${stats.candle_calls}. Results reused: ${stats.results_reused}, worked out: ${stats.results_run}.`);
@@ -125,6 +142,12 @@ export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log
   if (v.cache) {
     const f = join(v.cache, "stats.jsonl");
     writeFileSync(f, (existsSync(f) ? readFileSync(f, "utf8") : "") + JSON.stringify({ at: new Date(now).toISOString(), ...stats }) + "\n");
+  }
+  if (v["menu-out"]) {
+    const field_until = new Date(until * 1000).toISOString();
+    const had = existsSync(v["menu-out"]) ? (JSON.parse(readFileSync(v["menu-out"], "utf8")) as MenuFile) : undefined;
+    if (had?.field_until === field_until) log(`Menu: already built for ${field_until.slice(0, 10)}.`);
+    else { const m = buildMenu(allMenuCards(), fields, results_dir, stats, field_until); writeFileSync(v["menu-out"], JSON.stringify(m)); log(`Menu: ${Object.keys(m.results).length} bots.`); }
   }
   if (v.out) writeFileSync(v.out, JSON.stringify({ schema: "sledgit.trials-board/1", generated_at: new Date(now).toISOString(), field_until: new Date(until * 1000).toISOString(), attribution: ATTRIBUTION, results }, null, 1));
   return 0;

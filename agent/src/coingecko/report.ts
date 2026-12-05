@@ -1,5 +1,6 @@
 // The report card: what each agent did with its vault, built only from the runner's outcome lines (one per
 // decision). It ranks nothing by profit. Every number here can be recomputed from the receipts and the chain.
+import { ATTRIBUTION } from "./client.js";
 import { readFileSync, writeFileSync } from "node:fs";
 import { parseArgs } from "node:util";
 import type { Checked } from "./claims.js";
@@ -149,7 +150,7 @@ export function buildReportCard(rows: unknown[], generatedAt: string, proofs: un
   }
   // Most decisions first: the card is not a ranking, and never sorted by profit.
   agents.sort((a, b) => b.decisions - a.decisions || a.model.localeCompare(b.model));
-  return { schema: REPORT_SCHEMA, generated_at: generatedAt, attribution: "Data provided by CoinGecko", agents };
+  return { schema: REPORT_SCHEMA, generated_at: generatedAt, attribution: ATTRIBUTION, agents };
 }
 
 export function readOutcomes(paths: string[]): unknown[] {

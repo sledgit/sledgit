@@ -1,7 +1,7 @@
 {
   "schema": "sledgit.report-card/1",
   "generated_at": "2026-12-04T13:26:08.997Z",
-  "attribution": "Data provided by CoinGecko",
+  "attribution": "Powered by CoinGecko API",
   "agents": [
     {
       "vault": "HpGhaavcnhibF4HoRFr4ZVYbjg6hhvzfJypUT3fJUPdN",
