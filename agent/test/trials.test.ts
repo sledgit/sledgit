@@ -148,19 +148,24 @@ test("candles: the key rides in a header, history is paged back once, and later 
 
   assert.deepEqual(await candlesFor(cg, "solana", POOL, 1500, dir, now + 60_000), first);
   assert.equal(calls.length, 2, "inside the hour nothing is fetched");
+  // Saved at :30; 40 minutes later a new hour has finished, so its candle is fetched although the cache is under an hour old.
+  const next = await candlesFor(cg, "solana", POOL, 1500, dir, now + 40 * 60_000);
+  assert.equal(calls.length, 3, "a new finished hour is fetched");
+  assert.equal(next[next.length - 1][0], T0 + 3000 * 3600);
+  now += 40 * 60_000;
 
   now += 5 * 3600_000;
   const later = await candlesFor(cg, "solana", POOL, 1500, dir, now);
-  assert.equal(calls.length, 3, "five hours later: one small call");
-  assert.ok(calls[2].limit <= 7 && calls[2].before === undefined);
-  assert.equal(later[later.length - 1][0], T0 + 3004 * 3600);
+  assert.equal(calls.length, 4, "five hours later: one small call");
+  assert.ok(calls[3].limit <= 7 && calls[3].before === undefined);
+  assert.equal(later[later.length - 1][0], T0 + 3005 * 3600);
   assert.ok(hourly(later) && later.length === 1500);
 
   now += 3600_000;
   const more = await candlesFor(cg, "solana", POOL, 2500, dir, now);
   assert.equal(more.length, 2500);
   assert.ok(hourly(more));
-  assert.deepEqual(calls.slice(3).map((c) => c.before !== undefined), [false, true], "one call for the new hour, one for the older history, none for the overlap");
+  assert.deepEqual(calls.slice(4).map((c) => c.before !== undefined), [false, true], "one call for the new hour, one for the older history, none for the overlap");
 
   now += 3600_000;
   now += 25 * 3600_000;
