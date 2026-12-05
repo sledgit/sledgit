@@ -280,3 +280,10 @@ test("live: an hour's decisions are recorded on the card's vault before they are
   const acts = decideAt(c, upTo(900), since, all[0].candles[899][0]).map((d) => d.action);
   assert.ok(acts.every((a) => ["buy", "sell", "wait", "keep"].includes(a)) && acts.length === 2);
 });
+
+test("the built-in SHA-256 matches Node's, for short, long and non-ASCII text", async () => {
+  const { sha256Hex } = await import("../src/trials/sha256.js");
+  const { createHash } = await import("node:crypto");
+  for (const x of ["", "abc", "a".repeat(55), "a".repeat(56), "a".repeat(64), "Fūin ドラゴン 🐉", JSON.stringify(candles(wave(3000, 48, 0.1)))])
+    assert.equal(sha256Hex(x), createHash("sha256").update(x).digest("hex"));
+});
