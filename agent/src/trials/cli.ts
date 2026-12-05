@@ -3,9 +3,8 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
-import { USDC, WSOL, type AllowList } from "../coingecko/allowlist.js";
+import { loadAllowList, USDC, WSOL, type AllowList } from "../coingecko/allowlist.js";
 import { ATTRIBUTION, CoinGecko } from "../coingecko/client.js";
-import { loadAllowList } from "../solana/paper.js";
 import { type Candle, parseCandles } from "./backtest.js";
 import { parseCard, rulesHash, type Card } from "./card.js";
 import { board, runTrials, type Field, type TrialResult } from "./trials.js";
@@ -86,15 +85,23 @@ export function printBoard(rs: TrialResult[], log: (s: string) => void): void {
   });
 }
 
-/** The trial code's own fingerprint: a saved result is only reused by the code that produced it. */
-const ENGINE_SHA256 = createHash("sha256").update(["backtest.ts", "trials.ts", "card.ts", "sha256.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n")).join("\n")).digest("hex");
+/** The trial code's own fingerprint: a saved result is only reused by the code that produced it. Run from source it
+ * is the hash of the trial files; run as one bundled file it is the hash of that file. */
+let engine: string | undefined;
+function engineSha(): string {
+  if (engine) return engine;
+  const h = createHash("sha256");
+  try { h.update(["backtest.ts", "trials.ts", "card.ts", "sha256.ts"].map((f) => readFileSync(new URL(f, import.meta.url), "utf8").replace(/\r\n/g, "\n")).join("\n")); }
+  catch { h.update(readFileSync(new URL(import.meta.url))); }
+  return (engine = h.digest("hex"));
+}
 const DAY = 86_400;
 export interface CacheStats { candle_calls: number; pools: number; results_reused: number; results_run: number }
 
 /** A card's result over one day's field. The same rules over the same candles always give the same result, so it is
  * worked out once and kept; only the name and the claims come from the card in hand. */
 export function cachedTrials(card: Card, fields: Field[], dir: string | undefined, stats: CacheStats): TrialResult {
-  const key = createHash("sha256").update(JSON.stringify([ENGINE_SHA256, rulesHash(card.rules), fields.map((f) => [f.pool, f.depth_usd, f.candles.length, f.candles[0]?.[0], f.candles.at(-1)])])).digest("hex");
+  const key = createHash("sha256").update(JSON.stringify([engineSha(), rulesHash(card.rules), fields.map((f) => [f.pool, f.depth_usd, f.candles.length, f.candles[0]?.[0], f.candles.at(-1)])])).digest("hex");
   const file = dir && join(dir, `${key}.json`);
   let r: TrialResult;
   if (file && existsSync(file)) { r = JSON.parse(readFileSync(file, "utf8")) as TrialResult; stats.results_reused++; }
@@ -117,6 +124,20 @@ export function buildMenu(cards: Card[], fields: Field[], dir: string | undefine
     events: first?.events.map((e) => e.name) ?? [], results };
 }
 
+/** One field a day: every card that day runs over the same hours, ending at the last 00:00 UTC. `live` is the same
+ * tokens with every finished candle up to now, for the live record. */
+export async function dayFields(cg: Pick<CoinGecko, "ohlcv"> | undefined, allow: AllowList, hours: number, cache: string | undefined, now: number): Promise<{ fields: Field[]; live: Field[]; until: number }> {
+  const until = Math.floor(now / 1000 / DAY) * DAY;
+  const fields: Field[] = [], live: Field[] = [];
+  for (const p of fieldPools(allow)) {
+    const all = await candlesFor(cg, allow.rules.network, p.pool, hours + 24, cache, now);
+    const f = { pool: p.pool, symbol: `${p.base_symbol}/${p.quote_symbol}`, money: p.money, depth_usd: Math.round(p.reserve_usd / 2) };
+    fields.push({ ...f, candles: all.filter((c) => c[0] < until).slice(-hours) });
+    live.push({ ...f, candles: all });
+  }
+  return { fields, live, until };
+}
+
 export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log?: (s: string) => void; now?: () => number; cg?: Pick<CoinGecko, "ohlcv"> } = {}): Promise<number> {
   const log = deps.log ?? console.log;
   const { values: v } = parseArgs({ args: argv, options: { cards: { type: "string", multiple: true }, allow: { type: "string" }, hours: { type: "string", default: "2000" }, cache: { type: "string" }, out: { type: "string" }, "menu-out": { type: "string" }, help: { type: "boolean" } } });
@@ -129,14 +150,8 @@ export async function trials(argv: string[], env: NodeJS.ProcessEnv, deps: { log
   const cg = real && { ohlcv: (...a: Parameters<CoinGecko["ohlcv"]>) => { stats.candle_calls++; return real.ohlcv(...a); } };
   const results_dir = v.cache && join(v.cache, "results");
   if (results_dir) mkdirSync(results_dir, { recursive: true });
-  // One field a day: every card that day runs over the same hours, ending at the last 00:00 UTC.
-  const until = Math.floor(now / 1000 / DAY) * DAY;
-  const fields: Field[] = [];
-  for (const p of fieldPools(allow)) {
-    const candles = (await candlesFor(cg, allow.rules.network, p.pool, hours + 24, v.cache, now)).filter((c) => c[0] < until).slice(-hours);
-    fields.push({ pool: p.pool, symbol: `${p.base_symbol}/${p.quote_symbol}`, money: p.money, depth_usd: Math.round(p.reserve_usd / 2), candles });
-    stats.pools++;
-  }
+  const { fields, until } = await dayFields(cg, allow, hours, v.cache, now);
+  stats.pools = fields.length;
   const results = board(v.cards.flatMap(loadCards).map((c) => cachedTrials(c, fields, results_dir, stats)));
   printBoard(results, log);
   log(`Field: ${fields.length} tokens to ${new Date(until * 1000).toISOString().slice(0, 10)} 00:00 UTC. CoinGecko calls: ${stats.candle_calls}. Results reused: ${stats.results_reused}, worked out: ${stats.results_run}.`);

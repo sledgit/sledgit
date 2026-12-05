@@ -1,0 +1,208 @@
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, test } from "node:test";
+import { ALLOW_SCHEMA, DEFAULT_RULES, USDC, type AllowList } from "../src/coingecko/allowlist.js";
+import { CARD_SCHEMA, rulesHash } from "../src/trials/card.js";
+import { menuCard } from "../src/trials/menu.js";
+import { cleanEntry, cleanEvent, LIMITS, makeServer } from "../src/server/web.js";
+import { round, summarise, WORKER, type WorkerDeps } from "../src/server/worker.js";
+
+const ORIGIN = "https://sledgit.example";
+const servers: ReturnType<typeof makeServer>[] = [];
+after(() => { for (const s of servers) s.close(); });
+async function web(now = () => Date.parse("2026-12-05T10:00:00Z")) {
+  const dir = mkdtempSync(join(tmpdir(), "sg-web-"));
+  mkdirSync(join(dir, "public"));
+  const s = makeServer({ dir, origins: [ORIGIN], now });
+  servers.push(s);
+  await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
+  const base = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
+  const call = (path: string, init: RequestInit & { ip?: string } = {}) => fetch(base + path, { ...init, headers: { "x-real-ip": init.ip ?? "203.0.113.7", ...(init.headers as Record<string, string>) } });
+  const enter = (body: unknown, o: { origin?: string; ip?: string; type?: string } = {}) => call("/trials/enter", { method: "POST", ip: o.ip, body: typeof body === "string" ? body : JSON.stringify(body),
+    headers: { origin: o.origin ?? ORIGIN, "content-type": o.type ?? "application/json" } });
+  return { dir, call, enter };
+}
+const CHOICE = { buy: "dip", buyStep: 8, sell: { win: 6, stop: 10, time: null } };
+
+test("web: only the published files are served; nothing else in the folder can be reached", async () => {
+  const { dir, call } = await web();
+  assert.equal((await call("/trials/board.json")).status, 503);
+  writeFileSync(join(dir, "public", "board.json"), '{"results":[]}');
+  mkdirSync(join(dir, "state")); writeFileSync(join(dir, "state", "secret.json"), '{"k":1}');
+  const r = await call("/trials/board.json", { headers: { origin: ORIGIN } });
+  assert.equal(r.status, 200);
+  assert.equal(r.headers.get("access-control-allow-origin"), ORIGIN);
+  assert.equal(r.headers.get("x-content-type-options"), "nosniff");
+  assert.equal((await call("/trials/board.json", { headers: { origin: "https://evil.example" } })).headers.get("access-control-allow-origin"), null);
+  for (const p of ["/trials/../state/secret.json", "/trials/%2e%2e/state/secret.json", "/state/secret.json", "/trials/secret.json", "/trials/board.json/..", "//trials/board.json", "/queue", "/logs/"])
+    assert.equal((await call(p)).status, 404, p);
+  assert.equal((await call("/trials/board.json", { method: "PUT" })).status, 405);
+  assert.equal((await call("/trials/board.json", { method: "DELETE" })).status, 405);
+  const h = await (await call("/health")).json() as { ok: boolean; board_age_s: number };
+  assert.ok(h.ok && h.board_age_s >= 0);
+});
+
+test("web: a visitor event is rebuilt field by field, scrubbed, dated by the server and stored without the sender", async () => {
+  const { dir, call } = await web();
+  const post = (b: unknown, ip?: string) => call("/log", { method: "POST", body: typeof b === "string" ? b : JSON.stringify(b), ip });
+  const ok = await post({ e: "wallet_error", p: "/vault/manage/", day: "1999-01-01", extra: "x", d: { via: "Wallet", why: "alice.near said no to 8wpeCZi5C5TaGSaGuD7aXW29mFhdGta1bB83hWZe66dH", wallet: "alice.near", n: 3, "bad key": "x", nested: { a: 1 } } });
+  assert.equal(ok.status, 204);
+  for (const bad of [{ e: "drop_tables", p: "/" }, { e: "view", p: "https://evil" }, { e: "view", p: "/a b" }, "not json", [], { e: "view" }, "x".repeat(LIMITS.body + 10)])
+    assert.equal((await post(bad)).status, 204, "a bad event gets the same answer");
+  const file = join(dir, "logs", "events-2026-12-05.jsonl");
+  const lines = readFileSync(file, "utf8").trim().split("\n");
+  assert.equal(lines.length, 1);
+  assert.deepEqual(JSON.parse(lines[0]), { e: "wallet_error", p: "/vault/manage/", d: { via: "Wallet", why: "<account> said no to <key>", n: 3 }, day: "2026-12-05" });
+  assert.ok(!readFileSync(file, "utf8").includes("203.0.113"), "no address is written");
+  // One place can send 60 a minute; the rest are dropped quietly. Another place is not affected.
+  for (let i = 0; i < LIMITS.logPerIpMin + 20; i++) await post({ e: "view", p: "/trials/" }, "198.51.100.9");
+  await post({ e: "view", p: "/" }, "198.51.100.10");
+  const all = readFileSync(file, "utf8").trim().split("\n");
+  assert.equal(all.filter((l) => l.includes('"/trials/"')).length, LIMITS.logPerIpMin);
+  assert.equal(all.length, 1 + LIMITS.logPerIpMin + 1);
+  assert.equal(cleanEvent({ e: "view", p: "/", d: { why: "line1\nline2\u0000" } }, "d"), '{"e":"view","p":"/","d":{"why":"line1 line2 "},"day":"d"}');
+});
+
+test("web: an entry is a name and a menu choice; anything else is refused and nothing about the sender is kept", async () => {
+  const { dir, enter } = await web();
+  assert.equal((await enter({ name: "My Bot", choice: CHOICE }, { origin: "https://evil.example" })).status, 403);
+  assert.equal((await enter({ name: "My Bot", choice: CHOICE }, { type: "text/plain" })).status, 415);
+  for (const bad of [
+    { name: "x", choice: CHOICE }, { name: "<script>alert(1)</script>", choice: CHOICE }, { name: "My  Bot", choice: CHOICE }, { name: " Bot", choice: CHOICE },
+    { name: "Join t.me scam", choice: CHOICE }, { name: "Sledgit Official", choice: CHOICE }, { name: "F u c k", choice: CHOICE },
+    { name: "My Bot", choice: { ...CHOICE, buyStep: 9 } }, { name: "My Bot", choice: { ...CHOICE, buy: "__proto__" } }, { name: "My Bot", choice: { buy: "dip", buyStep: 8, sell: { win: 7 } } },
+    { name: "My Bot" }, { name: "My Bot", choice: "dip" }, { name: 5, choice: CHOICE }, [], "nope", "x".repeat(LIMITS.body + 100),
+  ]) assert.equal((await enter(bad)).status, 400, JSON.stringify(bad).slice(0, 60));
+  assert.deepEqual(readdirSync(join(dir, "queue")), []);
+
+  const r = await enter({ name: "My Bot", choice: CHOICE, idea: "ignored", builder: "ignored", rules: { stake: 1 } });
+  assert.equal(r.status, 202);
+  const { sha } = await r.json() as { sha: string };
+  assert.equal(sha, rulesHash(menuCard(CHOICE).rules));
+  const saved = readFileSync(join(dir, "queue", `${sha}.json`), "utf8");
+  assert.deepEqual(JSON.parse(saved), { name: "My Bot", choice: CHOICE, day: "2026-12-05" });
+  assert.ok(!saved.includes("203.0.113"));
+  assert.equal((await enter({ name: "Other Name", choice: CHOICE }, { ip: "198.51.100.1" })).status, 409, "the same rules under another name");
+  // Already on the board: refused even after the queue has been emptied.
+  writeFileSync(join(dir, "public", "entries.json"), JSON.stringify({ [rulesHash(menuCard({ ...CHOICE, buyStep: 4 }).rules)]: { name: "Old" } }));
+  assert.equal((await enter({ name: "Again", choice: { ...CHOICE, buyStep: 4 } }, { ip: "198.51.100.2" })).status, 409);
+  // Three a day from one place.
+  const steps = [12, 20];
+  for (const s of steps) assert.equal((await enter({ name: `Bot ${s}`, choice: { ...CHOICE, buyStep: s } })).status, 202);
+  assert.equal((await enter({ name: "One More", choice: { ...CHOICE, buy: "rise", buyStep: 2 } })).status, 429);
+  assert.equal((await enter({ name: "One More", choice: { ...CHOICE, buy: "rise", buyStep: 2 } }, { ip: "198.51.100.3" })).status, 202);
+  assert.deepEqual(cleanEntry({ name: "Ok Bot", choice: { buy: "now", buyStep: 0, sell: {} } }).hasOwnProperty("sha"), true);
+});
+
+// --- the worker ---
+const T0 = 1_780_000_000 - (1_780_000_000 % 3600);
+const POOL = "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9", TOKEN = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+const allow: AllowList = { schema: ALLOW_SCHEMA, generated_at: "2026-12-05T00:00:00Z", attribution: "x", rules: DEFAULT_RULES, dropped: [],
+  pools: [{ pool: POOL, base: TOKEN, quote: USDC, base_symbol: "TOK", quote_symbol: "USDC", reserve_usd: 800_000, volume_24h_usd: 90_000, created_at: "2026-01-01T00:00:00Z", money: "USDC" }] };
+function worker(over: Partial<WorkerDeps> = {}) {
+  const dir = mkdtempSync(join(tmpdir(), "sg-worker-"));
+  for (const d of ["queue", "logs", "cards", "state"]) mkdirSync(join(dir, d));
+  const holder = { schema: CARD_SCHEMA, name: "The Holder", idea: "Buy and hold.", rules: { stake: 1, buy_when: [], sell_when: [] } };
+  writeFileSync(join(dir, "cards", "holder.json"), JSON.stringify(holder));
+  writeFileSync(join(dir, "state", "vaults.json"), JSON.stringify({ [rulesHash(holder.rules)]: { vault: "SeedVau1t", since: new Date((T0 + 2500 * 3600) * 1000).toISOString() } }));
+  const state = { now: (T0 + 2600 * 3600 + 600) * 1000, calls: 0, made: [] as number[], recorded: [] as { vault: string; note: string }[], sol: 5, log: [] as string[] };
+  const deps = (more: Partial<WorkerDeps> = {}): WorkerDeps => ({
+    dir, cards: join(dir, "cards"), allow, now: state.now, log: (s) => state.log.push(s),
+    cg: { ohlcv: async (_n, _p, o = {}) => {
+      state.calls++;
+      const top = o.before === undefined ? Math.floor(state.now / 1000 / 3600) * 3600 : o.before - 3600;
+      return { data: { attributes: { ohlcv_list: Array.from({ length: o.limit ?? 1000 }, (_, i) => { const t = top - i * 3600, c = 100 * (1 + 0.12 * Math.sin((2 * Math.PI * (t / 3600)) / 48)); return [t, c, c, c, c, 1000]; }) } } };
+    } },
+    makeVault: async (id) => { state.made.push(id); return `Vault${id}`; },
+    record: async (vault, _h, note) => { state.recorded.push({ vault, note }); return { tx: `tx${state.recorded.length}`, ok: true, events: [], outcome: "skipped" as never }; },
+    ownerSol: async () => state.sol,
+    menuCards: [menuCard(CHOICE, "Menu"), menuCard({ buy: "now", buyStep: 0, sell: {} }, "Menu")],
+    ...over, ...more,
+  });
+  const queue = (name: string, choice: typeof CHOICE, file?: string) => {
+    const sha = rulesHash(menuCard(choice).rules);
+    writeFileSync(join(dir, "queue", `${file ?? sha}.json`), JSON.stringify({ name, choice, day: "2026-12-05" }));
+    return sha;
+  };
+  return { dir, state, deps, queue };
+}
+
+test("worker: a queued entry is checked again, gets a vault and joins the board; a tampered one is dropped", async () => {
+  const w = worker();
+  const sha = w.queue("Queue Bot", CHOICE);
+  w.queue("Liar", { ...CHOICE, buyStep: 12 }, "f".repeat(64));            // file name does not match its rules
+  writeFileSync(join(w.dir, "queue", `${"e".repeat(64)}.json`), '{"name":"<img src=x>","choice":{}}');
+  writeFileSync(join(w.dir, "queue", "notes.txt"), "ignored");
+  const r = await round(w.deps());
+  assert.equal(r.admitted, 1);
+  assert.deepEqual(w.state.made, [WORKER.firstVaultId]);
+  assert.deepEqual(readdirSync(join(w.dir, "queue")), ["notes.txt"]);
+  const board = JSON.parse(readFileSync(join(w.dir, "public", "board.json"), "utf8"));
+  assert.deepEqual(board.results.map((x: { name: string }) => x.name).sort(), ["Queue Bot", "The Holder"]);
+  const entered = board.results.find((x: { name: string }) => x.name === "Queue Bot");
+  assert.equal(entered.rules_sha256, sha);
+  assert.deepEqual(entered.claimed, {}, "an entrant supplies a name and nothing else");
+  assert.deepEqual(JSON.parse(readFileSync(join(w.dir, "public", "entries.json"), "utf8"))[sha].vault, `Vault${WORKER.firstVaultId}`);
+  // Both bots recorded this hour, each on its own vault.
+  assert.deepEqual(w.state.recorded.map((x) => x.vault).sort(), ["SeedVau1t", `Vault${WORKER.firstVaultId}`]);
+  const live = JSON.parse(readFileSync(join(w.dir, "public", "live.json"), "utf8"));
+  assert.equal(live.cards.length, 2);
+  // Published files hold results, never prices.
+  for (const f of readdirSync(join(w.dir, "public"))) { const t = readFileSync(join(w.dir, "public", f), "utf8"); assert.ok(!t.includes('"candles"') && !t.includes("ohlcv"), f); }
+  assert.equal(Object.keys(JSON.parse(readFileSync(join(w.dir, "public", "menu.json"), "utf8")).results).length, 2);
+
+  // The same hour again: nothing is recorded twice, the menu is not rebuilt, and no candle is fetched again.
+  const calls = w.state.calls, n = w.state.recorded.length;
+  w.state.log.length = 0;
+  await round(w.deps());
+  assert.equal(w.state.recorded.length, n);
+  assert.equal(w.state.calls, calls);
+  assert.ok(!w.state.log.some((l) => /menu rebuilt/.test(l)));
+  assert.ok(existsSync(join(w.dir, "state", "last-round.json")));
+});
+
+test("worker: no vault is created when the owner key is low, and a failed vault keeps the entry queued under a new id next time", async () => {
+  const w = worker();
+  w.queue("Queue Bot", CHOICE);
+  w.state.sol = 0.05;
+  assert.equal((await round(w.deps())).admitted, 0);
+  assert.deepEqual(w.state.made, []);
+  assert.equal(readdirSync(join(w.dir, "queue")).length, 1);
+  assert.ok(w.state.log.some((l) => /topped up/.test(l)));
+
+  w.state.sol = 5;
+  let fail = true;
+  const makeVault = async (id: number) => { w.state.made.push(id); if (fail) throw new Error("rpc down\nstack"); return `Vault${id}`; };
+  assert.equal((await round(w.deps({ makeVault }))).admitted, 0);
+  assert.equal(readdirSync(join(w.dir, "queue")).length, 1);
+  fail = false;
+  assert.equal((await round(w.deps({ makeVault }))).admitted, 1);
+  assert.deepEqual(w.state.made, [WORKER.firstVaultId, WORKER.firstVaultId + 1], "a half-made vault's id is never used again");
+});
+
+test("worker: at most five entries a round, oldest first; an example bot's rules cannot be entered", async () => {
+  const w = worker();
+  w.queue("Holder Copy", { buy: "now", buyStep: 0, sell: { win: null, stop: null, time: null } } as never);
+  for (const [i, s] of [4, 8, 12, 20].entries()) for (const win of [3, 6]) w.queue(`Bot ${i}${win}`, { ...CHOICE, buyStep: s, sell: { ...CHOICE.sell, win } });
+  const r = await round(w.deps());
+  assert.equal(r.admitted, WORKER.perRound - 1, "the copy of an example bot used a slot and was dropped");
+  assert.equal(readdirSync(join(w.dir, "queue")).length, 9 - WORKER.perRound);
+});
+
+test("worker: the visitor summary counts events and groups problems; a torn line is skipped", () => {
+  const dir = mkdtempSync(join(tmpdir(), "sg-sum-"));
+  mkdirSync(join(dir, "logs"));
+  writeFileSync(join(dir, "logs", "events-2026-12-05.jsonl"), [
+    '{"e":"view","p":"/trials/","d":{},"day":"2026-12-05"}', '{"e":"view","p":"/trials/","d":{},"day":"2026-12-05"}', '{"e":"view","p":"/","d":{},"day":"2026-12-05"}',
+    '{"e":"maker_error","p":"/trials/","d":{"why":"HTTP 503"},"day":"2026-12-05"}', '{"e":"maker_error","p":"/trials/","d":{"why":"HTTP 502"},"day":"2026-12-05"}', '{"e":"vi',
+  ].join("\n"));
+  const s = summarise(dir, "2026-12-05") as { lines: number; events: Record<string, number>; pages: Record<string, number>; problems: Record<string, number> };
+  assert.equal(s.lines, 5);
+  assert.equal(s.events.view, 3);
+  assert.deepEqual(s.pages, { "/trials/": 2, "/": 1 });
+  assert.deepEqual(s.problems, { "maker_error: HTTP #": 2 });
+  assert.equal((summarise(dir, "2026-12-04") as { lines: number }).lines, 0);
+});

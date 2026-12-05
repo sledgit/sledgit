@@ -184,3 +184,14 @@ function hashBytes(hex: string): Uint8Array {
   if (!/^[0-9a-f]{64}$/.test(hex)) throw new Error("receipt hash must be 64 hex characters");
   return Uint8Array.from(Buffer.from(hex, "hex"));
 }
+
+export const SOLANA_NETS: Record<"solana-localnet" | "solana-devnet", Omit<SolanaNet, "rpc"> & { rpc: string }> = {
+  "solana-localnet": { id: "solana-localnet", rpc: "http://127.0.0.1:8899", base: V.WSOL.toString(), quote: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", explorer: "?cluster=custom&customUrl=http://127.0.0.1:8899" },
+  // Orca's devnet SOL/devUSDC pool and its devUSDC mint.
+  "solana-devnet": { id: "solana-devnet", rpc: "https://api.devnet.solana.com", base: V.WSOL.toString(), quote: "BRjpCHtyQLNCo8gqRUr8jtdAj5AjPYQaoqbvcZiHok1k", explorer: "?cluster=devnet" },
+};
+export const DEFAULT_POOL: Record<keyof typeof SOLANA_NETS, string> = {
+  "solana-localnet": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
+  "solana-devnet": "3KBZiL2g8C7tiJ32hTv5v3KM7aK9htpqTw4cTXz1HvPt",
+};
+
