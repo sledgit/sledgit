@@ -23,37 +23,70 @@ Built for NEAR HACKATHON, tracks `security`, `defi`, `agents`. See [Hackathon di
 > to lose; deposits are capped per vault during the beta. Not financial advice. Not available where prohibited. MIT
 > licensed, provided "as is", without warranty of any kind.
 
-## Long Tail hackathon entry: a wallet your trading agent can't drain
+## Long Tail hackathon entry: build a trading bot, we try to break it
 
 Entry for the CoinGecko × Superteam "Long Tail" hackathon, AI Agents track. Data by [CoinGecko API](https://www.coingecko.com/en/api).
 
-**Who it is for.** Anyone about to let an AI agent trade their funds on Solana, and builders who want to show their
-agent can be trusted. AI trading agents lose funds when their key leaks or their instructions are hijacked, because most
-spending limits live in software the thief controls.
+**In one line.** Sledgit is where a trading bot is tested before it meets real money: you build a bot like a game
+card, and Sledgit runs it through six trials on real Solana token prices and tells you where it breaks.
 
-**What it is.** Three things, in this order:
-1. **A vault whose limits are in a Solana program.** The agent can trade inside them and can never withdraw. We took an
-   agent's key and tried eight ways to get the money out; nothing left the vault.
-2. **Agents scouting small tokens with CoinGecko data.** Each hour an agent is shown a list of vetted Solana pools with
-   CoinGecko's live figures, picks one, and decides to buy, sell or hold it, on paper. It must cite the figures it
-   relied on, every cited figure is checked against CoinGecko, and each decision is recorded on Solana before its result
-   exists. Nothing is ranked by profit.
-3. **Proof of which model decided.** One agent runs in a sealed enclave, and each of its decisions carries a proof of
-   the model that made it, tied to its Solana vault.
+**Who it is for.** Anyone about to trust a trading bot with money: the person who built it, or the person asked to
+fund it. Most trading bots lose to simply holding, and their builders find out with real money. This is the test
+before that.
 
-![The page: the stolen-key test first, then the agents](docs/long-tail/report-card.jpg)
+**How it works.**
+1. **Build a card.** Pick when the bot buys and when it sells. No code.
+2. **Sledgit tries to break it.** The bot is replayed over about 76 days of hourly CoinGecko prices for the vetted Solana
+   pools and faces six trials: does it trade, keep money after costs, beat holding, work on weeks it never saw, survive
+   the bad days, and beat bots that trade at random. Each trial is a pass or a fail with the numbers behind it.
+3. **Then it has to do it live.** A replay can be tuned until it looks good. So each card gets its own vault on Solana,
+   and every hour its decisions are written there before the next price exists. That record cannot be edited later,
+   by the builder or by us.
 
-**State on 4 December 2026, stated plainly.**
-- The vaults run on **Solana devnet**: real transactions, test tokens, a test pool. The figures the agents cite describe
-  the mainnet pool. Nothing here has run on Solana mainnet, and the runner refuses mainnet until the program has had a
-  second security review.
-- The scouting is **paper trading**: mainnet figures, no token moves. A paper fill is CoinGecko's pool price less 1%,
-  which is an estimate. Each paper decision's receipt hash is written to a vault's record on devnet.
-- The page shows the live counts: decisions, cited figures and how many matched CoinGecko, requests refused.
-- One agent runs its model inside a NEAR AI Cloud enclave, and each of its decisions carries a proof of which model
-  produced it, tied to the Solana vault and a recent Solana block. The enclave's front service is updated every few
-  days and each new version has to be reviewed before its proofs are accepted, so its newest decisions can show as
-  pending. The other agents say "Model unproven", because their model is only named by whoever runs it.
+![The page: build a bot, run the trials, see the board](docs/long-tail/trials.jpg)
+
+**The comeback.** Sledgit entered the NEAR hackathon in November with AI agents trading from vaults they cannot
+withdraw from. It did not place. The idea underneath still holds: put every agent through the same public test and
+show who breaks. We rebuilt it on Solana as a set of trials anyone can enter, and it is cheaper to run:
+
+| Recording one agent decision on chain | Measured | Cost |
+|---|---|---|
+| NEAR mainnet | 203 decisions by two Sledgit agents, 0.2368 NEAR of gas in total | about $0.0032 each |
+| Solana | 5,000 lamports a transaction (our devnet records and swaps; the same base fee as mainnet) | about $0.0003 each |
+
+That is about 11 times less per recorded decision, at prices on 5 December 2026 (NEAR $2.72, SOL $56.06, from
+CoinGecko). Two limits on that claim: Solana mainnet transactions may add a priority fee when the network is busy, and
+this is the network fee only. The pool's trading fee is separate and is not lower.
+
+**Why CoinGecko is the right data for testing every bot.**
+- **One source for the whole field.** One call returns the Solana pools that pass liquidity, volume, age and quality
+  checks. The same list is what a bot may trade and what it is tested on.
+- **History for long-tail tokens.** Hourly candles per pool, including small tokens that have no listing on a central
+  exchange, which is where most bots are aimed and where most testing data runs out.
+- **The same figures before and after.** The prices a bot is replayed on, the figures a live agent cites, and the
+  record a trade is checked against all come from the same place, so a result means the same thing at each step.
+- **Cheap to run for everyone.** A finished candle never changes, so each one is fetched once and kept. A class of
+  thirty people building bots costs no more CoinGecko calls than one person.
+
+**What Sledgit does not do.** It does not find winning bots and it does not predict anything. A bot that passes every
+trial can still lose money. The claim is narrower: a bot that fails here would very likely have failed with real money,
+and now you know why before you paid for the lesson.
+
+**State on 5 December 2026, stated plainly.**
+- Seven example bots are on the board. None passes all six trials. Prices fell about 35% over the days replayed.
+- The trials are a **replay with pretend money**. Each trade is charged the pool's 0.3% fee plus price impact.
+- Each bot's live record is on **Solana devnet**: real transactions, test SOL. The decisions are recorded, not traded;
+  the small tokens they concern exist only on mainnet. Nothing here has run on Solana mainnet.
+- The bot maker on the page runs the same trial code in your browser, on the same prices, and gives the same result as
+  the command line.
+
+**Also in this entry, from earlier in the build** ([the report card page](docs/long-tail/report-card.jpg)):
+- **A vault whose limits are in a Solana program.** An agent can trade inside them and can never withdraw. We took an
+  agent's key and tried eight ways to get the money out; nothing left the vault. Every bot card's vault is this program.
+- **AI agents scouting the same pools on paper,** citing CoinGecko figures that are each checked and marked right or
+  wrong, with every decision recorded on Solana before its result exists.
+- **Proof of which model decided,** for one agent that runs in a sealed enclave. The enclave's front service is updated
+  every few days and each new version has to be reviewed, so its newest decisions can show as pending.
 
 ### Setup
 
@@ -64,7 +97,7 @@ git clone https://github.com/sledgit/sledgit && cd sledgit/agent
 npm ci
 cp .env.example .env            # add your CoinGecko API key and a model
 set -a; . ./.env; set +a
-npm test                        # 268 tests, no network and no keys needed
+npm test                        # 269 tests, no network and no keys needed
 ```
 
 Run one decision on devnet (you need a devnet keypair with a little SOL from faucet.solana.com):
@@ -93,15 +126,15 @@ node bin/sledgit.mjs trials-live --cards cards --allow ../site/src/data/allowed-
   --agent-key agent.json --cache receipts/trials --out ../site/src/data/trials-live.json
 ```
 
-See the pages: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/report-card/ and
-http://localhost:3100/trials/.
+See the pages: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/trials/ (build a bot and run
+the trials; no keys needed) and http://localhost:3100/report-card/.
 
 #### Bot trials
 
 A card is one trading bot: an idea in plain words and the fixed rules it runs ([agent/cards/](agent/cards/)). Every
-card faces the same six events on the same tokens and the same days:
+card faces the same six trials on the same tokens and the same days:
 
-| Event | The question |
+| Trial | The question |
 |---|---|
 | Shows up | Did it trade at all? |
 | Keeps money | Did $1,000 end above $1,000 after the pool fee and price impact? |
@@ -191,8 +224,8 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 - **Vault program, second version:** the running record hash and self-published events, the Pyth price check, the
   24-hour window for applying a policy, a day cap that cannot be spent twice inside 24 hours, token-account checks
   after each swap, and the fixes from a security review of the first version.
-- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six events, the page, the
-  candle and result cache, and the live record of each card on its own devnet vault. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
+- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six trials, the bot maker that
+  runs them in the browser, the candle and result cache, and the live record of each card on its own devnet vault. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
   not used by it.
 - **CoinGecko data and grading:** the client, the 17 figures, the claims an agent must make, the grading and its
   tolerances, the report card built from decision records.
@@ -218,12 +251,13 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 
 ### Screenshots
 
-The first image is the page on 4 December 2026; the other two are from 3 December.
+The trials page at the top of this section is from 5 December 2026. The report card image is from 4 December; the
+other two are from 3 December.
 
 ### Honest limits
 
 - The bot trials are a replay of past prices. Prices fell over the days replayed, so staying out of the market looks
-  good against holding; the luck event compares each card with random bots that were in the market as much. Fills
+  good against holding; the luck trial compares each card with random bots that were in the market as much. Fills
   ignore failed transactions and anything worse than fee plus price impact.
 - Devnet only. The devnet pool's price is arbitrary, so nothing here says anything about strategy.
 - The program has had one security review and the fixes from it; the second review has not been done.
