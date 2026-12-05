@@ -44,7 +44,7 @@ const SOLANA_PAGES: { path: string; where: string; title: string; bar: React.Rea
   { path: "/report-card/", where: "Devnet", title: "This page reads Solana devnet",
     bar: <>Solana devnet · real transactions with test tokens · market figures are from CoinGecko for the mainnet pool</> },
   { path: "/trials/", where: "Replay", title: "This page replays past prices of Solana pools",
-    bar: <>Replay of past prices · pretend money · Solana mainnet pools, hourly prices from CoinGecko · not a forecast and not advice</> },
+    bar: <>Pretend money · past prices from CoinGecko · not advice</> },
 ];
 
 export function NetworkToggle({ net }: { net: NetworkId }) {

@@ -64,7 +64,7 @@ git clone https://github.com/sledgit/sledgit && cd sledgit/agent
 npm ci
 cp .env.example .env            # add your CoinGecko API key and a model
 set -a; . ./.env; set +a
-npm test                        # 267 tests, no network and no keys needed
+npm test                        # 268 tests, no network and no keys needed
 ```
 
 Run one decision on devnet (you need a devnet keypair with a little SOL from faucet.solana.com):
@@ -88,6 +88,9 @@ node bin/sledgit.mjs report-card --outcomes receipts/solana-devnet/<vault>.outco
 # bot trials: every card in a folder through six events on CoinGecko's hourly prices for the allowed pools
 node bin/sledgit.mjs trials --cards cards --allow ../site/src/data/allowed-pools.json --cache receipts/trials \
   --out ../site/src/data/trials-board.json
+# a card live: this hour's decisions go on the card's own devnet vault before the next price exists
+node bin/sledgit.mjs trials-live --cards cards --allow ../site/src/data/allowed-pools.json --vaults vaults.json \
+  --agent-key agent.json --cache receipts/trials --out ../site/src/data/trials-live.json
 ```
 
 See the pages: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/report-card/ and
@@ -101,16 +104,21 @@ card faces the same six events on the same tokens and the same days:
 | Event | The question |
 |---|---|
 | Shows up | Did it trade at all? |
-| Keeps money after costs | Did $1,000 end above $1,000 after the pool fee and price impact? |
-| Beats doing nothing | Did it beat buying and holding on most tokens? |
-| Works on weeks it never saw | Did it still beat holding on the last third of the days? |
-| Survives the bad days | Was its deepest fall smaller than holding's? |
-| Is not just luck | Did it beat 90% of 200 bots that trade at random as often? |
+| Keeps money | Did $1,000 end above $1,000 after the pool fee and price impact? |
+| Beats holding | Did it beat buying and holding on most tokens? |
+| Unseen weeks | Did it still beat holding on the last third of the days? |
+| Bad days | Was its deepest fall smaller than holding's? |
+| Not luck | Did it beat 90% of 200 bots that trade at random as often? |
 
 A bot decides at an hour's close and is filled at the next hour's open. A result can be re-run by anyone from the same
 rules and prices; the builder, engine and model a card names are claims and do not change the score. Each candle is
 fetched from CoinGecko once, and a card's result for a day is worked out once. It is a replay of past prices with
 pretend money, not a forecast.
+
+A replay can be tuned until it looks good, so each card also runs live. It has its own vault on Solana devnet, and
+each hour the hash of its decisions for every token is written to that vault before the next candle exists
+([trials/live.ts](agent/src/trials/live.ts)). The live result is the same replay code started at the hour the card
+went live. `vaults.json` maps a card's rules fingerprint to its vault and that hour.
 
 The Solana program: `cd solana && anchor build && cargo test -p sledgit-vault --lib && (cd tests && cargo test)`.
 More in [solana/README.md](solana/README.md).
@@ -160,6 +168,8 @@ at `AfVgXnXhBR1n8XqtrxjLkuzZHvioJZJfBYjRAiwmQmw2`.
   A reader who misses a transaction gets a hash that does not match.
 - **Changing the limits takes 24 hours.** A new policy is proposed, waits, and can then be applied. Freezing is
   immediate.
+- **Every bot card has its own vault.** Its hourly decisions are committed there before their result exists, which
+  is what separates a card's live record from its replay.
 - **Paper decisions are committed on chain too.** Before a paper trade is booked, the hash of its receipt (the figures
   shown, the pick, the model's answer) is written to a vault's record on devnet. A paper record that could be edited
   after the price moved would be worthless; this one cannot be. If the owner freezes that vault, the paper desk stops.
@@ -181,8 +191,8 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 - **Vault program, second version:** the running record hash and self-published events, the Pyth price check, the
   24-hour window for applying a policy, a day cap that cannot be spent twice inside 24 hours, token-account checks
   after each swap, and the fixes from a security review of the first version.
-- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six events, the board and its
-  page, and the candle and result cache. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
+- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six events, the page, the
+  candle and result cache, and the live record of each card on its own devnet vault. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
   not used by it.
 - **CoinGecko data and grading:** the client, the 17 figures, the claims an agent must make, the grading and its
   tolerances, the report card built from decision records.

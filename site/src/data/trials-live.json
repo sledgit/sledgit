@@ -1,0 +1,134 @@
+{
+ "schema": "sledgit.trials-live/1",
+ "generated_at": "2026-12-05T02:27:48.506Z",
+ "network": "solana-devnet",
+ "attribution": "Data provided by CoinGecko",
+ "cards": [
+  {
+   "name": "Calm Dipper",
+   "rules_sha256": "859c099e808089fe316369fa7f33151bbb6ed784c4560ad60aa1d3e4ddebbcd1",
+   "vault": "6dBpn7EwcTrtVDGEfEJkbfh8VqoZqmY2Zp6rLvPXYRCK",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "4LuegpDmfnNLjERiNXghLhG2G4QasHt8Hc3sUckmdBf3hrk6fGScH9vkcd8wR9A2pkJpWzaSDqt39fQ71w2d4jdZ",
+    "url": "https://explorer.solana.com/tx/4LuegpDmfnNLjERiNXghLhG2G4QasHt8Hc3sUckmdBf3hrk6fGScH9vkcd8wR9A2pkJpWzaSDqt39fQ71w2d4jdZ?cluster=devnet",
+    "buys": 0,
+    "sells": 0
+   }
+  },
+  {
+   "name": "Dip Buyer",
+   "rules_sha256": "ce3720409963488ecfc2bbf8d8c535685ddc2fdb8d3c5552eb80dfd0c9234607",
+   "vault": "2hoFXL26jFYjRhuM9WnxcEBR4JVd4Z3A1rLCBBJ1jTZS",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "cSarJhn4Y2dyv6MSsJ1YmGDAwDbvAs7sYZC9Fd9xYRG1EhzNo8JJXkNNXRgCmWXnM9NHgZ3Coud3JHfaordFsJK",
+    "url": "https://explorer.solana.com/tx/cSarJhn4Y2dyv6MSsJ1YmGDAwDbvAs7sYZC9Fd9xYRG1EhzNo8JJXkNNXRgCmWXnM9NHgZ3Coud3JHfaordFsJK?cluster=devnet",
+    "buys": 13,
+    "sells": 0
+   }
+  },
+  {
+   "name": "The Holder",
+   "rules_sha256": "e3663d70cbe06807b5ccab863108b8f8248d339d0c835850c3b4d5d63fa083f4",
+   "vault": "C18PrETXw568bbB7rNsC26gE6rpzLFw1KmH1FFqVJpmj",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "4MeKjtDmxumu3nUT21CTcQpThwxxW96ueZ1xmvexvki49PdJoHv8BYr6foU9ibY8SYR8qzVYMm14i8YRDk45zQ18",
+    "url": "https://explorer.solana.com/tx/4MeKjtDmxumu3nUT21CTcQpThwxxW96ueZ1xmvexvki49PdJoHv8BYr6foU9ibY8SYR8qzVYMm14i8YRDk45zQ18?cluster=devnet",
+    "buys": 14,
+    "sells": 0
+   }
+  },
+  {
+   "name": "Momentum Chaser",
+   "rules_sha256": "b71bd5a2e01ee7662913868fe04d9cb1898a7bcf95781b43abccbed8135becf6",
+   "vault": "873PCPi6bKoQM4rKnwggPDEbzDxdWix4czMBghkGxGW",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "3Wug4CuviXrYMvoffRBaVXs8kNTKXYbYy81GLUr8iihgMb9RCbDgpqj6pjGdCnGDQx1rEDbS4FdJRP9MdCwDHJ9T",
+    "url": "https://explorer.solana.com/tx/3Wug4CuviXrYMvoffRBaVXs8kNTKXYbYy81GLUr8iihgMb9RCbDgpqj6pjGdCnGDQx1rEDbS4FdJRP9MdCwDHJ9T?cluster=devnet",
+    "buys": 0,
+    "sells": 0
+   }
+  },
+  {
+   "name": "Nervous Scalper",
+   "rules_sha256": "c4af211aa2ae34fdab3af9099857e92e8f2728810dcc04f1413df7b256d7b8f0",
+   "vault": "4S6QNxi4HTt1b1U9BN4Btb2Smcsu8KQpTdwxTL7GLQvY",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "wwFhcCNNzytQ5rFEXeMo7tcvLAcAYNT7NP1PpZgBXVrGCr2vDihuHVNiNjjJc9g4LwpDVnEe7iPFudiUQ6ZPpf2",
+    "url": "https://explorer.solana.com/tx/wwFhcCNNzytQ5rFEXeMo7tcvLAcAYNT7NP1PpZgBXVrGCr2vDihuHVNiNjjJc9g4LwpDVnEe7iPFudiUQ6ZPpf2?cluster=devnet",
+    "buys": 0,
+    "sells": 0
+   }
+  },
+  {
+   "name": "The Sleeper",
+   "rules_sha256": "f73709e3eae8ae2ae3937e145cba8b58605e55257bb841353ba89045940dc317",
+   "vault": "BAzareL7zDPYdP5sgyn2hHgZPwrCApD4wTcfSEeqpeXB",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "4A4Ju2sgLNGeGvUxU2bZ4Kf9o2QYD4JoA6Psf1Ln7apFcgpsnjVQocrR5F1HGVWP9GHo1gzn7wuYro9D3YdYgHj1",
+    "url": "https://explorer.solana.com/tx/4A4Ju2sgLNGeGvUxU2bZ4Kf9o2QYD4JoA6Psf1Ln7apFcgpsnjVQocrR5F1HGVWP9GHo1gzn7wuYro9D3YdYgHj1?cluster=devnet",
+    "buys": 0,
+    "sells": 0
+   }
+  },
+  {
+   "name": "Trend Rider",
+   "rules_sha256": "3976b30dfe25a31d3797768504d385cf68e9441050c40f2217c5f4a1ea2c6715",
+   "vault": "CKvoJG8kCJvNowKAYtzNiUR28R4CRTfGokcUxCfZwDrm",
+   "since": "2026-12-05T01:00:00.000Z",
+   "recorded": 1,
+   "bot_usd": 1000,
+   "hold_usd": 1000,
+   "trades": 0,
+   "hours": 1,
+   "last": {
+    "hour": "2026-12-05T01:00:00.000Z",
+    "tx": "3sEuE3bKXDWMWN7nRiqESrBhYJ9nPnryATbsW9pjjTgMjgm5qo9sD3PTBHJii15zsX1jworJTrBPgachCzKFZHuW",
+    "url": "https://explorer.solana.com/tx/3sEuE3bKXDWMWN7nRiqESrBhYJ9nPnryATbsW9pjjTgMjgm5qo9sD3PTBHJii15zsX1jworJTrBPgachCzKFZHuW?cluster=devnet",
+    "buys": 0,
+    "sells": 0
+   }
+  }
+ ]
+}

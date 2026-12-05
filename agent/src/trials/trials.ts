@@ -52,9 +52,8 @@ export function runTrials(card: Card, fields: Field[]): TrialResult {
   const trades = tokens.reduce((s, t) => s + t.buys + t.sells, 0), costs = mean(tokens.map((t) => t.costs_usd));
   const bot = mean(tokens.map((t) => t.bot)), hold = mean(tokens.map((t) => t.hold));
   const beat = tokens.filter((t) => t.bot > t.hold).length;
-  const late = (r: Run) => total(r, cut(r)), early = (r: Run) => total(r, 0, cut(r));
+  const late = (r: Run) => total(r, cut(r));
   const lateBot = mean(runs.map((r) => late(r.bot))), lateHold = mean(runs.map((r) => late(r.hold)));
-  const earlyBot = mean(runs.map((r) => early(r.bot))), earlyHold = mean(runs.map((r) => early(r.hold)));
   const fall = mean(tokens.map((t) => t.deepest_fall)), holdFall = mean(tokens.map((t) => t.hold_deepest_fall));
   // Random bots: each trades as often as the card did on that token and holds about as long.
   const random: number[] = [];
@@ -63,18 +62,13 @@ export function runTrials(card: Card, fields: Field[]): TrialResult {
   const started = trades >= MIN_TRADES;
 
   const events: Event[] = [
-    { id: "starts", name: "Shows up", pass: started,
-      why: started ? `Made ${trades} trades across ${tokens.length} tokens.` : `Made ${trades} trades in ${Math.round(scored / 24)} days. A bot that does not trade cannot be judged.` },
-    { id: "costs", name: "Keeps money after costs", pass: bot > 0,
-      why: `${usd(START_USD)} became ${usd(START_USD * (1 + bot))} on average, after ${usd(costs)} in fees and price impact.` },
-    { id: "holding", name: "Beats doing nothing", pass: beat * 2 > tokens.length,
-      why: `Beat simply buying and holding on ${beat} of ${tokens.length} tokens (bot ${pct(bot)}, holding ${pct(hold)}).` },
-    { id: "unseen", name: "Works on weeks it never saw", pass: lateBot > lateHold,
-      why: `Practice weeks: bot ${pct(earlyBot)}, holding ${pct(earlyHold)}. Unseen weeks: bot ${pct(lateBot)}, holding ${pct(lateHold)}.` },
-    { id: "falls", name: "Survives the bad days", pass: fall > holdFall,
-      why: `Its deepest fall averaged ${pct(fall)}; holding's was ${pct(holdFall)}.` },
-    { id: "luck", name: "Is not just luck", pass: started && beaten >= LUCK_BAR,
-      why: started ? `Did better than ${Math.round(beaten * 100)}% of ${RANDOM_BOTS} bots trading at random as often. The bar is ${LUCK_BAR * 100}%.` : "Nothing to compare: it did not trade." },
+    { id: "starts", name: "Shows up", pass: started, why: `${trades} trades in ${Math.round(scored / 24)} days.` },
+    { id: "costs", name: "Keeps money", pass: bot > 0, why: `${usd(START_USD)} became ${usd(START_USD * (1 + bot))}, after ${usd(costs)} in costs.` },
+    { id: "holding", name: "Beats holding", pass: beat * 2 > tokens.length, why: `Beat holding on ${beat} of ${tokens.length} tokens: ${pct(bot)} against ${pct(hold)}.` },
+    { id: "unseen", name: "Unseen weeks", pass: lateBot > lateHold, why: `On weeks it never saw: ${pct(lateBot)} against ${pct(lateHold)} for holding.` },
+    { id: "falls", name: "Bad days", pass: fall > holdFall, why: `Deepest fall ${pct(fall)}; holding's was ${pct(holdFall)}.` },
+    { id: "luck", name: "Not luck", pass: started && beaten >= LUCK_BAR,
+      why: started ? `Beat ${Math.round(beaten * 100)}% of ${RANDOM_BOTS} random bots. Needs ${LUCK_BAR * 100}%.` : "It did not trade." },
   ];
   const claimed = Object.fromEntries((["builder", "engine", "model"] as const).filter((k) => card[k]).map((k) => [k, card[k]]));
   return {

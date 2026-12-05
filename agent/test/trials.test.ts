@@ -101,7 +101,7 @@ test("the trials: a bot that buys low and sells high on a wave passes; one that 
   assert.ok(swing.bot_usd > swing.hold_usd);
   const churn = runTrials(card({ stake: 1, buy_when: [{ signal: "change", hours: 1, op: "above", value: -100 }], sell_when: [{ signal: "held", op: "above", value: 0 }] }, "Churn"), fields);
   assert.equal(churn.events.find((e) => e.id === "costs")!.pass, false);
-  assert.match(churn.events.find((e) => e.id === "costs")!.why, /fees and price impact/);
+  assert.match(churn.events.find((e) => e.id === "costs")!.why, /in costs/);
   const idle = runTrials(card({ stake: 1, buy_when: [{ signal: "change", hours: 1, op: "above", value: 900 }], sell_when: [] }, "Idle", { engine: "an engine", model: "a model" }), fields);
   assert.equal(idle.events.find((e) => e.id === "starts")!.pass, false);
   assert.equal(idle.events.find((e) => e.id === "luck")!.pass, false);
@@ -231,4 +231,52 @@ test("the command: one field a day ending at 00:00 UTC; a second run the same da
   assert.deepEqual(JSON.parse(readFileSync(join(dir, "board.json"), "utf8")).results, b1.results);
   assert.equal(readFileSync(join(dir, "cache", "stats.jsonl"), "utf8").trim().split("\n").length, 3);
   assert.equal(await trials([], {}, { log: () => {} }), 2);
+});
+
+test("live: an hour's decisions are recorded on the card's vault before they are kept, once per hour, and the live result starts at the hour it went live", async () => {
+  const { decideAt, liveHash, liveResult, liveRound } = await import("../src/trials/live.js");
+  const dir = mkdtempSync(join(tmpdir(), "trials-live-"));
+  const n = 900, since = T0 + 700 * 3600;
+  const all = [field("A", wave(n, 48, 0.12)), field("B", wave(n, 60, 0.15))];
+  const upTo = (k: number) => all.map((f) => ({ ...f, candles: f.candles.slice(0, k) }));
+  const c = card({ stake: 1, buy_when: [{ signal: "vs_average", hours: 48, op: "below", value: -6 }], sell_when: [{ signal: "vs_average", hours: 48, op: "above", value: 6 }] }, "Swing");
+  const entry = { vault: "Vau1t11111111111111111111111111111111111111", since: new Date(since * 1000).toISOString() };
+  const sent: { vault: string; hash: string; note: string }[] = [];
+  let ok = true;
+  const record = async (vault: string, hash: string, note: string) => { sent.push({ vault, hash, note }); return { tx: `tx${sent.length}`, ok, events: [], outcome: "skipped" as const, ...(ok ? {} : { failure: "frozen" }) }; };
+
+  // Before it went live there is nothing to record.
+  const early = await liveRound(c, entry, upTo(650), dir, record as never);
+  assert.equal(sent.length, 0);
+  assert.equal(early.recorded, 0);
+
+  const first = await liveRound(c, entry, upTo(710), dir, record as never);
+  assert.equal(sent.length, 1);
+  assert.match(sent[0].note, /^card:\d+b\d+s$/);
+  const hour = new Date(all[0].candles[709][0] * 1000).toISOString();
+  assert.equal(sent[0].hash, liveHash(first.rules_sha256, hour, decideAt(c, upTo(710), since, all[0].candles[709][0])));
+  assert.equal(first.recorded, 1);
+  assert.equal(first.last!.tx, "tx1");
+  assert.match(first.last!.url, /explorer\.solana\.com\/tx\/tx1\?cluster=devnet/);
+
+  await liveRound(c, entry, upTo(710), dir, record as never);
+  assert.equal(sent.length, 1, "the same hour is not recorded twice");
+
+  ok = false;
+  const refused = await liveRound(c, entry, upTo(711), dir, record as never);
+  assert.equal(sent.length, 2);
+  assert.equal(refused.recorded, 1, "a record the chain did not accept is not kept");
+  ok = true;
+  const later = await liveRound(c, entry, upTo(900), dir, record as never);
+  assert.equal(later.recorded, 2);
+  assert.equal(later.hours, 200, "200 hours since it went live");
+
+  // A decision uses only candles up to its hour: later candles do not change it.
+  assert.deepEqual(decideAt(c, upTo(900), since, all[0].candles[709][0]), decideAt(c, upTo(710), since, all[0].candles[709][0]));
+  // The live result is the replay started at the live hour, not the whole history.
+  const r = liveResult(c, upTo(900), since);
+  assert.ok(r.trades > 0 && r.trades < 30);
+  assert.equal(liveResult(c, upTo(650), since).hours, 0);
+  const acts = decideAt(c, upTo(900), since, all[0].candles[899][0]).map((d) => d.action);
+  assert.ok(acts.every((a) => ["buy", "sell", "wait", "keep"].includes(a)) && acts.length === 2);
 });
