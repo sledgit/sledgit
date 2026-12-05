@@ -50,7 +50,7 @@ export default function Trials() {
   return (
     <>
       <PageHead eyebrow="Build the best bot · prove every claim · top the board" title="Build a bot. We try to break it."
-        lede="Pick when it buys and when it sells. We run it through six trials on real Solana token prices, before you risk real money." />
+        lede="Pick when it buys and when it sells. It faces six trials on real Solana token prices, before you risk real money." />
       <BotMaker rivals={rs.map((r) => ({ passed: r.passed, edge: r.bot_usd - r.hold_usd }))} />
       <h2 style={{ margin: "0 0 16px" }}>The board</h2>
       <div className="tc-grid">
@@ -65,7 +65,7 @@ export default function Trials() {
         })}
       </div>
       <p className="muted" style={{ margin: "0 0 20px", fontSize: 12.5 }}>
-        Pretend money on {days} days of past prices for {rs[0]?.tokens.length ?? 0} tokens. Not a forecast and not advice. {board.attribution}.
+        Pretend money on {days} days of past prices for {rs[0]?.tokens.length ?? 0} tokens. Not a forecast and not advice. <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">{board.attribution}</a>.
       </p>
       <div className="faq">
         <details>

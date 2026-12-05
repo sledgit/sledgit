@@ -316,7 +316,7 @@ test("allowed pools: only pools a vault can hold are listed, and every dropped p
   assert.deepEqual(list.pools.map((p) => [p.pool, p.base_symbol, p.money]), [[P(0), "Bonk", "SOL"]]);
   assert.deepEqual(list.dropped.map((d) => d.why).sort(), ["below_threshold", "both_sides_money", "malformed", "no_sol_or_usdc_side", "token_program"]);
   assert.ok(!JSON.stringify(list).includes("<img"), "a symbol that is not a plain ticker is not kept");
-  assert.equal(list.attribution, "Data provided by CoinGecko");
+  assert.equal(list.attribution, "Powered by CoinGecko API");
 });
 
 test("allowed pools: the filter request carries only numbers and plain ids", async () => {

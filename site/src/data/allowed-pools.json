@@ -1,7 +1,7 @@
 {
   "schema": "sledgit.allowed-pools/1",
   "generated_at": "2026-12-03T11:48:38.256Z",
-  "attribution": "Data provided by CoinGecko",
+  "attribution": "Powered by CoinGecko API",
   "rules": {
     "network": "solana",
     "dex": "orca",

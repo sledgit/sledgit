@@ -1,7 +1,9 @@
 // CoinGecko API client for the on-chain (GeckoTerminal) data the agents are graded on. The key comes from the
 // environment and is sent only as a header to CoinGecko's own host; it is never logged or put in an error.
 export const COINGECKO_API = "https://pro-api.coingecko.com/api/v3";
-export const ATTRIBUTION = "Data provided by CoinGecko";
+/** The on-chain data comes from CoinGecko's API (GeckoTerminal); this is the wording its attribution guide lists for it. */
+export const ATTRIBUTION = "Powered by CoinGecko API";
+export const ATTRIBUTION_URL = "https://www.coingecko.com/en/api";
 
 export type Fetch = (url: string, init: { headers: Record<string, string>; signal: AbortSignal }) => Promise<{ status: number; ok: boolean; json(): Promise<unknown> }>;
 

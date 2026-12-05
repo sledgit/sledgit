@@ -576,17 +576,18 @@ a.tc-mark::after{content:"↗";font-size:1.1em;line-height:1}
 .tc-ev .no span{color:#8D958F}
 /* Bot maker. */
 .maker{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:28px;align-items:start;margin:0 0 36px;padding:20px;border:1px solid var(--line);border-radius:var(--r);background:var(--panel)}
-@media(max-width:760px){.maker{grid-template-columns:1fr;padding:16px}}
+@media(max-width:760px){.maker{grid-template-columns:1fr;padding:16px}.maker-empty{display:none}}
 .maker fieldset{border:0;padding:0;margin:0 0 16px;display:grid;gap:6px}
 .maker legend{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--strong);padding:0;margin-bottom:8px}
 .maker-name{display:flex;align-items:center;gap:10px;font:600 12px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:16px}
 .maker-name input{flex:1;max-width:260px}
-.maker-opt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 12px;border:1px solid var(--line2);border-radius:var(--r);cursor:pointer;color:var(--text)}
+.maker-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r);color:var(--text)}
+.maker-opt label{display:flex;align-items:center;gap:10px;cursor:pointer}
+.maker-steps{display:inline-flex;flex-wrap:wrap;gap:4px}
+.maker-steps button{font:600 12.5px var(--mono);color:var(--muted);background:var(--bg2);border:1px solid var(--line2);border-radius:4px;padding:5px 9px;cursor:pointer;min-width:44px}
+.maker-steps button.on{color:#0B0D0C;background:var(--volt);border-color:var(--volt)}
 .maker-opt.on{border-color:var(--volt);color:var(--strong)}
 .maker-opt input[type=radio],.maker-opt input[type=checkbox]{accent-color:var(--volt)}
-.maker-val{display:flex;align-items:center;gap:10px;margin-left:auto;min-width:0}
-.maker-val input{accent-color:var(--volt);width:140px;max-width:38vw}
-.maker-val b{font:600 13px var(--mono);color:var(--strong);min-width:92px;text-align:right;white-space:nowrap}
 .maker-go{font-size:17px;padding:11px 18px}
 .maker-go:disabled{opacity:.6;cursor:wait}
 .maker-out{display:grid;gap:12px;justify-items:center}

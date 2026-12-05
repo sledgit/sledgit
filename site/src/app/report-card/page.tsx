@@ -237,7 +237,7 @@ export default function ReportCard() {
         </p>
       </Section>
       <p className="muted" style={{ fontSize: 12.5 }}>
-        {card.attribution}. Figures come from the CoinGecko API (GeckoTerminal on-chain data) at the moment of each decision, and are sealed in that decision&apos;s receipt, so the grading can be repeated by anyone. Updated {when(card.generated_at)}.
+        <a href="https://www.coingecko.com/en/api" target="_blank" rel="noopener noreferrer">{card.attribution}</a>. Figures come from the CoinGecko API (GeckoTerminal on-chain data) at the moment of each decision, and are sealed in that decision&apos;s receipt, so the grading can be repeated by anyone. Updated {when(card.generated_at)}.
       </p>
     </>
   );
