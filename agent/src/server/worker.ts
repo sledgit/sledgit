@@ -1,0 +1,160 @@
+// The hourly worker of the bot trials. It holds the keys (CoinGecko, and two devnet keys: one that creates vaults,
+// one that records decisions) and has no open port. One round:
+//   1. entries waiting in queue/ get a vault (a few per round),
+//   2. every bot's decisions for the hour just finished go on its vault,
+//   3. the board is rebuilt, and once a day the table of every bot the page's menu can build,
+//   4. the results are published to public/ for the web process to serve. Prices never leave this process.
+import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { loadAllowList, type AllowList } from "../coingecko/allowlist.js";
+import { ATTRIBUTION, CoinGecko } from "../coingecko/client.js";
+import { DEFAULT_POOL, SOLANA_NETS, SolanaVault } from "../solana/adapter.js";
+import { createVault, lamports, loadSolanaKey, newKeyFile } from "../solana/setup.js";
+import { type Keypair, Pubkey, Rpc } from "../solana/tx.js";
+import type { TxResult } from "../vault.js";
+import { type Card, rulesHash } from "../trials/card.js";
+import { buildMenu, cachedTrials, dayFields, loadCards, type CacheStats } from "../trials/cli.js";
+import { liveRound, type LiveCard, type Record1, type VaultMap } from "../trials/live-core.js";
+import { allMenuCards, menuCard, type Choice, type MenuFile } from "../trials/menu.js";
+import { board } from "../trials/trials.js";
+import { cleanEntry, LOG_NAMES } from "./web.js";
+
+export const WORKER = { hours: 2000, perRound: 5, minOwnerSol: 0.2, vaultSol: 0.02, firstVaultId: 1000, keepLogDays: 30, keepResultDays: 3, maxEntries: 400 };
+export interface Entry { name: string; choice: Choice; vault: string; vault_id: number; since: string; day: string }
+export interface WorkerDeps {
+  dir: string; cards: string; allow: AllowList; now: number; log: (s: string) => void;
+  cg?: Pick<CoinGecko, "ohlcv">;
+  /** Create a vault for an entry; resolves to its address. */
+  makeVault: (vaultId: number) => Promise<string>;
+  record: Record1;
+  ownerSol: () => Promise<number>;
+  /** The bots the page's menu can build; all of them unless a test passes fewer. */
+  menuCards?: Card[];
+}
+
+const readJson = <T>(f: string, empty: T): T => (existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : empty);
+/** Replace a file in one step, so a reader never sees half of it. */
+function put(f: string, v: unknown, mode = 0o640): void { writeFileSync(`${f}.tmp`, JSON.stringify(v), { mode }); renameSync(`${f}.tmp`, f); }
+const lastHour = (now: number) => new Date((Math.floor(now / 3_600_000) - 1) * 3_600_000).toISOString();
+
+/** Step 1: give waiting entries a vault. An entry is checked again here: the queue is written by the web process. */
+export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken: Set<string>): Promise<number> {
+  const queue = join(d.dir, "queue"), state = join(d.dir, "state");
+  if (!existsSync(queue)) return 0;
+  const files = readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => ({ f, t: statSync(join(queue, f)).mtimeMs })).sort((a, b) => a.t - b.t);
+  let done = 0;
+  for (const { f } of files.slice(0, WORKER.perRound)) {
+    const path = join(queue, f), sha = f.slice(0, 64);
+    let e: ReturnType<typeof cleanEntry>;
+    try { e = statSync(path).size > 4096 ? { error: "too large" } : cleanEntry(JSON.parse(readFileSync(path, "utf8"))); } catch { e = { error: "unreadable" }; }
+    if ("error" in e || e.sha !== sha) { d.log(`entry ${sha.slice(0, 8)} refused: ${"error" in e ? e.error : "its name does not match its rules"}`); rmSync(path); continue; }
+    if (entries[sha] || taken.has(sha)) { rmSync(path); continue; }
+    if (Object.keys(entries).length >= WORKER.maxEntries) { d.log("entries are full; the queue waits"); break; }
+    const sol = await d.ownerSol();
+    if (sol < WORKER.minOwnerSol) { d.log(`owner key has ${sol} SOL, under ${WORKER.minOwnerSol}: no vaults created until it is topped up`); break; }
+    const id = WORKER.firstVaultId + readJson<number>(join(state, "next-vault.json"), 0);
+    // The counter moves first: a vault that was half created is never retried under the same id.
+    put(join(state, "next-vault.json"), id - WORKER.firstVaultId + 1);
+    try {
+      const vault = await d.makeVault(id);
+      entries[sha] = { name: e.name, choice: e.choice, vault, vault_id: id, since: lastHour(d.now), day: new Date(d.now).toISOString().slice(0, 10) };
+      put(join(state, "entries.json"), entries);
+      rmSync(path);
+      done++;
+      d.log(`entry ${sha.slice(0, 8)} "${e.name}": vault ${vault} (id ${id})`);
+    } catch (err) { d.log(`entry ${sha.slice(0, 8)}: vault not created (${(err as Error).message.split("\n")[0].slice(0, 160)}); it stays queued`); break; }
+  }
+  return done;
+}
+
+/** Yesterday's and today's visitor events as counts: what the daily check reads. Private. */
+export function summarise(dir: string, day: string): Record<string, unknown> {
+  const f = join(dir, "logs", `events-${day}.jsonl`);
+  const by: Record<string, number> = Object.fromEntries(LOG_NAMES.map((n) => [n, 0])), pages: Record<string, number> = {}, errors: Record<string, number> = {};
+  let lines = 0;
+  if (existsSync(f)) for (const l of readFileSync(f, "utf8").split("\n")) {
+    if (!l) continue;
+    try {
+      const e = JSON.parse(l) as { e: string; p: string; d?: { why?: string } };
+      lines++; by[e.e] = (by[e.e] ?? 0) + 1;
+      if (e.e === "view") pages[e.p] = (pages[e.p] ?? 0) + 1;
+      if (e.d?.why) { const k = `${e.e}: ${String(e.d.why).replace(/\d+/g, "#").slice(0, 100)}`; errors[k] = (errors[k] ?? 0) + 1; }
+    } catch { /* a torn line is skipped */ }
+  }
+  const top = (m: Record<string, number>, n: number) => Object.fromEntries(Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n));
+  return { day, lines, events: by, pages: top(pages, 20), problems: top(errors, 20) };
+}
+
+export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded: number; cards: number; calls: number }> {
+  const state = join(d.dir, "state"), pub = join(d.dir, "public"), cache = join(d.dir, "cache");
+  for (const x of [state, pub, cache, join(cache, "results"), join(state, "live")]) mkdirSync(x, { recursive: true });
+  const examples = loadCards(d.cards);
+  const seeds = readJson<VaultMap>(join(state, "vaults.json"), {});
+  const entries = readJson<Record<string, Entry>>(join(state, "entries.json"), {});
+  const admitted = await admit(d, entries, new Set(examples.map((c) => rulesHash(c.rules))));
+
+  const stats: CacheStats = { candle_calls: 0, pools: 0, results_reused: 0, results_run: 0 };
+  const cg = d.cg && { ohlcv: (...a: Parameters<CoinGecko["ohlcv"]>) => { stats.candle_calls++; return d.cg!.ohlcv(...a); } };
+  const { fields, live, until } = await dayFields(cg, d.allow, WORKER.hours, cache, d.now);
+
+  // Entered bots are rebuilt from their menu choice: the name is the only text an entrant supplied.
+  const cards: { card: Card; where?: VaultMap[string] }[] = [
+    ...examples.map((card) => ({ card, where: seeds[rulesHash(card.rules)] })),
+    ...Object.entries(entries).map(([, e]) => ({ card: menuCard(e.choice, e.name), where: { vault: e.vault, since: e.since } })),
+  ];
+  const lives: LiveCard[] = [];
+  let recorded = 0;
+  for (const { card, where } of cards) {
+    if (!where) continue;
+    try {
+      const c = await liveRound(card, where, live, join(state, "live"), async (v, h, n) => { const r = await d.record(v, h, n); if (r.ok) recorded++; return r; }, d.log);
+      lives.push(c);
+    } catch (err) { d.log(`${card.name}: live record failed (${(err as Error).message.split("\n")[0].slice(0, 160)})`); }
+  }
+  const results = board(cards.map(({ card }) => cachedTrials(card, fields, join(cache, "results"), stats)));
+  const field_until = new Date(until * 1000).toISOString(), generated_at = new Date(d.now).toISOString();
+  put(join(pub, "board.json"), { schema: "sledgit.trials-board/1", generated_at, field_until, attribution: ATTRIBUTION, results });
+  put(join(pub, "live.json"), { schema: "sledgit.trials-live/1", generated_at, network: "solana-devnet", attribution: ATTRIBUTION, cards: lives });
+  put(join(pub, "entries.json"), Object.fromEntries(Object.entries(entries).map(([sha, e]) => [sha, { name: e.name, vault: e.vault, since: e.since }])));
+  const menuFile = join(pub, "menu.json");
+  if (readJson<MenuFile | null>(menuFile, null)?.field_until !== field_until) {
+    put(menuFile, buildMenu(d.menuCards ?? allMenuCards(), fields, join(cache, "results"), stats, field_until));
+    d.log("menu rebuilt for the day");
+  }
+  // Private: counts for the daily check, and how the round went.
+  const today = generated_at.slice(0, 10), yesterday = new Date(d.now - 86_400_000).toISOString().slice(0, 10);
+  put(join(state, "events-summary.json"), { today: summarise(d.dir, today), yesterday: summarise(d.dir, yesterday) });
+  put(join(state, "last-round.json"), { at: generated_at, admitted, recorded, cards: cards.length, live: lives.length, entries: Object.keys(entries).length, ...stats });
+  prune(join(d.dir, "logs"), WORKER.keepLogDays, d.now);
+  prune(join(cache, "results"), WORKER.keepResultDays, d.now);
+  d.log(`round: ${cards.length} bots, ${recorded} recorded, ${admitted} admitted, CoinGecko calls ${stats.candle_calls}, results reused ${stats.results_reused}, worked out ${stats.results_run}`);
+  return { admitted, recorded, cards: cards.length, calls: stats.candle_calls };
+}
+
+function prune(dir: string, days: number, now: number): void {
+  if (!existsSync(dir)) return;
+  for (const f of readdirSync(dir)) { const p = join(dir, f); try { if (now - statSync(p).mtimeMs > days * 86_400_000) rmSync(p); } catch { /* gone already */ } }
+}
+
+/** `node worker.mjs round` or `node worker.mjs keygen <file>`. Devnet only.
+ * Env: SLEDGIT_DIR, SLEDGIT_CARDS, SLEDGIT_FIELD, SLEDGIT_OWNER_KEY, SLEDGIT_AGENT_KEY, COINGECKO_API_KEY, [SLEDGIT_SOLANA_RPC]. */
+export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
+  const log = (s: string) => console.log(s);
+  if (argv[0] === "keygen" && argv[1]) { log(newKeyFile(argv[1])); return 0; }
+  if (argv[0] !== "round") { log("usage: worker round | worker keygen <file>"); return 2; }
+  for (const k of ["SLEDGIT_DIR", "SLEDGIT_CARDS", "SLEDGIT_FIELD", "SLEDGIT_OWNER_KEY", "SLEDGIT_AGENT_KEY"]) if (!env[k]) throw new Error(`${k} is required`);
+  const net = { ...SOLANA_NETS["solana-devnet"], rpc: env.SLEDGIT_SOLANA_RPC ?? SOLANA_NETS["solana-devnet"].rpc };
+  if (/mainnet/.test(net.rpc)) throw new Error("devnet only");
+  const owner: Keypair = loadSolanaKey(env.SLEDGIT_OWNER_KEY!), agent: Keypair = loadSolanaKey(env.SLEDGIT_AGENT_KEY!);
+  const rpc = new Rpc(net.rpc), pool = new Pubkey(DEFAULT_POOL["solana-devnet"]);
+  // The genesis hash is checked once, so a wrong RPC address can never turn this into mainnet signing.
+  await new SolanaVault(net, owner.publicKey.toString(), pool, agent).assertChain();
+  await round({
+    dir: env.SLEDGIT_DIR!, cards: env.SLEDGIT_CARDS!, allow: loadAllowList(env.SLEDGIT_FIELD!), now: Date.now(), log,
+    cg: env.COINGECKO_API_KEY ? new CoinGecko(env.COINGECKO_API_KEY) : undefined,
+    makeVault: (id) => createVault(rpc, owner, { agent: agent.publicKey, pool, vaultId: BigInt(id), depositSol: WORKER.vaultSol }, log),
+    record: (vault, hash, note): Promise<TxResult> => new SolanaVault(net, new Pubkey(vault).toString(), pool, agent).logSkip(hash, note),
+    ownerSol: async () => ((await rpc.account(owner.publicKey))?.lamports ?? 0) / Number(lamports(1)),
+  });
+  return 0;
+}

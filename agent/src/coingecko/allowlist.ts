@@ -2,7 +2,7 @@
 // quality checks) and is then cut to what the vault can hold: both tokens under the classic token program, one side
 // SOL or USDC. It is a list of pools, not advice: it says a pool is established, not that its token is a good buy.
 import { parseArgs } from "node:util";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { ATTRIBUTION, CoinGecko } from "./client.js";
 
 export const ALLOW_SCHEMA = "sledgit.allowed-pools/1";
@@ -102,4 +102,10 @@ export async function allowedPools(argv: string[], env: NodeJS.ProcessEnv, deps:
   const text = JSON.stringify(list, null, 2) + "\n";
   if (o.out) { writeFileSync(o.out, text); log(`${list.pools.length} pools allowed, ${list.dropped.length} dropped -> ${o.out}`); } else log(text);
   return 0;
+}
+
+export function loadAllowList(path: string): AllowList {
+  const a = JSON.parse(readFileSync(path, "utf8")) as AllowList;
+  if (a?.schema !== ALLOW_SCHEMA || !Array.isArray(a.pools) || !a.rules) throw new Error(`${path} is not an allowed-pools file`);
+  return a;
 }

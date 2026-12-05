@@ -20,15 +20,8 @@ import { writeFileSync } from "node:fs";
 
 const HERE = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 
-export const SOLANA_NETS: Record<"solana-localnet" | "solana-devnet", Omit<SolanaNet, "rpc"> & { rpc: string }> = {
-  "solana-localnet": { id: "solana-localnet", rpc: "http://127.0.0.1:8899", base: WSOL.toString(), quote: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", explorer: "?cluster=custom&customUrl=http://127.0.0.1:8899" },
-  // Orca's devnet SOL/devUSDC pool and its devUSDC mint.
-  "solana-devnet": { id: "solana-devnet", rpc: "https://api.devnet.solana.com", base: WSOL.toString(), quote: "BRjpCHtyQLNCo8gqRUr8jtdAj5AjPYQaoqbvcZiHok1k", explorer: "?cluster=devnet" },
-};
-export const DEFAULT_POOL: Record<keyof typeof SOLANA_NETS, string> = {
-  "solana-localnet": "Czfq3xZZDmsdGdUyrNLtRhGc47cXcZtLG4crryfu44zE",
-  "solana-devnet": "3KBZiL2g8C7tiJ32hTv5v3KM7aK9htpqTw4cTXz1HvPt",
-};
+export { DEFAULT_POOL, SOLANA_NETS } from "./adapter.js";
+import { DEFAULT_POOL, SOLANA_NETS } from "./adapter.js";
 
 export const SOLANA_USAGE = `sledgit solana-arena --network solana-localnet|solana-devnet --vault <address> --agent-key <keypair.json>
     [--pool <whirlpool>] [--rpc <url>] [--provider anthropic|ollama|... --model <id> | --attest tee --model <id>]
@@ -53,13 +46,8 @@ export interface SolanaDeps {
 }
 
 /** A Solana CLI keypair file: a JSON array of 64 bytes, readable only by its owner. */
-export function loadSolanaKey(path: string): Keypair {
-  const mode = statSync(path).mode & 0o777;
-  if (mode & 0o077) throw new Error(`${path} is readable by others (mode ${mode.toString(8)}); chmod 600 it`);
-  const arr = JSON.parse(readFileSync(path, "utf8")) as unknown;
-  if (!Array.isArray(arr) || arr.length !== 64 || !arr.every((x) => Number.isInteger(x) && x >= 0 && x < 256)) throw new Error(`${path} is not a Solana keypair file`);
-  return Keypair.fromSecretKey(Uint8Array.from(arr as number[]));
-}
+export { loadSolanaKey } from "./setup.js";
+import { loadSolanaKey } from "./setup.js";
 
 export async function solanaArena(argv: string[], deps: SolanaDeps & { defaultModel?: (provider: string) => string } = {}): Promise<number> {
   const env = deps.env ?? process.env;

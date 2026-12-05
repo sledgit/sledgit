@@ -14,7 +14,7 @@ import { nearAiModel } from "../attest/nearai.js";
 import { appendLine, canonical, type Json } from "../receipt.js";
 import type { Policy, Preview, TickVault, TxResult, Usage } from "../vault.js";
 import { CoinGecko } from "../coingecko/client.js";
-import { ALLOW_SCHEMA, USDC, WSOL, type AllowList } from "../coingecko/allowlist.js";
+import { loadAllowList, USDC, WSOL, type AllowList } from "../coingecko/allowlist.js";
 import { pairFeed } from "../coingecko/facts.js";
 import { parsePick, rulePick, scan, type ScanRow } from "../coingecko/scan.js";
 import { explorerTx, SolanaVault } from "./adapter.js";
@@ -219,11 +219,7 @@ export interface PaperDeps extends SolanaDeps {
   now?: () => number;
 }
 
-export function loadAllowList(path: string): AllowList {
-  const a = JSON.parse(readFileSync(path, "utf8")) as AllowList;
-  if (a?.schema !== ALLOW_SCHEMA || !Array.isArray(a.pools) || !a.rules) throw new Error(`${path} is not an allowed-pools file`);
-  return a;
-}
+export { loadAllowList } from "../coingecko/allowlist.js";
 
 export async function solanaPaper(argv: string[], deps: PaperDeps & { defaultModel?: (provider: string) => string } = {}): Promise<number> {
   const env = deps.env ?? process.env;
