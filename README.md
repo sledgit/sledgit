@@ -64,7 +64,7 @@ git clone https://github.com/sledgit/sledgit && cd sledgit/agent
 npm ci
 cp .env.example .env            # add your CoinGecko API key and a model
 set -a; . ./.env; set +a
-npm test                        # 254 tests, no network and no keys needed
+npm test                        # 267 tests, no network and no keys needed
 ```
 
 Run one decision on devnet (you need a devnet keypair with a little SOL from faucet.solana.com):
@@ -85,9 +85,32 @@ node bin/sledgit.mjs solana-paper --vault <vault> --agent-key agent.json --allow
 node bin/sledgit.mjs report-card --outcomes receipts/solana-devnet/<vault>.outcomes.jsonl \
   --outcomes receipts/solana-paper/<vault>.outcomes.jsonl --picks receipts/solana-paper/<vault>.picks.jsonl \
   --out ../site/src/data/report-card.json
+# bot trials: every card in a folder through six events on CoinGecko's hourly prices for the allowed pools
+node bin/sledgit.mjs trials --cards cards --allow ../site/src/data/allowed-pools.json --cache receipts/trials \
+  --out ../site/src/data/trials-board.json
 ```
 
-See the page: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/report-card/.
+See the pages: `cd ../site && npm ci && npm run dev`, then open http://localhost:3100/report-card/ and
+http://localhost:3100/trials/.
+
+#### Bot trials
+
+A card is one trading bot: an idea in plain words and the fixed rules it runs ([agent/cards/](agent/cards/)). Every
+card faces the same six events on the same tokens and the same days:
+
+| Event | The question |
+|---|---|
+| Shows up | Did it trade at all? |
+| Keeps money after costs | Did $1,000 end above $1,000 after the pool fee and price impact? |
+| Beats doing nothing | Did it beat buying and holding on most tokens? |
+| Works on weeks it never saw | Did it still beat holding on the last third of the days? |
+| Survives the bad days | Was its deepest fall smaller than holding's? |
+| Is not just luck | Did it beat 90% of 200 bots that trade at random as often? |
+
+A bot decides at an hour's close and is filled at the next hour's open. A result can be re-run by anyone from the same
+rules and prices; the builder, engine and model a card names are claims and do not change the score. Each candle is
+fetched from CoinGecko once, and a card's result for a day is worked out once. It is a replay of past prices with
+pretend money, not a forecast.
 
 The Solana program: `cd solana && anchor build && cargo test -p sledgit-vault --lib && (cd tests && cargo test)`.
 More in [solana/README.md](solana/README.md).
@@ -103,6 +126,7 @@ a request header.
 | `/onchain/networks/{network}/pools/{pool}` | The figures the agent is shown before it decides: price, liquidity, 24 h and 1 h volume, buys and sells, price changes, pool age. Also the reference price for the trade. | [facts.ts](agent/src/coingecko/facts.ts) |
 | `/onchain/networks/{network}/tokens/{token}/info` | Token facts: holders, share held by the top 10, whether anyone can still mint or freeze it, GeckoTerminal score. | [facts.ts](agent/src/coingecko/facts.ts) |
 | `/onchain/pools/megafilter` | The list of pools an agent may be pointed at: Orca pools with enough liquidity, volume and age that pass CoinGecko's quality checks. We then keep only pools a vault can hold. The same call, each hour, gives the scouting agent its live shortlist: liquidity, volume, price change and buys and sells per pool. | [allowlist.ts](agent/src/coingecko/allowlist.ts), [scan.ts](agent/src/coingecko/scan.ts) |
+| `/onchain/networks/{network}/pools/{pool}/ohlcv/hour` | The bot trials: hourly prices for every allowed pool, replayed against each card's rules. Each candle is fetched once and kept. | [trials/cli.ts](agent/src/trials/cli.ts), [trials/backtest.ts](agent/src/trials/backtest.ts) |
 | `/onchain/networks/{network}/pools/{pool}/trades` | A second witness for a trade: CoinGecko's own record of the transaction must match the vault's on tokens, amounts and sender. | [confirm.ts](agent/src/coingecko/confirm.ts) |
 
 How the grading works ([claims.ts](agent/src/coingecko/claims.ts)):
@@ -157,6 +181,9 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
 - **Vault program, second version:** the running record hash and self-published events, the Pyth price check, the
   24-hour window for applying a policy, a day cap that cannot be spent twice inside 24 hours, token-account checks
   after each swap, and the fixes from a security review of the first version.
+- **Bot trials (5 December):** bot cards, the hourly replay on CoinGecko candles, the six events, the board and its
+  page, and the candle and result cache. The older daily NEAR backtest in `agent/src/backtest` is prior work and is
+  not used by it.
 - **CoinGecko data and grading:** the client, the 17 figures, the claims an agent must make, the grading and its
   tolerances, the report card built from decision records.
 - **Any pair on its own pool:** the runner can trade a pair other than SOL/USDC, with price and figures from one
@@ -185,6 +212,9 @@ The first image is the page on 4 December 2026; the other two are from 3 Decembe
 
 ### Honest limits
 
+- The bot trials are a replay of past prices. Prices fell over the days replayed, so staying out of the market looks
+  good against holding; the luck event compares each card with random bots that were in the market as much. Fills
+  ignore failed transactions and anything worse than fee plus price impact.
 - Devnet only. The devnet pool's price is arbitrary, so nothing here says anything about strategy.
 - The program has had one security review and the fixes from it; the second review has not been done.
 - The scouting is on paper. A paper fill ignores the real pool's depth, so a real trade in a small pool can do worse.

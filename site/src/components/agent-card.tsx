@@ -14,6 +14,8 @@ export interface AgentCardProps {
   mark: { label: string; href?: string; proven: boolean };
   frame: string;
   decisions: CardDecision[];
+  /** Drawn in the card's window in place of the decision strip. */
+  window?: ReactNode;
   back: ReactNode;
 }
 
@@ -80,7 +82,7 @@ export function AgentCard(p: AgentCardProps) {
         <div className="tc-face tc-front" aria-hidden={flipped}>
           <div className="tc-panel">
             <div className="tc-nm"><b>{p.name}</b><span>{p.corner}</span></div>
-            <div className="tc-win"><Strip decisions={p.decisions} /></div>
+            <div className="tc-win">{p.window ?? <Strip decisions={p.decisions} />}</div>
             <div className="tc-ty"><span>{p.kind}</span><em>{p.place}</em></div>
             <div className="tc-st">{p.stats.map(([v, l]) => <div key={l}><b>{v}</b><span>{l}</span></div>)}</div>
             <div className="tc-ft"><span>{p.serial}</span>

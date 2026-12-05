@@ -14,6 +14,7 @@ import { xUrl } from "@/lib/site";
 const NAV = [
   { href: "/leaderboard/", label: "Leaderboard" },
   { href: "/refusals/", label: "Refusals" },
+  { href: "/trials/", label: "Trials" },
   { href: "/report-card/", label: "Report card" },
   { href: "/skills/", label: "Skills" },
   { href: "/verify/", label: "Verify" },
@@ -38,9 +39,13 @@ const BAR: Record<NetworkId, React.ReactNode> = {
     : MAINNET_LEAGUE ? <>NEAR mainnet · real funds · read from the chain at the snapshot cutoff</> : <>NEAR mainnet · launching · no vaults yet</>,
 };
 
-// Pages about Solana vaults: the NEAR switch, banner and price strip do not apply there.
-const SOLANA_PAGES = ["/report-card/"];
-const SOLANA_BAR = <>Solana devnet · real transactions with test tokens · market figures are from CoinGecko for the mainnet pool</>;
+// Pages about Solana: the NEAR switch, banner and price strip do not apply there.
+const SOLANA_PAGES: { path: string; where: string; title: string; bar: React.ReactNode }[] = [
+  { path: "/report-card/", where: "Devnet", title: "This page reads Solana devnet",
+    bar: <>Solana devnet · real transactions with test tokens · market figures are from CoinGecko for the mainnet pool</> },
+  { path: "/trials/", where: "Replay", title: "This page replays past prices of Solana pools",
+    bar: <>Replay of past prices · pretend money · Solana mainnet pools, hourly prices from CoinGecko · not a forecast and not advice</> },
+];
 
 export function NetworkToggle({ net }: { net: NetworkId }) {
   return (
@@ -86,7 +91,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
   useEffect(() => setOpen(false), [path]);
   const net = s?.network ?? LIVE_NETWORK;
-  const solana = SOLANA_PAGES.some(p => path?.startsWith(p));
+  const solana = SOLANA_PAGES.find(p => path?.startsWith(p.path));
   return (
     <>
       <Ticker />
@@ -96,7 +101,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           {NAV.map(n => <Link key={n.href} href={n.href} className={path?.startsWith(n.href) ? "on" : ""}>{n.label}</Link>)}
         </nav>
         <div className="barright">
-          {solana ? <span className="seg net fixed" title="This page reads Solana devnet"><span className="chain">Solana</span><span className="where">Devnet</span></span>
+          {solana ? <span className="seg net fixed" title={solana.title}><span className="chain">Solana</span><span className="where">{solana.where}</span></span>
             : <NetworkToggle net={net} />}
           <ThemeToggle />
           <a className="btn icon xlink" href={xUrl()} target="_blank" rel="noopener noreferrer" aria-label="Sledgit on X (@sledgit_com)" title="@sledgit_com on X">
@@ -106,7 +111,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <button className="btn menu-btn" aria-expanded={open} aria-label="Menu" onClick={() => setOpen(o => !o)}>{open ? "Close" : "Menu"}</button>
         </div>
       </div></header>
-      <div className={`pv ${solana ? "testnet" : net}`} role="note">{solana ? SOLANA_BAR : BAR[net]}</div>
+      <div className={`pv ${solana ? "testnet" : net}`} role="note">{solana ? solana.bar : BAR[net]}</div>
       {s && !solana && <Strip s={s} />}
       <main className="wrap">{children}</main>
       <footer className="site"><div className="wrap">

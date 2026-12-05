@@ -58,7 +58,7 @@ a{color:inherit}
 .mainnav a.on{color:var(--strong);box-shadow:inset 0 -2px 0 var(--volt)}
 .barright{display:flex;align-items:center;gap:10px}
 .btn.menu-btn{display:none}
-@media(max-width:1180px){
+@media(max-width:1380px){
   .mainnav{display:none}
   .mainnav.open{display:flex;position:absolute;left:0;right:0;top:62px;flex-direction:column;background:var(--bg2);border-bottom:1px solid var(--line);padding:8px 16px 14px}
   .btn.menu-btn{display:inline-flex}
@@ -565,3 +565,12 @@ a.tc-mark::after{content:"↗";font-size:1.1em;line-height:1}
 .tc-scroll .note{color:#B7BEB8;border-left:2px solid #FFB547;padding-left:3cqw;margin:0;font-size:.92em}
 .tc-scroll .note.ok{border-left-color:#D4FF3A}
 @media (prefers-reduced-motion: reduce){.tc-rot{transition:none}}
+/* Bot card: the six events in the card's window. */
+.tc-ev{list-style:none;margin:0;padding:2.4cqw 3cqw;height:100%;display:flex;flex-direction:column;justify-content:space-between}
+.tc-ev li{display:flex;justify-content:space-between;align-items:center;gap:2cqw;font:600 3.5cqw var(--sans);color:#D5DAD3;border-bottom:1px solid #ffffff0f;padding-bottom:1.2cqw}
+.tc-ev li:last-child{border-bottom:0;padding-bottom:0}
+.tc-ev li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tc-ev b{flex:none;font:800 3cqw var(--sans);letter-spacing:.1em;text-transform:uppercase;padding:.8cqw 1.8cqw;border-radius:1cqw}
+.tc-ev .ok b{color:#0B0D0C;background:#D4FF3A}
+.tc-ev .no b{color:#FF4D3D;box-shadow:inset 0 0 0 .4cqw #FF4D3D;transform:rotate(-4deg)}
+.tc-ev .no span{color:#8D958F}
