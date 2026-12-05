@@ -121,29 +121,55 @@ test("tokens are replayed over the days they all cover; one with too little hist
   assert.throws(() => runTrials(card({ stake: 1, buy_when: [], sell_when: [] }), [tiny]), /no token has/);
 });
 
-test("candles are asked for by header-keyed client, paged back in time, cut to finished hours and cached", async () => {
-  const urls: string[] = [];
+test("candles: the key rides in a header, history is paged back once, and later runs fetch only the new hours", async () => {
+  const calls: { limit: number; before?: number }[] = [];
   const POOL = "5zpyutJu9ee6jFymDGoK7F6S5Kczqtc9FomP3ueKuyA9";
-  const now = (T0 + 3000 * 3600 + 1800) * 1000;
+  let now = (T0 + 3000 * 3600 + 1800) * 1000;
+  // A pool with a candle every hour since T0; the hour containing `now` is still open and is returned too.
   const cg = new CoinGecko("test-key", async (url, init) => {
-    urls.push(url);
+    assert.ok(!url.includes("test-key"), "the key is never in a URL");
     assert.equal(init.headers["x-cg-pro-api-key"], "test-key");
-    const before = Number(new URL(url).searchParams.get("before_timestamp") ?? T0 + 3001 * 3600);
-    const rows = Array.from({ length: 1000 }, (_, i) => { const t = before - (i + 1) * 3600 + (url.includes("before") ? 0 : 3600); return [t, 1, 1, 1, 1, 5]; }).filter((r) => r[0] >= T0);
+    assert.match(url, /\/onchain\/networks\/solana\/pools\/5zpy\w+\/ohlcv\/hour\?aggregate=1&limit=\d+&currency=usd&token=base(&before_timestamp=\d+)?$/);
+    const q = new URL(url).searchParams, limit = Number(q.get("limit")), before = q.has("before_timestamp") ? Number(q.get("before_timestamp")) : undefined;
+    calls.push({ limit, before });
+    const top = before === undefined ? Math.floor(now / 1000 / 3600) * 3600 : before - 3600;
+    const rows = Array.from({ length: limit }, (_, i) => [top - i * 3600, 1, 1, 1, 1, 5]).filter((r) => r[0] >= T0);
     return { status: 200, ok: true, json: async () => ({ data: { attributes: { ohlcv_list: rows } } }) };
   });
   const dir = mkdtempSync(join(tmpdir(), "trials-"));
-  const got = await candlesFor(cg, "solana", POOL, 1500, dir, now);
-  assert.equal(got.length, 1500);
-  assert.ok(urls.every((u) => !u.includes("test-key")), "the key is never in a URL");
-  assert.match(urls[0], /\/onchain\/networks\/solana\/pools\/5zpy.*\/ohlcv\/hour\?aggregate=1&limit=1000&currency=usd&token=base$/);
-  assert.match(urls[1], /before_timestamp=\d+$/);
-  assert.equal(got[got.length - 1][0], T0 + 2999 * 3600, "the hour still open is left out");
-  assert.ok(got.every((c, i) => i === 0 || c[0] - got[i - 1][0] === 3600));
-  const calls = urls.length;
-  assert.deepEqual(await candlesFor(cg, "solana", POOL, 1500, dir, now + 60_000), got);
-  assert.equal(urls.length, calls, "a fresh cache is not fetched again");
-  assert.deepEqual(await candlesFor(undefined, "solana", POOL, 1500, dir, now + 9e9), got, "without a key an old cache still replays");
+  const hourly = (cs: Candle[]) => cs.every((c, i) => i === 0 || c[0] - cs[i - 1][0] === 3600);
+
+  const first = await candlesFor(cg, "solana", POOL, 1500, dir, now);
+  assert.equal(first.length, 1500);
+  assert.equal(calls.length, 2, "two pages of 1000 for 1500 hours");
+  assert.equal(first[first.length - 1][0], T0 + 2999 * 3600, "the hour still open is left out");
+  assert.ok(hourly(first));
+
+  assert.deepEqual(await candlesFor(cg, "solana", POOL, 1500, dir, now + 60_000), first);
+  assert.equal(calls.length, 2, "inside the hour nothing is fetched");
+
+  now += 5 * 3600_000;
+  const later = await candlesFor(cg, "solana", POOL, 1500, dir, now);
+  assert.equal(calls.length, 3, "five hours later: one small call");
+  assert.ok(calls[2].limit <= 7 && calls[2].before === undefined);
+  assert.equal(later[later.length - 1][0], T0 + 3004 * 3600);
+  assert.ok(hourly(later) && later.length === 1500);
+
+  now += 3600_000;
+  const more = await candlesFor(cg, "solana", POOL, 2500, dir, now);
+  assert.equal(more.length, 2500);
+  assert.ok(hourly(more));
+  assert.deepEqual(calls.slice(3).map((c) => c.before !== undefined), [false, true], "one call for the new hour, one for the older history, none for the overlap");
+
+  now += 3600_000;
+  const everything = await candlesFor(cg, "solana", POOL, 4000, dir, now);
+  assert.equal(everything[0][0], T0, "a pool younger than the hours asked for gives all it has");
+  const n = calls.length;
+  now += 2 * 3600_000;
+  await candlesFor(cg, "solana", POOL, 4000, dir, now);
+  assert.equal(calls.length, n + 1, "and is not asked for older history again");
+
+  assert.deepEqual(await candlesFor(undefined, "solana", POOL, 1500, dir, now + 9e9), (await candlesFor(undefined, "solana", POOL, 4000, dir, now)).slice(-1500), "without a key the cache still replays");
   await assert.rejects(candlesFor(undefined, "solana", "So11111111111111111111111111111111111111112", 1500, dir, now), /no candles cached/);
   assert.throws(() => cg.ohlcv("solana", "not an address"), /bad address/);
 });
