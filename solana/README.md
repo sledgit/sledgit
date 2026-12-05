@@ -160,6 +160,9 @@ guard against sandwiching).
 4. Run `solana-arena --network solana-devnet`. That pool's price is arbitrary (it is a test pool), so devnet results
    say nothing about strategy.
 
+5. Bot trials: each bot card has its own vault from the same script (a small deposit is enough, since a card only
+   records). `trials-live` writes the card's hourly decisions to it with `log_skip`; no token moves.
+
 `solana-mainnet` is refused by the runner until the program has been reviewed.
 
 ## Known limits

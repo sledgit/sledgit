@@ -95,6 +95,23 @@ Intents solver relay before its deadline. Otherwise it expires; run `settle` aft
 when an intent is still open, because a signed intent stays fillable until its deadline: run `cancel` too. The
 intents balance (`mt_balance_of` on the intents contract) is not checked before requesting.
 
+## Bot trials
+
+A card is one trading bot as a small file: a name, an idea in plain words, and fixed buy and sell rules
+([cards/](cards/), format in [src/trials/card.ts](src/trials/card.ts)). Two commands, both read-only apart from the
+record `trials-live` writes on devnet:
+
+```
+node bin/sledgit.mjs trials --cards cards --allow <allowed-pools.json> --cache receipts/trials --out board.json
+node bin/sledgit.mjs trials-live --cards cards --allow <allowed-pools.json> --vaults vaults.json \
+  --agent-key agent.json --cache receipts/trials --out live.json
+```
+
+`trials` replays every card over CoinGecko's hourly candles for the allowed pools and prints the board: six trials
+each, pass or fail, with the numbers. It needs `COINGECKO_API_KEY` only for candles not yet in the cache. `trials-live`
+writes the hash of each card's decisions for the hour just finished to that card's vault on Solana devnet, then
+reports its paper result since it went live. The same trial code runs in the site's bot maker; see the main README.
+
 ## Arena tick
 
 0. Read `get_config`. If the vault is frozen, or its `agent_id` is no longer this key's account, the run stops (exit 1)
