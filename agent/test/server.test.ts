@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -41,8 +41,10 @@ test("web: only the published files are served; nothing else in the folder can b
     assert.equal((await call(p)).status, 404, p);
   assert.equal((await call("/trials/board.json", { method: "PUT" })).status, 405);
   assert.equal((await call("/trials/board.json", { method: "DELETE" })).status, 405);
+  // the helper's clock is fixed, so give the file a time one minute before it
+  const at = Date.parse("2026-12-05T09:59:00Z") / 1000; utimesSync(join(dir, "public", "board.json"), at, at);
   const h = await (await call("/health")).json() as { ok: boolean; board_age_s: number };
-  assert.ok(h.ok && h.board_age_s >= 0);
+  assert.ok(h.ok); assert.equal(h.board_age_s, 60);
 });
 
 test("web: a visitor event is rebuilt field by field, scrubbed, dated by the server and stored without the sender", async () => {
@@ -316,4 +318,18 @@ test("worker: an unreadable queue does not stop the records and the board; a low
   // A day's event file that is not a plain small file is reported, not shown as a quiet day.
   symlinkSync("/dev/zero", join(w2.dir, "logs", "events-2026-01-01.jsonl"));
   assert.match(String((summarise(w2.dir, "2026-01-01") as { unreadable?: string }).unreadable), /not a plain file/);
+});
+
+test("the web process starts on a numeric address of either family, and on nothing else", async () => {
+  const { main } = await import("../src/server/web.js");
+  const { mkdtempSync } = await import("node:fs"); const { tmpdir } = await import("node:os"); const { join } = await import("node:path");
+  const dir = mkdtempSync(join(tmpdir(), "sg-bind-"));
+  for (const bad of ["localhost", "example.com", ":::", ""]) assert.throws(() => main({ SLEDGIT_DIR: dir, SLEDGIT_PORT: "0", SLEDGIT_BIND: bad }));
+  for (const bind of ["127.0.0.1", "::"]) {
+    const s = main({ SLEDGIT_DIR: dir, SLEDGIT_PORT: "0", SLEDGIT_BIND: bind });
+    await new Promise((r) => s.once("listening", r));
+    const port = (s.address() as { port: number }).port;
+    for (const host of bind === "::" ? ["127.0.0.1", "[::1]"] : ["127.0.0.1"]) assert.equal((await fetch(`http://${host}:${port}/health`)).status, 200);
+    await new Promise((r) => s.close(r));
+  }
 });

@@ -2,6 +2,7 @@
 // events for the daily check. It holds no keys and makes no outgoing connection. Everything that needs a key happens
 // in the hourly worker (worker.ts), which has no open port. The two share one folder:
 //   public/   written by the worker, read here      queue/   written here, read by the worker      logs/   written here
+import { isIP } from "node:net";
 import { createHmac, randomBytes } from "node:crypto";
 import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
@@ -209,10 +210,11 @@ export function makeServer(o: WebOptions): Server {
 }
 
 /** `node web.mjs`: SLEDGIT_DIR, SLEDGIT_PORT, SLEDGIT_ORIGINS (comma separated), SLEDGIT_BIND (default loopback).
+ * SLEDGIT_BIND "::" listens on both families.
  * The sender's address is read from X-Real-IP, so the only thing allowed to connect must be a proxy that sets it. */
 export function main(env: NodeJS.ProcessEnv = process.env): Server {
   const dir = env.SLEDGIT_DIR, port = Number(env.SLEDGIT_PORT ?? 8787), bind = env.SLEDGIT_BIND ?? "127.0.0.1";
-  if (!dir || !Number.isInteger(port) || !/^[0-9.]+$/.test(bind)) throw new Error("SLEDGIT_DIR and SLEDGIT_PORT are required");
+  if (!dir || !Number.isInteger(port) || !isIP(bind)) throw new Error("SLEDGIT_DIR, SLEDGIT_PORT and a numeric SLEDGIT_BIND are required");
   const origins = (env.SLEDGIT_ORIGINS ?? "").split(",").map((s) => s.trim()).filter((s) => /^https:\/\/[a-z0-9.-]+$/.test(s) || /^http:\/\/localhost:\d{2,5}$/.test(s)); // localhost: for testing a local build
   const s = makeServer({ dir, origins });
   s.listen(port, bind, () => console.log(`sledgit-trials web on ${bind}:${port}, origins ${origins.join(" ") || "(none)"}`));
