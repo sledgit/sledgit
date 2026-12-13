@@ -10,6 +10,11 @@ import { CARD_SCHEMA, rulesHash } from "../src/trials/card.js";
 import { menuCard } from "../src/trials/menu.js";
 import { cleanEntry, cleanEvent, LIMITS, makeServer } from "../src/server/web.js";
 import { round, summarise, WORKER, type WorkerDeps } from "../src/server/worker.js";
+import { askPrompt, designPrompt, marketFacts, parseAsk } from "../src/server/ask.js";
+import { answerAsks, designBots } from "../src/server/aibots.js";
+import type { Model } from "../src/models.js";
+import { readPlain } from "../src/server/worker.js";
+import type { Field } from "../src/trials/trials.js";
 
 const ORIGIN = "https://sledgit.example";
 const servers: ReturnType<typeof makeServer>[] = [];
@@ -332,4 +337,112 @@ test("the web process starts on a numeric address of either family, and on nothi
     for (const host of bind === "::" ? ["127.0.0.1", "[::1]"] : ["127.0.0.1"]) assert.equal((await fetch(`http://${host}:${port}/health`)).status, 200);
     await new Promise((r) => s.close(r));
   }
+});
+
+// --- AI-built bots ---
+const fake = (id: string, reply: string | (() => string)): Model => ({ ref: { provider: "openai-compatible", id }, complete: async () => (typeof reply === "string" ? reply : reply()) });
+const REPLY = (o: Record<string, unknown> = {}) => JSON.stringify({ name: "Dip Taker", buy: "dip", buyStep: 8, sell: { win: 6, stop: 10, time: null }, why: "Buys big falls.", ...o });
+
+test("ai: a model's reply becomes a menu bot or an error, never anything else", () => {
+  const ok = parseAsk(`<think>hmm</think> Sure! ${REPLY()} done`, "My AI Bot");
+  assert.ok(!("error" in ok));
+  if (!("error" in ok)) { assert.equal(ok.name, "Dip Taker"); assert.equal(ok.sha, rulesHash(menuCard(CHOICE).rules)); }
+  assert.ok("error" in parseAsk(REPLY({ buyStep: 9 }), "x"), "a step off the menu");
+  assert.ok("error" in parseAsk(REPLY({ buy: "moon" }), "x"));
+  assert.ok("error" in parseAsk("no json here", "x"));
+  // A name the board would refuse falls back; control characters and markup never reach the why.
+  const bad = parseAsk(REPLY({ name: "FREE AIRDROP", why: "<script>x</script>\u0007" + "y".repeat(500) }), "My AI Bot");
+  assert.ok(!("error" in bad));
+  if (!("error" in bad)) { assert.equal(bad.name, "My AI Bot"); assert.ok(!/[<>\u0007]/.test(bad.why)); assert.ok(bad.why.length <= 220); }
+  const p = askPrompt("x".repeat(1000));
+  assert.ok(p.user.includes("<<<") && p.user.length < 400, "the words are fenced and cut");
+});
+
+test("ai: the design facts come from the practice weeks only, never the weeks a bot is scored on", () => {
+  const n = 2600, mk = (sym: string, spikeAt: number): Field => ({ pool: sym, symbol: sym, money: "USDC", depth_usd: 1e6,
+    candles: Array.from({ length: n }, (_, i) => { const c = i >= spikeAt ? 1000 : 100 + (i % 24); return [T0 + i * 3600, c, c, c, c, 1]; }) });
+  const f = marketFacts([mk("AAA", n - 100), mk("BBB", n - 100)]);
+  assert.equal(f.tokens.length, 2);
+  assert.ok(f.tokens.every((t) => t.best_day_pct < 100), "the late spike is in the unseen weeks and must not show");
+  assert.ok(designPrompt(f).user.includes("AAA"));
+});
+
+test("web: plain words are queued from the page only, a few a day per place, and the answer is served by id", async () => {
+  const { dir, call } = await web();
+  const ask = (text: unknown, o: { origin?: string; ip?: string } = {}) => call("/trials/ask", { method: "POST", ip: o.ip, body: JSON.stringify({ text }), headers: { origin: o.origin ?? ORIGIN, "content-type": "application/json" } });
+  assert.equal((await ask("buy dips", { origin: "https://evil.example" })).status, 403);
+  assert.equal((await ask("  ")).status, 400);
+  assert.equal((await ask(42)).status, 400);
+  const r = await ask("buy the dip\u0000 and sell on a 6% win");
+  assert.equal(r.status, 202);
+  const { id } = await r.json() as { id: string };
+  assert.match(id, /^[0-9a-f]{24}$/);
+  const q = JSON.parse(readFileSync(join(dir, "asks", `${id}.json`), "utf8"));
+  assert.deepEqual(Object.keys(q).sort(), ["day", "text"], "the words and the day, nothing about the sender");
+  assert.ok(!q.text.includes("\u0000"));
+  assert.equal((await call(`/trials/ask/${id}.json`)).status, 202, "still thinking");
+  mkdirSync(join(dir, "public", "asks"), { recursive: true });
+  writeFileSync(join(dir, "public", "asks", `${id}.json`), '{"status":"ok"}');
+  assert.equal((await call(`/trials/ask/${id}.json`)).status, 200);
+  assert.equal((await call(`/trials/ask/${"0".repeat(24)}.json`)).status, 404);
+  assert.equal((await call(`/trials/ask/../state/x.json`)).status, 404);
+  for (let i = 1; i < LIMITS.asksPerIpDay; i++) assert.equal((await ask(`bot number ${i}`)).status, 202);
+  assert.equal((await ask("one too many")).status, 429);
+  assert.equal((await ask("from elsewhere", { ip: "198.51.100.9" })).status, 202);
+  // An entry may name the request it came from; a malformed id is simply ignored.
+  const e = cleanEntry({ name: "Words Bot", choice: CHOICE, ask: id });
+  assert.ok(!("error" in e) && e.ask === id);
+  const e2 = cleanEntry({ name: "Words Bot", choice: CHOICE, ask: "../../x" });
+  assert.ok(!("error" in e2) && e2.ask === undefined);
+});
+
+test("worker: plain words get an answer file, even when the model fails; the request is removed and logged scrubbed", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "sg-ask-"));
+  mkdirSync(join(dir, "asks"));
+  writeFileSync(join(dir, "asks", `${"a".repeat(24)}.json`), JSON.stringify({ text: "buy dips, my wallet is 7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU", day: "2026-12-13" }));
+  writeFileSync(join(dir, "asks", `${"b".repeat(24)}.json`), JSON.stringify({ text: "anything", day: "2026-12-13" }));
+  writeFileSync(join(dir, "asks", "junk.txt"), "x");
+  let n = 0;
+  const model = fake("Test/Model", () => { if (n++ === 1) throw new Error("down"); return REPLY(); });
+  const done = await answerAsks({ dir, model, now: Date.parse("2026-12-13T10:00:00Z"), log: () => {}, readPlain });
+  assert.equal(done, 2);
+  const answers = ["a", "b"].map((c) => JSON.parse(readFileSync(join(dir, "public", "asks", `${c.repeat(24)}.json`), "utf8")));
+  assert.deepEqual(answers.map((a) => a.status).sort(), ["failed", "ok"]);
+  const ok = answers.find((a) => a.status === "ok");
+  assert.equal(ok.model, "Test/Model"); assert.equal(ok.rules_sha256, rulesHash(menuCard(CHOICE).rules));
+  assert.deepEqual(readdirSync(join(dir, "asks")), ["junk.txt"]);
+  const log = readFileSync(join(dir, "logs", "asks-2026-12-13.jsonl"), "utf8");
+  assert.ok(!log.includes("7xKXtg2C") && log.includes("<key>"), "addresses never reach the log");
+});
+
+test("worker: each model designs one entry, published with the facts it saw; a design already entered is not queued", async () => {
+  const w = worker();
+  const fields: Field[] = ["AAA", "BBB"].map((sym) => ({ pool: sym, symbol: sym, money: "USDC", depth_usd: 1e6,
+    candles: Array.from({ length: 2600 }, (_, i) => { const c = 100 * (1 + 0.1 * Math.sin(i / 8)); return [T0 + i * 3600, c, c, c, c, 1] as [number, number, number, number, number, number]; }) }));
+  const taken = new Set([rulesHash(menuCard({ buy: "now", buyStep: 0, sell: {} }).rules)]);
+  const n = await designBots({ dir: w.dir, fields, taken, now: w.state.now, log: (s) => w.state.log.push(s), models: [
+    fake("lab/one", REPLY({ name: "One Bot" })), fake("lab/two", REPLY({ name: "Two Bot" })),           // same rules: only the first is queued
+    fake("lab/three", REPLY({ buy: "now", buyStep: 0, sell: {} })), fake("lab/four", "nonsense") ] });
+  assert.equal(n, 1);
+  assert.deepEqual(readdirSync(join(w.dir, "state", "ai-queue")), [`${rulesHash(menuCard(CHOICE).rules)}.json`]);
+  const rec = readdirSync(join(w.dir, "public", "ai")).map((f) => JSON.parse(readFileSync(join(w.dir, "public", "ai", f), "utf8")));
+  assert.equal(rec.length, 3, "every valid design is published, entered or not");
+  assert.ok(rec.every((r) => r.facts.tokens.length === 2 && /^[0-9a-f]{64}$/.test(r.prompt_sha256) && r.user.includes("AAA")));
+  // The next round admits it with its claim; a visitor's words bot keeps the model only when the answer matches.
+  const ask = "c".repeat(24), words = { buy: "rise", buyStep: 3, sell: { win: 6, stop: null, time: null } };
+  mkdirSync(join(w.dir, "public", "asks"), { recursive: true });
+  writeFileSync(join(w.dir, "public", "asks", `${ask}.json`), JSON.stringify({ status: "ok", rules_sha256: rulesHash(menuCard(words).rules), model: "Test/Model", why: "spam www.x.com" }));
+  const sha = rulesHash(menuCard(words).rules);
+  writeFileSync(join(w.dir, "queue", `${sha}.json`), JSON.stringify({ name: "Words Bot", choice: words, day: "2026-12-05", ask }));
+  const liar = { buy: "rise", buyStep: 5, sell: {} };
+  writeFileSync(join(w.dir, "queue", `${rulesHash(menuCard(liar).rules)}.json`), JSON.stringify({ name: "Liar Bot", choice: liar, day: "2026-12-05", ask }));
+  const r = await round(w.deps());
+  assert.equal(r.admitted, 3);
+  const entries = JSON.parse(readFileSync(join(w.dir, "public", "entries.json"), "utf8"));
+  const by = (name: string) => Object.values(entries).find((e) => (e as { name: string }).name === name) as Record<string, string>;
+  assert.equal(by("One Bot").model, "lab/one"); assert.equal(by("One Bot").how, "ai"); assert.equal(by("One Bot").why, "Buys big falls.");
+  assert.equal(by("Words Bot").model, "Test/Model"); assert.equal(by("Words Bot").how, "words"); assert.equal(by("Words Bot").why, undefined, "visitor-steered text stays off the board");
+  assert.equal(by("Liar Bot").model, undefined, "an answer for other rules gives no claim");
+  const board = JSON.parse(readFileSync(join(w.dir, "public", "board.json"), "utf8"));
+  assert.deepEqual(board.results.find((x: { name: string }) => x.name === "One Bot").claimed, { builder: "the AI, on its own", model: "lab/one" });
 });

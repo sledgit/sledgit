@@ -18,9 +18,12 @@ import { liveRound, type LiveCard, type Record1, type VaultMap } from "../trials
 import { allMenuCards, menuCard, type Choice, type MenuFile } from "../trials/menu.js";
 import { board } from "../trials/trials.js";
 import { cleanEntry, LOG_NAMES, nameKey } from "./web.js";
+import { aiQueue, answerAsks, designBots } from "./aibots.js";
+import { makeModel, type Model } from "../models.js";
 
 export const WORKER = { hours: 2000, perRound: 5, minOwnerSol: 0.2, minAgentSol: 0.02, vaultSol: 0.02, firstVaultId: 1000, keepLogDays: 30, keepResultDays: 3, maxEntries: 400 };
-export interface Entry { name: string; choice: Choice; vault: string; vault_id: number; since: string; day: string }
+/** `model`, `how` and `why` are set for AI-built bots: claims shown with the bot, never part of its rules. */
+export interface Entry { name: string; choice: Choice; vault: string; vault_id: number; since: string; day: string; model?: string; how?: "ai" | "words"; why?: string }
 export interface WorkerDeps {
   dir: string; cards: string; allow: AllowList; now: number; log: (s: string) => void;
   cg?: Pick<CoinGecko, "ohlcv">;
@@ -62,18 +65,35 @@ const lastHour = (now: number) => new Date((Math.floor(now / 3_600_000) - 1) * 3
 /** Step 1: give waiting entries a vault. An entry is checked again here: the queue is written by the web process. */
 export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken: Set<string>, names: Set<string> = new Set()): Promise<number> {
   const queue = join(d.dir, "queue"), state = join(d.dir, "state");
-  if (!existsSync(queue)) return 0;
-  const files = readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => { try { return { f, t: lstatSync(join(queue, f)).mtimeMs }; } catch { return null; } })
-    .filter((x) => x !== null).sort((a, b) => a.t - b.t);
-  let done = 0;
+  type Pending = { path: string; sha: string; name: string; choice: Choice; extra: Partial<Entry> };
+  const pending: Pending[] = [];
+  // The worker's own AI designs first: it wrote them, so their model claim stands. Name and choice are checked again.
+  for (const { sha, path, e } of aiQueue(d.dir)) {
+    const c = cleanEntry({ name: e.name, choice: e.choice });
+    if ("error" in c || c.sha !== sha || typeof e.model !== "string") { d.log(`ai design ${sha.slice(0, 8)} refused`); drop(path); continue; }
+    pending.push({ path, sha, name: c.name, choice: c.choice, extra: { model: e.model.slice(0, 60), how: "ai", why: String(e.why ?? "").slice(0, 220) } });
+  }
+  const files = existsSync(queue) ? readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => { try { return { f, t: lstatSync(join(queue, f)).mtimeMs }; } catch { return null; } })
+    .filter((x) => x !== null).sort((a, b) => a.t - b.t) : [];
   for (const { f } of files.slice(0, WORKER.perRound)) {
     const path = join(queue, f), sha = f.slice(0, 64);
     let e: ReturnType<typeof cleanEntry>;
     const text = readPlain(path, 4096);
     try { e = text === null ? { error: "not a plain small file" } : cleanEntry(JSON.parse(text)); } catch { e = { error: "unreadable" }; }
     if ("error" in e || e.sha !== sha) { d.log(`entry ${sha.slice(0, 8)} refused: ${"error" in e ? e.error : "its name does not match its rules"}`); drop(path); continue; }
+    // A bot from plain words keeps its model claim only if this worker's own answer gave these exact rules.
+    let extra: Partial<Entry> = {};
+    if (e.ask) {
+      const a = readJson<{ status?: string; rules_sha256?: string; model?: string; why?: string } | null>(join(d.dir, "public", "asks", `${e.ask}.json`), null);
+      // The model's "why" is not kept: a visitor's words can steer it, and the board is public.
+      if (a?.status === "ok" && a.rules_sha256 === sha && typeof a.model === "string") extra = { model: a.model, how: "words" };
+    }
+    pending.push({ path, sha, name: e.name, choice: e.choice, extra });
+  }
+  let done = 0;
+  for (const { path, sha, name, choice, extra } of pending.slice(0, WORKER.perRound)) {
     if (entries[sha] || taken.has(sha)) { drop(path); continue; }
-    if (names.has(nameKey(e.name))) { d.log(`entry ${sha.slice(0, 8)} refused: its name is already on the board`); drop(path); continue; }
+    if (names.has(nameKey(name))) { d.log(`entry ${sha.slice(0, 8)} refused: its name is already on the board`); drop(path); continue; }
     if (Object.keys(entries).length >= WORKER.maxEntries) { d.log("entries are full; the queue waits"); break; }
     // Each bot adds a transaction an hour from the recording key, for good: no new bots while that key is low.
     const fee = d.agentSol ? await d.agentSol() : Infinity;
@@ -85,12 +105,12 @@ export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken
     put(join(state, "next-vault.json"), id - WORKER.firstVaultId + 1);
     try {
       const vault = await d.makeVault(id);
-      entries[sha] = { name: e.name, choice: e.choice, vault, vault_id: id, since: lastHour(d.now), day: new Date(d.now).toISOString().slice(0, 10) };
+      entries[sha] = { name, choice, vault, vault_id: id, since: lastHour(d.now), day: new Date(d.now).toISOString().slice(0, 10), ...extra };
       put(join(state, "entries.json"), entries);
-      names.add(nameKey(e.name));
+      names.add(nameKey(name));
       drop(path);
       done++;
-      d.log(`entry ${sha.slice(0, 8)} "${e.name}": vault ${vault} (id ${id})`);
+      d.log(`entry ${sha.slice(0, 8)} "${name}"${extra.model ? ` (${extra.how === "ai" ? "designed by" : "words to bot by"} ${extra.model})` : ""}: vault ${vault} (id ${id})`);
     } catch (err) { d.log(`entry ${sha.slice(0, 8)}: vault not created (${(err as Error).message.split("\n")[0].slice(0, 160)}); it stays queued`); break; }
   }
   return done;
@@ -135,7 +155,7 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
   // Entered bots are rebuilt from their menu choice: the name is the only text an entrant supplied.
   const cards: { card: Card; where?: VaultMap[string] }[] = [
     ...examples.map((card) => ({ card, where: seeds[rulesHash(card.rules)] })),
-    ...Object.entries(entries).map(([, e]) => ({ card: menuCard(e.choice, e.name), where: { vault: e.vault, since: e.since } })),
+    ...Object.entries(entries).map(([, e]) => ({ card: { ...menuCard(e.choice, e.name), ...(e.model ? { model: e.model, builder: e.how === "ai" ? "the AI, on its own" : "a visitor, in plain words" } : {}) }, where: { vault: e.vault, since: e.since } })),
   ];
   const lives: LiveCard[] = [];
   let recorded = 0;
@@ -154,7 +174,8 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
   put(join(pub, "board.json"), { schema: "sledgit.trials-board/1", generated_at, field_until, attribution: ATTRIBUTION, results });
   put(join(pub, "live.json"), { schema: "sledgit.trials-live/1", generated_at, network: "solana-devnet", attribution: ATTRIBUTION, cards: lives });
   // Every bot on the board by its rules fingerprint, the example bots included: the web process refuses these as entries.
-  put(join(pub, "entries.json"), Object.fromEntries(cards.map(({ card, where }) => [rulesHash(card.rules), { name: card.name, ...(where ? { vault: where.vault, since: where.since } : {}) }])));
+  const byRules = new Map(Object.entries(entries));
+  put(join(pub, "entries.json"), Object.fromEntries(cards.map(({ card, where }) => { const sha = rulesHash(card.rules), e = byRules.get(sha); return [sha, { name: card.name, ...(where ? { vault: where.vault, since: where.since } : {}), ...(e?.model ? { model: e.model, how: e.how, why: e.why } : {}) }]; })));
   const menuFile = join(pub, "menu.json");
   if (readJson<MenuFile | null>(menuFile, null)?.field_until !== field_until) {
     put(menuFile, buildMenu(d.menuCards ?? allMenuCards(), fields, join(cache, "results"), stats, field_until));
@@ -180,7 +201,8 @@ function prune(dir: string, days: number, now: number): void {
 export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env): Promise<number> {
   const log = (s: string) => console.log(s);
   if (argv[0] === "keygen" && argv[1]) { log(newKeyFile(argv[1])); return 0; }
-  if (argv[0] !== "round") { log("usage: worker round | worker keygen <file>"); return 2; }
+  if (argv[0] === "ask" || argv[0] === "design") return aiMain(argv, env, log);
+  if (argv[0] !== "round") { log("usage: worker round | worker ask | worker design <model,model,...> | worker keygen <file>"); return 2; }
   for (const k of ["SLEDGIT_DIR", "SLEDGIT_CARDS", "SLEDGIT_FIELD", "SLEDGIT_OWNER_KEY", "SLEDGIT_AGENT_KEY"]) if (!env[k]) throw new Error(`${k} is required`);
   const net = { ...SOLANA_NETS["solana-devnet"], rpc: env.SLEDGIT_SOLANA_RPC ?? SOLANA_NETS["solana-devnet"].rpc };
   if (/mainnet/.test(net.rpc)) throw new Error("devnet only");
@@ -196,5 +218,26 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv = process.env)
     ownerSol: async () => ((await rpc.account(owner.publicKey))?.lamports ?? 0) / Number(lamports(1)),
     agentSol: async () => ((await rpc.account(agent.publicKey))?.lamports ?? 0) / Number(lamports(1)),
   });
+  return 0;
+}
+
+/** The AI jobs need no Solana key. Env: SLEDGIT_DIR, SLEDGIT_OPENAI_BASE_URL, SLEDGIT_OPENAI_API_KEY, SLEDGIT_ASK_MODEL;
+ * `design` also SLEDGIT_CARDS, SLEDGIT_FIELD and COINGECKO_API_KEY (the cached hours are reused; new ones are fetched). */
+async function aiMain(argv: string[], env: NodeJS.ProcessEnv, log: (s: string) => void): Promise<number> {
+  if (!env.SLEDGIT_DIR) throw new Error("SLEDGIT_DIR is required");
+  const dir = env.SLEDGIT_DIR, model = (id: string): Model => makeModel("openai-compatible", id, env);
+  if (argv[0] === "ask") {
+    const n = await answerAsks({ dir, model: model(env.SLEDGIT_ASK_MODEL ?? "Qwen/Qwen3.6-35B-A3B-FP8"), now: Date.now(), log, readPlain });
+    if (n) log(`asks answered: ${n}`);
+    return 0;
+  }
+  const ids = (argv[1] ?? "").split(",").map((s) => s.trim()).filter((s) => /^[A-Za-z0-9._/-]{3,80}$/.test(s));
+  if (!ids.length || !env.SLEDGIT_CARDS || !env.SLEDGIT_FIELD) { log("usage: worker design <model,model,...> (needs SLEDGIT_CARDS and SLEDGIT_FIELD)"); return 2; }
+  const now = Date.now(), cache = join(dir, "cache");
+  const { fields } = await dayFields(env.COINGECKO_API_KEY ? new CoinGecko(env.COINGECKO_API_KEY) : undefined, loadAllowList(env.SLEDGIT_FIELD), WORKER.hours, cache, now);
+  const entries = readJson<Record<string, Entry>>(join(dir, "state", "entries.json"), {});
+  const taken = new Set([...loadCards(env.SLEDGIT_CARDS).map((c) => rulesHash(c.rules)), ...Object.keys(entries)]);
+  const n = await designBots({ dir, models: ids.map(model), fields, taken, now, log });
+  log(`designs queued: ${n} of ${ids.length} (they join the board at the next hourly round)`);
   return 0;
 }

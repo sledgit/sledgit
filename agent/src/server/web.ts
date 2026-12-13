@@ -15,6 +15,8 @@ export const LOG_NAMES = ["view", "maker_run", "maker_save", "maker_enter", "mak
 export const LIMITS = {
   body: 2048, entriesPerIpDay: 3, entriesPerDay: 40, queue: 60, logPerIpMin: 60, logLinesDay: 50_000, logBytesDay: 20_000_000,
   getPerIpMin: 240, enterTriesPerIpMin: 20, buckets: 20_000,
+  /** Plain-words bots: each one is a model call, paid for, so these are tighter than entries. */
+  asksPerIpDay: 10, asksPerDay: 300, askQueue: 30, askText: 300,
   /** Requests one address may have open at once, and how long a body may take to arrive. */
   openPerIp: 8, bodyMs: 3000,
 };
@@ -25,6 +27,16 @@ const BLOCKED = /fuck|shit|cunt|nigg|fag|rape|nazi|hitler|porn|sex|kill|bitch|di
 const unleet = (s: string, one: string) => s.toLowerCase().replace(/[013457 8]/g, (c) => ({ "0": "o", "1": one, "3": "e", "4": "a", "5": "s", "7": "t", "8": "b", " ": "" })[c] ?? c);
 /** Names compared without case or spacing: "My Bot" and "mybot" are the same name. */
 export const nameKey = (s: string) => s.toLowerCase().replace(/ /g, "");
+/** A plain-words request's id: 24 hex characters, made here. */
+export const ASK_ID = /^[0-9a-f]{24}$/;
+/** A visitor's words, as text only: control characters out, cut to the limit. Null when there is nothing left. */
+export function cleanAsk(raw: unknown): string | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const t = (raw as Record<string, unknown>).text;
+  if (typeof t !== "string") return null;
+  const s = t.slice(0, LIMITS.askText * 2).replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, LIMITS.askText);
+  return s.length >= 3 ? s : null;
+}
 
 export interface WebOptions { dir: string; origins: string[]; now?: () => number }
 
@@ -56,7 +68,7 @@ export function cleanEvent(raw: unknown, day: string): string | null {
 }
 
 /** An entry from untrusted JSON: a name and a choice from the bot maker's menu, nothing else. */
-export function cleanEntry(raw: unknown): { name: string; choice: Choice; sha: string } | { error: string } {
+export function cleanEntry(raw: unknown): { name: string; choice: Choice; sha: string; ask?: string } | { error: string } {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { error: "not an entry" };
   const o = raw as Record<string, unknown>, c = o.choice as Record<string, unknown> | undefined;
   if (typeof o.name !== "string" || !NAME.test(o.name) || / {2}/.test(o.name)) return { error: "name: 3 to 24 letters, digits and single spaces" };
@@ -65,7 +77,9 @@ export function cleanEntry(raw: unknown): { name: string; choice: Choice; sha: s
   const sell: Record<string, number | null> = {};
   for (const k of ["win", "stop", "time"]) { const v = (c.sell as Record<string, unknown>)[k]; sell[k] = typeof v === "number" ? v : null; }
   const choice: Choice = { buy: c.buy, buyStep: c.buyStep, sell };
-  try { return { name: o.name, choice, sha: rulesHash(menuCard(choice, o.name).rules) }; } catch { return { error: "choice: not from the menu" }; }
+  // The id of the plain-words request this bot came from, if any: the worker checks it against its own answer.
+  const ask = typeof o.ask === "string" && ASK_ID.test(o.ask) ? o.ask : undefined;
+  try { return { name: o.name, choice, sha: rulesHash(menuCard(choice, o.name).rules), ...(ask ? { ask } : {}) }; } catch { return { error: "choice: not from the menu" }; }
 }
 
 /** Counts per key per window, in memory only. A full table refuses new keys instead of growing. */
@@ -84,8 +98,8 @@ class Counter {
 
 export function makeServer(o: WebOptions): Server {
   const now = o.now ?? Date.now;
-  const pub = join(o.dir, "public"), queue = join(o.dir, "queue"), logs = join(o.dir, "logs");
-  for (const d of [queue, logs]) mkdirSync(d, { recursive: true, mode: 0o750 });
+  const pub = join(o.dir, "public"), queue = join(o.dir, "queue"), logs = join(o.dir, "logs"), asks = join(o.dir, "asks");
+  for (const d of [queue, logs, asks]) mkdirSync(d, { recursive: true, mode: 0o750 });
   // Addresses are never written: they are keyed with a secret that exists only in this process.
   const salt = randomBytes(32);
   // An IPv6 sender is keyed by its /64: one subscriber holds a whole /64.
@@ -94,7 +108,7 @@ export function makeServer(o: WebOptions): Server {
   const open = new Map<string, number>();
   const perMin = new Counter(60_000, LIMITS.buckets), perDay = new Counter(86_400_000, LIMITS.buckets);
   const dayOf = () => new Date(now()).toISOString().slice(0, 10);
-  let logDay = "", logLines = 0, logBytes = 0, entryDay = "", entriesToday = 0;
+  let logDay = "", logLines = 0, logBytes = 0, entryDay = "", entriesToday = 0, askDay = "", asksToday = 0;
   // Counts survive a restart: they are read back from what is on disk.
   const logCounts = (day: string) => { try { const b = readFileSync(join(logs, `events-${day}.jsonl`)); let n = 0; for (const c of b) if (c === 10) n++; return { lines: n, bytes: b.length }; } catch { return { lines: 0, bytes: 0 }; } };
   const board = (): Record<string, { name?: string; since?: string }> => { try { return JSON.parse(cached(join(pub, "entries.json")).toString("utf8")) as Record<string, { name?: string; since?: string }>; } catch { return {}; } };
@@ -150,6 +164,14 @@ export function makeServer(o: WebOptions): Server {
           const f = join(pub, "board.json");
           return json(res, 200, { ok: true, board_age_s: existsSync(f) ? Math.round((t - statSync(f).mtimeMs) / 1000) : null }, cors);
         }
+        // A plain-words answer: the worker writes it; until then the request is still waiting.
+        const a = /^\/trials\/ask\/([0-9a-f]{24})\.json$/.exec(path);
+        if (a) {
+          const f = join(pub, "asks", `${a[1]}.json`);
+          if (existsSync(f)) return send(res, 200, readFileSync(f), "application/json", cors);
+          if (existsSync(join(asks, `${a[1]}.json`))) return json(res, 202, { status: "thinking" }, cors);
+          return json(res, 404, { error: "not found" }, cors);
+        }
         const file = PUBLIC_FILES.find((f) => path === `/trials/${f}`);
         if (file) {
           const f = join(pub, file);
@@ -176,6 +198,24 @@ export function makeServer(o: WebOptions): Server {
         return send(res, 204, "", "text/plain", cors);
       }
 
+      if (req.method === "POST" && path === "/trials/ask") {
+        if (!o.origins.includes(origin)) return json(res, 403, { error: "ask from the Sledgit page" });
+        if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return json(res, 415, { error: "send JSON" }, cors);
+        if (!perMin.hit(`t${id}`, LIMITS.enterTriesPerIpMin, t)) { req.resume(); return json(res, 429, { error: "slow down" }, cors); }
+        const text = cleanAsk(parse(await body(req)));
+        if (text === null) return json(res, 400, { error: "describe your bot in a few words" }, cors);
+        const day = dayOf();
+        if (day !== askDay) { askDay = day; asksToday = 0; try { const f = join(logs, `asks-${day}.n`); asksToday = existsSync(f) ? statSync(f).size : 0; } catch { /* none yet */ } }
+        if (asksToday >= LIMITS.asksPerDay || readdirSync(asks).length >= LIMITS.askQueue) return json(res, 429, { error: "the bot builder is busy; try again later, or build it from the menu" }, cors);
+        if (!perDay.hit(`a${id}`, LIMITS.asksPerIpDay, t)) return json(res, 429, { error: `${LIMITS.asksPerIpDay} described bots a day from one place; the menu has no limit` }, cors);
+        const ask = randomBytes(12).toString("hex");
+        // The words and the day only: nothing about the sender. One byte a request keeps the day's count across restarts.
+        writeFileSync(join(asks, `${ask}.json`), JSON.stringify({ text, day }), { flag: "wx", mode: 0o640 });
+        appendFileSync(join(logs, `asks-${day}.n`), ".", { mode: 0o640 });
+        asksToday++;
+        return json(res, 202, { id: ask, status: "thinking" }, cors);
+      }
+
       if (req.method === "POST" && path === "/trials/enter") {
         if (!o.origins.includes(origin)) return json(res, 403, { error: "enter from the Sledgit page" });
         if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return json(res, 415, { error: "send JSON" }, cors);
@@ -192,7 +232,7 @@ export function makeServer(o: WebOptions): Server {
         if (entriesToday >= LIMITS.entriesPerDay || readdirSync(queue).length >= LIMITS.queue) return json(res, 429, { error: "the trials are full for today; try tomorrow" }, cors);
         if (!perDay.hit(`e${id}`, LIMITS.entriesPerIpDay, t)) return json(res, 429, { error: `${LIMITS.entriesPerIpDay} entries a day from one place` }, cors);
         // "wx": never overwrites. The file holds the name, the menu choice and the day: nothing about the sender.
-        try { writeFileSync(file, JSON.stringify({ name: e.name, choice: e.choice, day }), { flag: "wx", mode: 0o640 }); }
+        try { writeFileSync(file, JSON.stringify({ name: e.name, choice: e.choice, day, ...(e.ask ? { ask: e.ask } : {}) }), { flag: "wx", mode: 0o640 }); }
         catch { return json(res, 409, { error: "this bot is already entered", sha: e.sha }, cors); }
         entriesToday++;
         return json(res, 202, { sha: e.sha, status: "queued", next: "It gets its vault and joins the board within the hour." }, cors);
