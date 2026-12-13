@@ -579,6 +579,13 @@ a.tc-mark::after{content:"↗";font-size:1.1em;line-height:1}
 @media(max-width:760px){.maker{grid-template-columns:1fr;padding:16px}.maker-empty{display:none}}
 .maker fieldset{border:0;padding:0;margin:0 0 16px;display:grid;gap:6px}
 .maker legend{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--strong);padding:0;margin-bottom:8px}
+.maker-ask{display:grid;gap:8px;margin:0 0 18px}
+.maker-ask label{font:700 17px var(--cond);text-transform:uppercase;letter-spacing:.05em;color:var(--strong)}
+.maker-ask textarea{width:100%;font:inherit;font-size:15px;color:var(--strong);background:var(--bg2);border:1px solid var(--line2);border-radius:var(--r);padding:10px 12px;resize:vertical}
+.maker-ask textarea:focus{outline:2px solid var(--volt);outline-offset:1px}
+.maker-ask .btn{justify-self:start}
+.maker-ask .btn:disabled{opacity:.6;cursor:wait}
+.maker-or{margin:6px 0 0;font:600 12px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--faint)}
 .maker-name{display:flex;align-items:center;gap:10px;font:600 12px var(--cond);letter-spacing:.12em;text-transform:uppercase;color:var(--faint);margin-bottom:16px}
 .maker-name input{flex:1;max-width:260px}
 .maker-opt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 12px;border:1px solid var(--line2);border-radius:var(--r);color:var(--text)}

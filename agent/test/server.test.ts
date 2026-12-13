@@ -440,6 +440,8 @@ test("worker: each model designs one entry, published with the facts it saw; a d
   assert.equal(r.admitted, 3);
   const entries = JSON.parse(readFileSync(join(w.dir, "public", "entries.json"), "utf8"));
   const by = (name: string) => Object.values(entries).find((e) => (e as { name: string }).name === name) as Record<string, string>;
+  assert.match(by("One Bot").record, /^[0-9a-f]{64}-[0-9a-f]{8}$/);
+  assert.ok(existsSync(join(w.dir, "public", "ai", `${by("One Bot").record}.json`)), "the record it links to exists");
   assert.equal(by("One Bot").model, "lab/one"); assert.equal(by("One Bot").how, "ai"); assert.equal(by("One Bot").why, "Buys big falls.");
   assert.equal(by("Words Bot").model, "Test/Model"); assert.equal(by("Words Bot").how, "words"); assert.equal(by("Words Bot").why, undefined, "visitor-steered text stays off the board");
   assert.equal(by("Liar Bot").model, undefined, "an answer for other rules gives no claim");

@@ -11,7 +11,7 @@ import { rulesHash } from "../trials/card.js";
 import { menuCard, type Choice } from "../trials/menu.js";
 
 export const PUBLIC_FILES = ["board.json", "live.json", "menu.json", "entries.json"] as const;
-export const LOG_NAMES = ["view", "maker_run", "maker_save", "maker_enter", "maker_error", "page_error", "wallet_connect", "wallet_error", "action_done", "action_failed"];
+export const LOG_NAMES = ["view", "maker_ask", "maker_run", "maker_save", "maker_enter", "maker_error", "page_error", "wallet_connect", "wallet_error", "action_done", "action_failed"];
 export const LIMITS = {
   body: 2048, entriesPerIpDay: 3, entriesPerDay: 40, queue: 60, logPerIpMin: 60, logLinesDay: 50_000, logBytesDay: 20_000_000,
   getPerIpMin: 240, enterTriesPerIpMin: 20, buckets: 20_000,
@@ -171,6 +171,12 @@ export function makeServer(o: WebOptions): Server {
           if (existsSync(f)) return send(res, 200, readFileSync(f), "application/json", cors);
           if (existsSync(join(asks, `${a[1]}.json`))) return json(res, 202, { status: "thinking" }, cors);
           return json(res, 404, { error: "not found" }, cors);
+        }
+        // How an AI-designed bot was made: the prompt, the facts and the reply, published by the worker.
+        const ai = /^\/trials\/ai\/([0-9a-f]{64}-[0-9a-f]{8})\.json$/.exec(path);
+        if (ai) {
+          const f = join(pub, "ai", `${ai[1]}.json`);
+          return existsSync(f) ? send(res, 200, cached(f), "application/json", { ...cors, "cache-control": "public, max-age=3600" }) : json(res, 404, { error: "not found" }, cors);
         }
         const file = PUBLIC_FILES.find((f) => path === `/trials/${f}`);
         if (file) {

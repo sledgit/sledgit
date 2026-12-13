@@ -23,7 +23,7 @@ import { makeModel, type Model } from "../models.js";
 
 export const WORKER = { hours: 2000, perRound: 5, minOwnerSol: 0.2, minAgentSol: 0.02, vaultSol: 0.02, firstVaultId: 1000, keepLogDays: 30, keepResultDays: 3, maxEntries: 400 };
 /** `model`, `how` and `why` are set for AI-built bots: claims shown with the bot, never part of its rules. */
-export interface Entry { name: string; choice: Choice; vault: string; vault_id: number; since: string; day: string; model?: string; how?: "ai" | "words"; why?: string }
+export interface Entry { name: string; choice: Choice; vault: string; vault_id: number; since: string; day: string; model?: string; how?: "ai" | "words"; why?: string; record?: string }
 export interface WorkerDeps {
   dir: string; cards: string; allow: AllowList; now: number; log: (s: string) => void;
   cg?: Pick<CoinGecko, "ohlcv">;
@@ -71,7 +71,7 @@ export async function admit(d: WorkerDeps, entries: Record<string, Entry>, taken
   for (const { sha, path, e } of aiQueue(d.dir)) {
     const c = cleanEntry({ name: e.name, choice: e.choice });
     if ("error" in c || c.sha !== sha || typeof e.model !== "string") { d.log(`ai design ${sha.slice(0, 8)} refused`); drop(path); continue; }
-    pending.push({ path, sha, name: c.name, choice: c.choice, extra: { model: e.model.slice(0, 60), how: "ai", why: String(e.why ?? "").slice(0, 220) } });
+    pending.push({ path, sha, name: c.name, choice: c.choice, extra: { model: e.model.slice(0, 60), how: "ai", why: String(e.why ?? "").slice(0, 220), ...(typeof e.record === "string" && /^[0-9a-f]{64}-[0-9a-f]{8}$/.test(e.record) ? { record: e.record } : {}) } });
   }
   const files = existsSync(queue) ? readdirSync(queue).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).map((f) => { try { return { f, t: lstatSync(join(queue, f)).mtimeMs }; } catch { return null; } })
     .filter((x) => x !== null).sort((a, b) => a.t - b.t) : [];
@@ -175,7 +175,7 @@ export async function round(d: WorkerDeps): Promise<{ admitted: number; recorded
   put(join(pub, "live.json"), { schema: "sledgit.trials-live/1", generated_at, network: "solana-devnet", attribution: ATTRIBUTION, cards: lives });
   // Every bot on the board by its rules fingerprint, the example bots included: the web process refuses these as entries.
   const byRules = new Map(Object.entries(entries));
-  put(join(pub, "entries.json"), Object.fromEntries(cards.map(({ card, where }) => { const sha = rulesHash(card.rules), e = byRules.get(sha); return [sha, { name: card.name, ...(where ? { vault: where.vault, since: where.since } : {}), ...(e?.model ? { model: e.model, how: e.how, why: e.why } : {}) }]; })));
+  put(join(pub, "entries.json"), Object.fromEntries(cards.map(({ card, where }) => { const sha = rulesHash(card.rules), e = byRules.get(sha); return [sha, { name: card.name, ...(where ? { vault: where.vault, since: where.since } : {}), ...(e?.model ? { model: e.model, how: e.how, why: e.why, record: e.record } : {}) }]; })));
   const menuFile = join(pub, "menu.json");
   if (readJson<MenuFile | null>(menuFile, null)?.field_until !== field_until) {
     put(menuFile, buildMenu(d.menuCards ?? allMenuCards(), fields, join(cache, "results"), stats, field_until));

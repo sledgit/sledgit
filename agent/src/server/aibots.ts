@@ -71,9 +71,10 @@ export async function designBots(d: DesignDeps): Promise<number> {
     const r = parseAsk(reply, `${shortModel(m.ref.id)} Bot`);
     if ("error" in r) { d.log(`design ${m.ref.id}: ${r.error}`); continue; }
     // The record of how it was made, public: the exact prompt (by hash and in full), the facts and the reply.
-    put(join(pub, `${r.sha}-${sha256(m.ref.id).slice(0, 8)}.json`), { schema: "sledgit.ai-design/1", model: m.ref.id, at, facts, system, user, prompt_sha256: sha256(system + "\n" + user), reply: reply.slice(0, 4000), name: r.name, choice: r.choice, why: r.why, rules_sha256: r.sha }, 0o644);
+    const record = `${r.sha}-${sha256(m.ref.id).slice(0, 8)}`;
+    put(join(pub, `${record}.json`), { schema: "sledgit.ai-design/1", model: m.ref.id, at, facts, system, user, prompt_sha256: sha256(system + "\n" + user), reply: reply.slice(0, 4000), name: r.name, choice: r.choice, why: r.why, rules_sha256: r.sha }, 0o644);
     if (d.taken.has(r.sha) || queued.has(r.sha)) { d.log(`design ${m.ref.id}: "${r.name}" has the same rules as a bot already entered`); continue; }
-    put(join(q, `${r.sha}.json`), { name: r.name, choice: r.choice, day, model: m.ref.id, why: r.why });
+    put(join(q, `${r.sha}.json`), { name: r.name, choice: r.choice, day, model: m.ref.id, why: r.why, record });
     queued.add(r.sha);
     n++;
     d.log(`design ${m.ref.id}: "${r.name}" ${r.sha.slice(0, 8)} queued`);
@@ -82,7 +83,7 @@ export async function designBots(d: DesignDeps): Promise<number> {
 }
 
 /** The worker's own queue of AI designs: trusted (it wrote them), so the model claim is kept. */
-export function aiQueue(dir: string): { sha: string; path: string; e: { name: string; choice: unknown; model: string; why: string } }[] {
+export function aiQueue(dir: string): { sha: string; path: string; e: { name: string; choice: unknown; model: string; why: string; record?: string } }[] {
   const q = join(dir, "state", "ai-queue");
   if (!existsSync(q)) return [];
   return readdirSync(q).filter((f) => /^[0-9a-f]{64}\.json$/.test(f)).flatMap((f) => {

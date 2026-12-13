@@ -6,7 +6,7 @@
 import { API_URL } from "./api";
 
 export const LOG_URL = process.env.NEXT_PUBLIC_LOG_URL ?? (API_URL ? `${API_URL}/log` : "");
-export type LogName = "view" | "maker_run" | "maker_save" | "maker_enter" | "maker_error" | "page_error" | "wallet_connect" | "wallet_error" | "action_done" | "action_failed";
+export type LogName = "view" | "maker_ask" | "maker_run" | "maker_save" | "maker_enter" | "maker_error" | "page_error" | "wallet_connect" | "wallet_error" | "action_done" | "action_failed";
 type Field = string | number | boolean;
 
 const MAX_TEXT = 120;

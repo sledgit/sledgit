@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { AgentCard } from "./agent-card";
 import { rulesHash } from "@/lib/trials/card";
-import { BUY_MENU, SELL_MENU, menuCard, type MenuFile, type MenuOpt } from "@/lib/trials/menu";
+import { BUY_MENU, SELL_MENU, menuCard, type Choice, type MenuFile, type MenuOpt } from "@/lib/trials/menu";
 import { logEvent } from "@/lib/log";
 import { API_URL } from "@/lib/api";
 
@@ -34,17 +34,48 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
   const [shown, setShown] = useState<{ sha: string; name: string; idea: string } | null>(null);
   const [tries, setTries] = useState(0);
   const [entry, setEntry] = useState<{ sha: string; text: string; ok: boolean } | "sending" | null>(null);
+  const [words, setWords] = useState("");
+  const [asked, setAsked] = useState<{ id: string; sha: string; model: string; why: string } | null>(null);
+  const [asking, setAsking] = useState<"idle" | "thinking" | string>("idle");
   useEffect(() => { try { setTries(Number(localStorage.getItem(TRIES)) || 0); } catch { /* storage is optional */ } }, []);
 
   const card = menuCard({ buy, buyStep: buyStep[buy], sell }, name);
-  async function run() {
+  /** Plain words to a bot: the trials server asks an AI model, which can only pick from the menu below. */
+  async function ask() {
+    const text = words.trim();
+    if (text.length < 3 || !API_URL) return;
+    setAsking("thinking");
+    try {
+      const r = await fetch(`${API_URL}/trials/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
+      const j = (await r.json().catch(() => ({}))) as { id?: string; error?: string };
+      if (r.status !== 202 || !j.id || !/^[0-9a-f]{24}$/.test(j.id)) { setAsking(j.error ?? "The AI builder is not available. Build it from the menu."); return; }
+      for (let i = 0; i < 45; i++) {
+        await new Promise((ok) => setTimeout(ok, 2000));
+        const a = await fetch(`${API_URL}/trials/ask/${j.id}.json`);
+        if (a.status === 202) continue;
+        const o = (await a.json().catch(() => ({}))) as { status?: string; error?: string; name?: string; choice?: Choice; why?: string; model?: string; rules_sha256?: string };
+        if (o.status !== "ok" || !o.choice || !o.name) { setAsking(o.error ?? "The AI could not build that. Try other words, or the menu."); logEvent("maker_ask", { ok: false }); return; }
+        const c = o.choice;
+        setBuy(c.buy); setBuyStep((s) => ({ ...s, [c.buy]: c.buyStep })); setSell({ win: c.sell.win ?? null, stop: c.sell.stop ?? null, time: c.sell.time ?? null }); setName(o.name);
+        const sha = rulesHash(menuCard(c, o.name).rules);
+        setAsked({ id: j.id, sha, model: String(o.model ?? "").slice(0, 60), why: String(o.why ?? "").slice(0, 220) });
+        setAsking("idle");
+        logEvent("maker_ask", { ok: true, bot: sha.slice(0, 6) });
+        await run({ choice: c, name: o.name });
+        return;
+      }
+      setAsking("The AI is slow right now. Try again, or build it from the menu.");
+    } catch { setAsking("Could not reach the AI builder. Build it from the menu."); }
+  }
+  async function run(over?: { choice: Choice; name: string }) {
     setState("running");
+    const cd = over ? menuCard(over.choice, over.name) : card;
     try {
       const m = menu ?? (await loadMenu());
       setMenu(m);
-      const sha = rulesHash(card.rules);
+      const sha = rulesHash(cd.rules);
       if (!m.results[sha]) throw new Error("not in today's results");
-      setShown({ sha, name: card.name, idea: card.idea });
+      setShown({ sha, name: cd.name, idea: cd.idea });
       const n = tries + 1;
       logEvent("maker_run", { bot: sha.slice(0, 6), passed: m.results[sha].passed, try: n });
       setTries(n);
@@ -57,7 +88,7 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
     if (!shown) return;
     setEntry("sending");
     try {
-      const r = await fetch(`${API_URL}/trials/enter`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: card.name, choice }) });
+      const r = await fetch(`${API_URL}/trials/enter`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: card.name, choice, ...(asked && asked.sha === shown.sha ? { ask: asked.id } : {}) }) });
       const j = (await r.json().catch(() => ({}))) as { error?: string; next?: string };
       const text = r.status === 202 ? `Entered. ${j.next ?? ""}` : r.status === 409 ? "This bot is already on the board. Change a setting to enter a different one." : j.error ?? "Could not enter. Try again later.";
       setEntry({ sha: shown.sha, text, ok: r.status === 202 });
@@ -80,6 +111,13 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
   return (
     <div className="maker">
       <div className="maker-form">
+        {API_URL && <div className="maker-ask">
+          <label htmlFor="maker-words">Describe your bot, and an AI builds it</label>
+          <textarea id="maker-words" rows={2} maxLength={300} value={words} placeholder="e.g. buy when it crashes hard, sell when I'm up 10% or after a week" onChange={(e) => setWords(e.target.value)} />
+          <button className="btn primary" onClick={ask} disabled={asking === "thinking" || words.trim().length < 3}>{asking === "thinking" ? "The AI is building it…" : "Build it with AI"}</button>
+          {asking !== "idle" && asking !== "thinking" && <p className="down" role="alert">{asking}</p>}
+          <p className="maker-or">or build it yourself</p>
+        </div>}
         <label className="maker-name">Name<input type="text" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} /></label>
         <fieldset><legend>1. When does it buy?</legend>
           {BUY_MENU.map((o) => (
@@ -94,7 +132,7 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
               <span>{o.label}</span><Steps o={o} value={sell[o.id]} off set={(v) => setSell({ ...sell, [o.id]: v })} />
             </div>))}
         </fieldset>
-        <button className="btn primary maker-go" onClick={run} disabled={state === "running"}>{state === "running" ? "Running the trials…" : r ? "3. Try again" : "3. Run the trials"}</button>
+        <button className="btn primary maker-go" onClick={() => run()} disabled={state === "running"}>{state === "running" ? "Running the trials…" : r ? "3. Try again" : "3. Run the trials"}</button>
         {state === "failed" && <p className="down" role="alert">Could not load today&apos;s results. Try again.</p>}
       </div>
       <div className="maker-out" aria-live="polite">
@@ -105,6 +143,7 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
             decisions={[]} window={<ul className="tc-ev reveal">{menu.events.map((e, i) => <li key={e} className={pass[i] ? "ok" : "no"} style={{ animationDelay: `${i * 0.18}s` }}><span>{e}</span><b>{pass[i] ? "Pass" : "Fail"}</b></li>)}</ul>}
             back={<><div><span className="kick">Why</span><h3>{shown.name}</h3></div><p className="note">{shown.idea}</p>
               <ul>{menu.events.map((e, i) => <li key={e}><span className={pass[i] ? "up" : "down"}>{pass[i] ? "✓" : "✗"}</span> {e}<small>{r.why[i]}</small></li>)}</ul></>} />
+          {asked && asked.sha === shown.sha && <p className="maker-note">Built by {asked.model || "an AI model"} from your words{asked.why ? `: ${asked.why}` : "."} The AI only picked the settings; the trials scored them.</p>}
           {r.passed === menu.events.length && <p className="maker-note">Through all six, on past prices. With enough tries some settings pass by chance, so the real test is live: a bot on the board is recorded on Solana every hour from the day it enters.</p>}
           {API_URL && rulesHash(card.rules) === shown.sha && (entry && entry !== "sending" && entry.sha === shown.sha
             ? <p className={`maker-note ${entry.ok ? "up" : ""}`} role="status">{entry.text}</p>
