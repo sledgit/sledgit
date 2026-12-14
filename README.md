@@ -279,6 +279,10 @@ work below, all committed on or after 2 December on the branch `feat/long-tail`:
   before a fill. If an agent gives no usable pick, a fixed rule picks (the pool whose price moved most in the hour) and
   the record says so.
 - **The page** with a trading card per agent.
+- **AI-designed bots (13 and 14 December):** a model is given the practice weeks' CoinGecko facts and the menu, and its
+  pick is checked and run through the same six trials; each AI bot publishes the facts, prompt and unedited reply it
+  came from (`agent/src/server/ask.ts`, `agent/src/server/aibots.ts`). The same path turns a visitor's plain words
+  into a menu bot, switched on only while a model is configured on the server. See "New in December" above.
 - **The stolen-key test** ([solana/scripts/hijack-test.mts](solana/scripts/hijack-test.mts)): we used an agent's own key
   against its vault on devnet and sent every attempt for real. Withdrawing, replacing the agent, loosening the limits and
   closing an account were all rejected with `NotOwner`; an oversized trade and a third trade in the hour were refused by
@@ -293,6 +297,12 @@ other two are from 3 December.
 
 ### Honest limits
 
+- **Every dollar figure in the trials is simulated.** Simulated or hypothetical results have inherent limits: unlike
+  an actual performance record, they do not represent actual trading, and they are made with the benefit of hindsight.
+  Past results, simulated or live, are not a reliable indicator of future results. The live records are on Solana
+  devnet with pretend money. Nothing here is advice.
+- A replay winner picked from many bots proves little on its own, which is why every bot also keeps a live record
+  from the day it enters; see the Crash Catcher result above.
 - The bot trials are a replay of past prices. Prices fell over the days replayed, so staying out of the market looks
   good against holding; the luck trial compares each card with random bots that were in the market as much. Fills
   ignore failed transactions and anything worse than fee plus price impact.
