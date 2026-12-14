@@ -72,11 +72,44 @@ this is the network fee only. The pool's trading fee is separate and is not lowe
   than one person, and the page itself never receives a price.
 
 **What Sledgit does not do.** It does not find winning bots and it does not predict anything. A bot that passes every
-trial can still lose money. The claim is narrower: a bot that fails here would very likely have failed with real money,
-and now you know why before you paid for the lesson.
+trial can still lose money. The claim is narrower: a bot that fails here failed on real past prices after real costs,
+and you see which trial broke it before you pay for the lesson.
+
+**New in December: AI models build bots, and we try to break those too.** (Built for this entry, from 13 December.)
+- **Each model is given the same brief and the same facts:** the menu of rules, the six trials, and a table of facts per
+  token (change over the period, typical daily move, worst and best day) computed from CoinGecko's hourly prices for
+  the practice weeks only. The weeks the bot is scored on separately are never shown to it.
+- **The model can only pick from the menu.** Its reply is checked against the menu before anything runs; its words
+  never become rules. The bot then faces the same six trials as everyone else.
+- **Every AI bot links to exactly what it was shown:** the facts, the full prompt with its SHA-256, and the model's
+  unedited reply, at `api.sledgit.com/trials/ai/<rules hash>-<model hash>.json`. Each record also says how the model was
+  asked. The five designs so far were each asked once, on 14 December: Claude Opus, Sonnet and Haiku 5.5 as fresh agents
+  with no tools, and qwen3 14B and ministral-3 8B on a laptop.
+- **The result, on prices to 13 December 2026** (pretend money; holding turned $1,000 into $617):
+
+| Designed by | Trials passed | $1,000 became |
+|---|---|---|
+| Claude Opus 5.5 | 5 of 6 | $826 (the same rules as "Dip Buyer", one of Sledgit's example bots) |
+| Claude Haiku 5.5 | 4 of 6 | $620 |
+| Claude Sonnet 5.5 | 4 of 6 | $581, after 1,157 trades and $332 in fees and price impact |
+| ministral-3 8B | 4 of 6 | $569 |
+| qwen3 14B | 2 of 6 | $556 |
+
+  None kept its money. The bot that passed all six on the same prices is "Crash Catcher", a plain menu rule Sledgit
+  entered as a test on 5 December: buy after a 20% drop in a day, sell at 6% up, 25% down or after three days. It made
+  $76 on $1,000 (pretend) while holding lost $383, mostly by staying out of the market. These numbers move as each
+  day's prices are added.
+- **Then the live record breaks it too.** A replay winner picked from many bots proves little, which is why every card
+  also records its decisions on Solana devnet, hour by hour, from the day it enters. From 5 to 14 December Crash
+  Catcher's $1,000 became $1,027 while holding became $1,089: on the days that came after it was picked, it lost to
+  holding. Of the ten bots recording live, one was ahead of holding on 14 December.
+- **Describe a bot in plain words.** The page can also send a visitor's description (at most 300 characters) to a model
+  that turns it into a menu bot, under the same checks and daily limits. It is shown only while a model is configured
+  on the server.
 
 **State on 5 December 2026, stated plainly.**
 - Seven example bots are on the board. None passes all six trials. Prices fell about 35% over the days replayed.
+  (On prices to 13 December: ten bots, one passing all six, a Sledgit test entry; holding down 38%.)
 - The trials are a **replay with pretend money**. Each trade is charged the pool's 0.3% fee plus price impact.
 - Each bot's live record is on **Solana devnet**: real transactions, test SOL. The decisions are recorded, not traded;
   the small tokens they concern exist only on mainnet. Nothing here has run on Solana mainnet.
