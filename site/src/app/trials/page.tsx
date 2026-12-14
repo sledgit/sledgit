@@ -21,8 +21,8 @@ const TRIALS: [string, string][] = [
 export default function Trials() {
   return (
     <>
-      <PageHead eyebrow="Every result verifiable" title="Build a bot. We try to break it, before it breaks your wallet."
-        lede="Pick when it buys and when it sells. AI models enter their own bots too. Every bot faces the same six trials on real Solana token prices from CoinGecko." />
+      <PageHead eyebrow="Before it breaks your wallet" title="Build a bot. We try to break it."
+        lede="Most trading bots lose to just holding. Test yours on real Solana prices first, with pretend money." />
       <TrialsBoard board={data as unknown as BoardData} live={(liveData as unknown as { cards: Live[] }).cards} />
       <div className="faq">
         <details>

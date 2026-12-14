@@ -61,7 +61,7 @@ export function TrialsBoard({ board, live }: { board: BoardData; live: Live[] })
     <>
       <BotMaker rivals={rs.map((r) => ({ passed: r.passed, edge: r.bot_usd - r.hold_usd }))} />
       <h2 style={{ margin: "0 0 6px" }}>The board</h2>
-      <p className="note" style={{ margin: "0 0 16px" }}>Tap a card to see why it passed or broke. Cards marked AI were designed by that model on its own; the others are Sledgit&apos;s own examples and test entries.</p>
+      <p className="note" style={{ margin: "0 0 16px" }}>Tap a card to see why. Cards marked AI were designed by that model; the rest are Sledgit&apos;s examples and tests.</p>
       <div className="tc-grid">
         {rs.map((r, i) => {
           const l = byBot.get(r.rules_sha256), m = made[r.rules_sha256]?.model ? made[r.rules_sha256] : undefined;
