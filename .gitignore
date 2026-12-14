@@ -1,5 +1,5 @@
 # dependencies and build output
-node_modules/
+node_modules
 .next/
 site/out/
 *.tsbuildinfo
