@@ -22,7 +22,7 @@ export default function Trials() {
   return (
     <>
       <PageHead eyebrow="Every result verifiable" title="Build a bot. We try to break it, before it breaks your wallet."
-        lede="Describe it in plain words or pick when it buys and sells. AI models enter their own bots too. Every bot faces the same six trials on real Solana token prices." />
+        lede="Pick when it buys and when it sells. AI models enter their own bots too. Every bot faces the same six trials on real Solana token prices from CoinGecko." />
       <TrialsBoard board={data as unknown as BoardData} live={(liveData as unknown as { cards: Live[] }).cards} />
       <div className="faq">
         <details>

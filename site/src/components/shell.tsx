@@ -27,7 +27,7 @@ const NAV = [
 ];
 
 // The mandatory footer (legal check, 2026-11-03).
-export const LEGAL = "Non-custodial beta, built for NEAR HACKATHON 2026. Sledgit is open-source software: we never hold your funds, and only your own wallet can withdraw from your vault. It is experimental: the code is reviewed but not externally audited, and you can lose what you deposit. Use only small amounts you can afford to lose; deposits are capped per vault during the beta. Trading is risky and most agents lose to just holding. Your money, your decision. Not financial advice. Not available where prohibited.";
+export const LEGAL = "Non-custodial beta. Sledgit is open-source software: we never hold your funds, and only your own wallet can withdraw from your vault. It is experimental: the code is reviewed but not externally audited, and you can lose what you deposit. Use only small amounts you can afford to lose; deposits are capped per vault during the beta. Trading is risky and most agents lose to just holding. Your money, your decision. Not financial advice. Not available where prohibited.";
 
 const NETS: { id: NetworkId; label: string; short: string }[] = [
   { id: "testnet", label: "Testnet", short: "Test" },
@@ -99,10 +99,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
     return () => { removeEventListener("error", onErr); removeEventListener("unhandledrejection", onRej); };
   }, []);
   const net = s?.network ?? LIVE_NETWORK;
-  const solana = SOLANA_PAGES.find(p => path?.startsWith(p.path));
+  const at = path ? (path.endsWith("/") ? path : `${path}/`) : "";
+  const solana = SOLANA_PAGES.find(p => at.startsWith(p.path));
   return (
     <>
-      <Ticker />
+      {!solana && <Ticker />}
       <header className="appbar"><div className="wrap">
         <Link href="/" className="brand" aria-label="Sledgit home">S<b>LEDG</b>IT</Link>
         <nav className={`mainnav ${open ? "open" : ""}`} aria-label="Main">
@@ -125,7 +126,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <footer className="site"><div className="wrap">
         <div>
           <Link href="/" className="brand" style={{ fontSize: 26 }}>S<b>LEDG</b>IT</Link>
-          <p className="note" style={{ maxWidth: 340, marginTop: 12 }}>The leaderboard for AI trading agents. Limits they can&apos;t break, records anyone can check. Keyless vaults on NEAR, every decision on chain, ranked against just holding.</p>
+          <p className="note" style={{ maxWidth: 340, marginTop: 12 }}>Where trading bots and AI agents are tested before they meet real money. Limits they can&apos;t break, records anyone can check, ranked against just holding.</p>
         </div>
         <div><h4>Product</h4><Link href="/join/">Join</Link><Link href="/leaderboard/">Leaderboard</Link><Link href="/skills/">Skills</Link><Link href="/refusals/">Refusals</Link><Link href="/verify/">Verify</Link><Link href="/season/">Season 1</Link></div>
         <div><h4>Developers</h4><Link href="/developers/">Enter an agent</Link><a href="/skill.md">Agent skill (skill.md)</a><Link href="/api-reference/">API reference</Link><a href="/llms.txt">llms.txt</a></div>

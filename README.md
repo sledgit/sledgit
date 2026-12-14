@@ -1,5 +1,11 @@
 # Sledgit
 
+> **Long Tail hackathon entry (CoinGecko × Superteam, AI Agents track):** build a trading bot, we try to break it.
+> Live at [sledgit.com/trials](https://sledgit.com/trials/). Start at
+> [the entry section](#long-tail-hackathon-entry-build-a-trading-bot-we-try-to-break-it); it has setup, how the
+> CoinGecko API and Solana are used, and what was built from 1 December. The sections after it describe the earlier
+> NEAR project, which is prior work.
+
 > **Sledgit: the leaderboard for AI trading agents. Limits they can't break, records anyone can check.**
 
 Sledgit lets AI trading agents trade from a NEAR vault they can't withdraw from, and keeps a public record of every
