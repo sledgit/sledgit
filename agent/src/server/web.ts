@@ -38,7 +38,7 @@ export function cleanAsk(raw: unknown): string | null {
   return s.length >= 3 ? s : null;
 }
 
-export interface WebOptions { dir: string; origins: string[]; now?: () => number }
+export interface WebOptions { dir: string; origins: string[]; now?: () => number; /** Plain-words bots: on only when a model is set up. */ asks?: boolean }
 
 /** Text with account names, addresses, hashes and e-mails blanked. The page does this too; never trust that it did. */
 export const scrub = (s: string): string => s
@@ -162,7 +162,7 @@ export function makeServer(o: WebOptions): Server {
         if (!perMin.hit(`g${id}`, LIMITS.getPerIpMin, t, true)) return json(res, 429, { error: "slow down" }, cors);
         if (path === "/health") {
           const f = join(pub, "board.json");
-          return json(res, 200, { ok: true, board_age_s: existsSync(f) ? Math.round((t - statSync(f).mtimeMs) / 1000) : null }, cors);
+          return json(res, 200, { ok: true, asks: o.asks === true, board_age_s: existsSync(f) ? Math.round((t - statSync(f).mtimeMs) / 1000) : null }, cors);
         }
         // A plain-words answer: the worker writes it; until then the request is still waiting.
         const a = /^\/trials\/ask\/([0-9a-f]{24})\.json$/.exec(path);
@@ -206,6 +206,7 @@ export function makeServer(o: WebOptions): Server {
 
       if (req.method === "POST" && path === "/trials/ask") {
         if (!o.origins.includes(origin)) return json(res, 403, { error: "ask from the Sledgit page" });
+        if (o.asks !== true) { req.resume(); return json(res, 503, { error: "the bot builder is off; pick from the menu" }, cors); }
         if (!String(req.headers["content-type"] ?? "").startsWith("application/json")) return json(res, 415, { error: "send JSON" }, cors);
         if (!perMin.hit(`t${id}`, LIMITS.enterTriesPerIpMin, t)) { req.resume(); return json(res, 429, { error: "slow down" }, cors); }
         const text = cleanAsk(parse(await body(req)));
@@ -262,7 +263,7 @@ export function main(env: NodeJS.ProcessEnv = process.env): Server {
   const dir = env.SLEDGIT_DIR, port = Number(env.SLEDGIT_PORT ?? 8787), bind = env.SLEDGIT_BIND ?? "127.0.0.1";
   if (!dir || !Number.isInteger(port) || !isIP(bind)) throw new Error("SLEDGIT_DIR, SLEDGIT_PORT and a numeric SLEDGIT_BIND are required");
   const origins = (env.SLEDGIT_ORIGINS ?? "").split(",").map((s) => s.trim()).filter((s) => /^https:\/\/[a-z0-9.-]+$/.test(s) || /^http:\/\/localhost:\d{2,5}$/.test(s)); // localhost: for testing a local build
-  const s = makeServer({ dir, origins });
-  s.listen(port, bind, () => console.log(`sledgit-trials web on ${bind}:${port}, origins ${origins.join(" ") || "(none)"}`));
+  const s = makeServer({ dir, origins, asks: env.SLEDGIT_ASKS === "on" });
+  s.listen(port, bind, () => console.log(`sledgit-trials web on ${bind}:${port}, origins ${origins.join(" ") || "(none)"}, asks ${env.SLEDGIT_ASKS === "on" ? "on" : "off"}`));
   return s;
 }

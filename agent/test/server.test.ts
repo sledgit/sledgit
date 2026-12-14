@@ -19,9 +19,9 @@ import type { Field } from "../src/trials/trials.js";
 const ORIGIN = "https://sledgit.example";
 const servers: ReturnType<typeof makeServer>[] = [];
 after(() => { for (const s of servers) s.close(); });
-async function web(now = () => Date.parse("2026-12-05T10:00:00Z"), dir = mkdtempSync(join(tmpdir(), "sg-web-"))) {
+async function web(now = () => Date.parse("2026-12-05T10:00:00Z"), dir = mkdtempSync(join(tmpdir(), "sg-web-")), asks = true) {
   mkdirSync(join(dir, "public"), { recursive: true });
-  const s = makeServer({ dir, origins: [ORIGIN], now });
+  const s = makeServer({ dir, origins: [ORIGIN], now, asks });
   servers.push(s);
   await new Promise<void>((r) => s.listen(0, "127.0.0.1", r));
   const base = `http://127.0.0.1:${(s.address() as AddressInfo).port}`;
@@ -447,4 +447,13 @@ test("worker: each model designs one entry, published with the facts it saw; a d
   assert.equal(by("Liar Bot").model, undefined, "an answer for other rules gives no claim");
   const board = JSON.parse(readFileSync(join(w.dir, "public", "board.json"), "utf8"));
   assert.deepEqual(board.results.find((x: { name: string }) => x.name === "One Bot").claimed, { builder: "the AI, on its own", model: "lab/one" });
+});
+
+test("web: with no model set up, the bot builder is off and says so; the menu still works", async () => {
+  const { dir, call, enter } = await web(undefined, undefined, false);
+  assert.equal((await (await call("/health")).json()).asks, false);
+  const r = await call("/trials/ask", { method: "POST", body: JSON.stringify({ text: "buy the dips" }), headers: { origin: ORIGIN, "content-type": "application/json" } });
+  assert.equal(r.status, 503);
+  assert.equal(existsSync(join(dir, "asks")) ? readdirSync(join(dir, "asks")).length : 0, 0, "nothing queued");
+  assert.equal((await enter({ name: "Menu Bot", choice: CHOICE })).status, 202);
 });

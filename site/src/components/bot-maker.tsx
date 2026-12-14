@@ -38,6 +38,9 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
   const [asked, setAsked] = useState<{ id: string; sha: string; model: string; why: string } | null>(null);
   const [asking, setAsking] = useState<"idle" | "thinking" | string>("idle");
   useEffect(() => { try { setTries(Number(localStorage.getItem(TRIES)) || 0); } catch { /* storage is optional */ } }, []);
+  // The plain-words box shows only while the trials server has a model to answer it.
+  const [canAsk, setCanAsk] = useState(false);
+  useEffect(() => { if (API_URL) fetch(`${API_URL}/health`).then((r) => r.json()).then((h) => setCanAsk(h?.asks === true)).catch(() => { /* box stays hidden */ }); }, []);
 
   const card = menuCard({ buy, buyStep: buyStep[buy], sell }, name);
   /** Plain words to a bot: the trials server asks an AI model, which can only pick from the menu below. */
@@ -111,7 +114,7 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
   return (
     <div className="maker">
       <div className="maker-form">
-        {API_URL && <div className="maker-ask">
+        {API_URL && canAsk && <div className="maker-ask">
           <label htmlFor="maker-words">Describe your bot, and an AI builds it</label>
           <textarea id="maker-words" rows={2} maxLength={300} value={words} placeholder="e.g. buy when it crashes hard, sell when I'm up 10% or after a week" onChange={(e) => setWords(e.target.value)} />
           <button className="btn primary" onClick={ask} disabled={asking === "thinking" || words.trim().length < 3}>{asking === "thinking" ? "The AI is building it…" : "Build it with AI"}</button>
