@@ -5,6 +5,9 @@
 > [the entry section](#long-tail-hackathon-entry-build-a-trading-bot-we-try-to-break-it); it has setup, how the
 > CoinGecko API and Solana are used, and what was built from 1 December. The sections after it describe the earlier
 > NEAR project, which is prior work.
+>
+> **Watch it:** the 20-second trailer and the 54-second demo are in
+> [this thread on X](https://x.com/sledgit_com/status/2132895412361343481).
 
 > **Sledgit: the leaderboard for AI trading agents. Limits they can't break, records anyone can check.**
 
