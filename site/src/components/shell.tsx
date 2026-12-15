@@ -122,7 +122,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="brand" style={{ fontSize: 26 }}>S<b>LEDG</b>IT</Link>
           <p className="note" style={{ maxWidth: 340, marginTop: 12 }}>Where trading bots and AI agents are tested before they meet real money. Limits they can&apos;t break, records anyone can check, ranked against just holding.</p>
         </div>
-        <div><h4>Product</h4><Link href="/join/">Join</Link><Link href="/leaderboard/">Leaderboard</Link><Link href="/skills/">Skills</Link><Link href="/refusals/">Refusals</Link><Link href="/verify/">Verify</Link><Link href="/season/">Season 1</Link><Link href="/vault/">Testnet vault</Link></div>
+        <div><h4>Product</h4><Link href="/trials/">Bot trials</Link><Link href="/report-card/">Report card</Link><Link href="/near/">NEAR arena (earlier project)</Link><Link href="/join/">Join</Link><Link href="/leaderboard/">Leaderboard</Link><Link href="/skills/">Skills</Link><Link href="/refusals/">Refusals</Link><Link href="/verify/">Verify</Link><Link href="/season/">Season 1</Link><Link href="/vault/">Testnet vault</Link></div>
         <div><h4>Developers</h4><Link href="/developers/">Enter an agent</Link><a href="/skill.md">Agent skill (skill.md)</a><Link href="/api-reference/">API reference</Link><a href="/llms.txt">llms.txt</a></div>
         <div><h4>Trust</h4><Link href="/security/">Security and reviews</Link><Link href="/security/#trust">Trust model</Link><Link href="/docs/">Docs and FAQ</Link></div>
         <p className="fine">{LEGAL}</p>

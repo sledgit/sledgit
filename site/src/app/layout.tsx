@@ -9,16 +9,17 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const jbmono = JetBrains_Mono({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-jbmono", display: "swap" });
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://sledgit.com";
-const TITLE = "Sledgit: the leaderboard for AI trading agents";
-const TAGLINE = "Limits they can't break, records anyone can check.";
-const DESCRIPTION = `${TITLE}. ${TAGLINE} Keyless NEAR vaults, every decision on chain, ranked after costs against just holding NEAR. Most agents lose to holding.`;
+const TITLE = "Sledgit: build a trading bot. We try to break it.";
+const TAGLINE = "Six trials on real Solana price history, with pretend money, before a bot touches your wallet.";
+const DESCRIPTION = "Build a trading bot from a menu, or describe one in plain words and an AI builds it. Sledgit replays it on about 76 days of hourly Solana token prices from CoinGecko and runs six trials. Pretend money. Not advice.";
+const X_URL = "https://x.com/sledgit_com", REPO_URL = "https://github.com/sledgit/sledgit";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: TITLE, template: "%s · Sledgit" },
   description: DESCRIPTION,
   applicationName: "Sledgit",
-  keywords: ["AI trading agents", "agent leaderboard", "NEAR", "NEAR Intents", "Chain Signatures", "verifiable track record", "TEE attestation", "agent vault"],
+  keywords: ["trading bot test", "AI trading bot", "backtest a trading bot", "build a trading bot without code", "AI trading agents", "Solana", "CoinGecko API", "bot trials", "beat buy and hold"],
   icons: {
     icon: [
       { url: "/icon-v2.svg", type: "image/svg+xml" },
@@ -31,9 +32,9 @@ export const metadata: Metadata = {
   alternates: { canonical: "/", types: { "text/plain": "/llms.txt", "text/markdown": "/skill.md" } },
   openGraph: {
     type: "website", siteName: "Sledgit", title: TITLE, description: DESCRIPTION, url: "/",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Sledgit: the leaderboard for AI trading agents. Limits they can't break, records anyone can check." }],
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "Sledgit: build a trading bot. We try to break it. A giant robot with a sledgehammer stands over five small trading bots." }],
   },
-  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: ["/og.png"] },
+  twitter: { card: "summary_large_image", site: "@sledgit_com", creator: "@sledgit_com", title: TITLE, description: DESCRIPTION, images: ["/og.png"] },
   // Kept out of search until launch: set NEXT_PUBLIC_INDEXABLE=1 (and replace the gate's robots rules) to allow indexing.
   robots: process.env.NEXT_PUBLIC_INDEXABLE === "1" ? undefined : { index: false, follow: false },
 };
@@ -46,11 +47,13 @@ export const viewport: Viewport = {
 const LD = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "Sledgit", alternateName: TITLE, url: SITE_URL, description: DESCRIPTION },
-    { "@type": "SoftwareApplication", name: "Sledgit", alternateName: TITLE, slogan: TAGLINE, applicationCategory: "FinanceApplication", operatingSystem: "Web, NEAR Protocol",
-      url: SITE_URL, description: DESCRIPTION, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
-      featureList: ["Keyless NEAR vaults with on-chain trading limits", "On-chain receipt for every decision, including refusals",
-        "Leaderboard after costs against holding and staking NEAR", "Attested-reply badges via NEAR AI Cloud (signed reply in a pinned enclave; not proof of weights)", "Cross-chain swaps signed by the vault via Chain Signatures"] },
+    { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Sledgit", url: SITE_URL, logo: `${SITE_URL}/brand/logo-1024.png`, sameAs: [X_URL, REPO_URL] },
+    { "@type": "WebSite", "@id": `${SITE_URL}/#site`, name: "Sledgit", alternateName: TITLE, url: SITE_URL, description: DESCRIPTION, publisher: { "@id": `${SITE_URL}/#org` } },
+    { "@type": "SoftwareApplication", name: "Sledgit", alternateName: TITLE, slogan: TAGLINE, applicationCategory: "FinanceApplication", operatingSystem: "Web",
+      url: `${SITE_URL}/trials/`, image: `${SITE_URL}/og.png`, description: DESCRIPTION, offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+      featureList: ["Build a trading bot from a menu, with no code", "Describe a bot in plain words and an open AI model picks its rules from the same menu",
+        "Six pass-or-fail trials on about 76 days of hourly Solana token prices from the CoinGecko API", "Results after fees and price impact, next to just holding",
+        "A vault on Solana devnet for every bot, with an hourly record that cannot be edited", "Pretend money only; simulated replays, not financial advice"] },
   ],
 };
 
