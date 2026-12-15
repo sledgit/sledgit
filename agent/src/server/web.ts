@@ -16,7 +16,7 @@ export const LIMITS = {
   body: 2048, entriesPerIpDay: 3, entriesPerDay: 40, queue: 60, logPerIpMin: 60, logLinesDay: 50_000, logBytesDay: 20_000_000,
   getPerIpMin: 240, enterTriesPerIpMin: 20, buckets: 20_000,
   /** Plain-words bots: each one is a model call, paid for, so these are tighter than entries. */
-  asksPerIpDay: 10, asksPerDay: 300, askQueue: 30, askText: 300,
+  asksPerIpDay: 10, asksPerDay: 300, askQueue: 8, askText: 300,
   /** Requests one address may have open at once, and how long a body may take to arrive. */
   openPerIp: 8, bodyMs: 3000,
 };
@@ -169,7 +169,13 @@ export function makeServer(o: WebOptions): Server {
         if (a) {
           const f = join(pub, "asks", `${a[1]}.json`);
           if (existsSync(f)) return send(res, 200, readFileSync(f), "application/json", cors);
-          if (existsSync(join(asks, `${a[1]}.json`))) return json(res, 202, { status: "thinking" }, cors);
+          const mine = join(asks, `${a[1]}.json`);
+          if (existsSync(mine)) {
+            // How many requests are in front of this one: the model answers one at a time, oldest first.
+            let ahead = 0;
+            try { const at = statSync(mine).mtimeMs; for (const f of readdirSync(asks)) { try { if (statSync(join(asks, f)).mtimeMs < at) ahead++; } catch { /* answered meanwhile */ } } } catch { /* answered meanwhile */ }
+            return json(res, 202, { status: "thinking", ahead }, cors);
+          }
           return json(res, 404, { error: "not found" }, cors);
         }
         // How an AI-designed bot was made: the prompt, the facts and the reply, published by the worker.

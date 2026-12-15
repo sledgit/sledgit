@@ -11,7 +11,8 @@ import type { Field } from "../trials/trials.js";
 import { ASK, askPrompt, designPrompt, marketFacts, parseAsk } from "./ask.js";
 import { ASK_ID, cleanAsk, scrub } from "./web.js";
 
-export const AI = { asksPerRun: 10, keepAnswerDays: 2 };
+/** `maxWaitMin`: the page stops waiting after about eight minutes, so an older request is answered without a model call. */
+export const AI = { asksPerRun: 10, keepAnswerDays: 2, maxWaitMin: 8 };
 const put = (f: string, v: unknown, mode = 0o640) => { writeFileSync(`${f}.tmp`, JSON.stringify(v), { mode }); renameSync(`${f}.tmp`, f); };
 const drop = (f: string) => { try { rmSync(f, { force: true }); } catch { /* gone */ } };
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -29,13 +30,14 @@ export async function answerAsks(d: AskDeps): Promise<number> {
     .map((f) => { try { return { f, t: lstatSync(join(asks, f)).mtimeMs }; } catch { return null; } })
     .filter((x) => x !== null).sort((a, b) => a.t - b.t).slice(0, AI.asksPerRun);
   let n = 0;
-  for (const { f } of files) {
+  for (const { f, t } of files) {
     const id = f.slice(0, -5), path = join(asks, f), at = new Date(d.now).toISOString();
     const raw = d.readPlain(path, 4096);
     let text: string | null = null;
     try { text = raw === null ? null : cleanAsk(JSON.parse(raw)); } catch { /* unreadable */ }
     let answer: Record<string, unknown>;
     if (text === null) answer = { status: "failed", error: "the request could not be read", at };
+    else if (Date.now() - t > AI.maxWaitMin * 60_000) answer = { status: "failed", error: "the bot builder was busy; try again, or build it from the menu", at };
     else {
       try {
         const { system, user } = askPrompt(text);

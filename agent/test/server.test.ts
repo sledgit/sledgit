@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { connect } from "node:net";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -380,14 +380,25 @@ test("web: plain words are queued from the page only, a few a day per place, and
   const q = JSON.parse(readFileSync(join(dir, "asks", `${id}.json`), "utf8"));
   assert.deepEqual(Object.keys(q).sort(), ["day", "text"], "the words and the day, nothing about the sender");
   assert.ok(!q.text.includes("\u0000"));
-  assert.equal((await call(`/trials/ask/${id}.json`)).status, 202, "still thinking");
+  const waiting = await call(`/trials/ask/${id}.json`);
+  assert.equal(waiting.status, 202, "still thinking");
+  assert.deepEqual(await waiting.json(), { status: "thinking", ahead: 0 }, "first in line");
   mkdirSync(join(dir, "public", "asks"), { recursive: true });
   writeFileSync(join(dir, "public", "asks", `${id}.json`), '{"status":"ok"}');
   assert.equal((await call(`/trials/ask/${id}.json`)).status, 200);
   assert.equal((await call(`/trials/ask/${"0".repeat(24)}.json`)).status, 404);
   assert.equal((await call(`/trials/ask/../state/x.json`)).status, 404);
-  for (let i = 1; i < LIMITS.asksPerIpDay; i++) assert.equal((await ask(`bot number ${i}`)).status, 202);
+  // The worker answers as they come: each request leaves the queue before the next arrives.
+  const answered = () => { for (const f of readdirSync(join(dir, "asks"))) rmSync(join(dir, "asks", f)); };
+  for (let i = 1; i < LIMITS.asksPerIpDay; i++) { answered(); assert.equal((await ask(`bot number ${i}`)).status, 202); }
   assert.equal((await ask("one too many")).status, 429);
+  answered();
+  // The queue is short, so nobody waits longer than the page does; a later request is told how many are ahead of it.
+  let last = "";
+  for (let i = 0; i < LIMITS.askQueue; i++) { const q = await ask(`queued ${i}`, { ip: `198.51.100.${10 + i}` }); assert.equal(q.status, 202); last = (await q.json() as { id: string }).id; await new Promise((ok) => setTimeout(ok, 5)); }
+  assert.equal((await ask("queue is full", { ip: "198.51.100.200" })).status, 429);
+  assert.equal((await (await call(`/trials/ask/${last}.json`)).json() as { ahead: number }).ahead, LIMITS.askQueue - 1);
+  answered();
   assert.equal((await ask("from elsewhere", { ip: "198.51.100.9" })).status, 202);
   // An entry may name the request it came from; a malformed id is simply ignored.
   const e = cleanEntry({ name: "Words Bot", choice: CHOICE, ask: id });
