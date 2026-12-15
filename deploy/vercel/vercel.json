@@ -28,14 +28,14 @@
   ],
   "redirects": [
     {
-      "source": "/:path*",
+      "source": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "www.sledgit.com"
         }
       ],
-      "destination": "https://sledgit.com/:path*",
+      "destination": "https://sledgit.com/$1",
       "permanent": true
     }
   ]
