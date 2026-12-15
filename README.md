@@ -111,7 +111,9 @@ and you see which trial broke it before you pay for the lesson.
   holding. Of the ten bots recording live, one was ahead of holding on 14 December.
 - **Describe a bot in plain words.** The page can also send a visitor's description (at most 300 characters) to a model
   that turns it into a menu bot, under the same checks and daily limits. It is shown only while a model is configured
-  on the server.
+  on the server. Since 15 December it is on: an open model (Ternary-Bonsai-2-27B) answers on the project's own
+  server, on CPU, one request at a time. In our tests a bot came back in 20 seconds to about a minute; the model only
+  picks menu settings, and the trials score them like any other bot.
 
 **State on 5 December 2026, stated plainly.**
 - Seven example bots are on the board. None passes all six trials. Prices fell about 35% over the days replayed.

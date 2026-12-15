@@ -52,8 +52,8 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
       const r = await fetch(`${API_URL}/trials/ask`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text }) });
       const j = (await r.json().catch(() => ({}))) as { id?: string; error?: string };
       if (r.status !== 202 || !j.id || !/^[0-9a-f]{24}$/.test(j.id)) { setAsking(j.error ?? "The AI builder is not available. Build it from the menu."); return; }
-      for (let i = 0; i < 45; i++) {
-        await new Promise((ok) => setTimeout(ok, 2000));
+      for (let i = 0; i < 120; i++) { // up to six minutes: the model answers one request at a time
+        await new Promise((ok) => setTimeout(ok, 3000));
         const a = await fetch(`${API_URL}/trials/ask/${j.id}.json`);
         if (a.status === 202) continue;
         const o = (await a.json().catch(() => ({}))) as { status?: string; error?: string; name?: string; choice?: Choice; why?: string; model?: string; rules_sha256?: string };
@@ -67,7 +67,7 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
         await run({ choice: c, name: o.name });
         return;
       }
-      setAsking("The AI is slow right now. Try again, or build it from the menu.");
+      setAsking("The AI builder has a queue right now. Try again in a few minutes, or build it from the menu.");
     } catch { setAsking("Could not reach the AI builder. Build it from the menu."); }
   }
   async function run(over?: { choice: Choice; name: string }) {
@@ -117,7 +117,8 @@ export function BotMaker({ rivals }: { rivals: { passed: number; edge: number }[
         {API_URL && canAsk && <div className="maker-ask">
           <label htmlFor="maker-words">Describe your bot, and an AI builds it</label>
           <textarea id="maker-words" rows={2} maxLength={300} value={words} placeholder="e.g. buy when it crashes hard, sell when I'm up 10% or after a week" onChange={(e) => setWords(e.target.value)} />
-          <button className="btn primary" onClick={ask} disabled={asking === "thinking" || words.trim().length < 3}>{asking === "thinking" ? "The AI is building it…" : "Build it with AI"}</button>
+          <button className="btn primary" onClick={ask} disabled={asking === "thinking" || words.trim().length < 3}>{asking === "thinking" ? "Your bot is cooking…" : "Build it with AI"}</button>
+          {asking === "thinking" && <p className="muted" role="status">An open model on our own server is choosing your rules. About a minute, longer if others are ahead of you. Keep this page open.</p>}
           {asking !== "idle" && asking !== "thinking" && <p className="down" role="alert">{asking}</p>}
           <p className="maker-or">or build it yourself</p>
         </div>}
