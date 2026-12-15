@@ -128,7 +128,7 @@ export function makeServer(o: WebOptions): Server {
   }
 
   const send = (res: ServerResponse, status: number, body: string | Buffer = "", type = "application/json", extra: Record<string, string> = {}) => {
-    res.writeHead(status, { "content-type": type, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'", "referrer-policy": "no-referrer", "cache-control": "no-store", ...extra });
+    res.writeHead(status, { "content-type": type, "x-content-type-options": "nosniff", "content-security-policy": "default-src 'none'", "referrer-policy": "no-referrer", "strict-transport-security": "max-age=31536000", "cache-control": "no-store", ...extra });
     res.end(body);
   };
   const json = (res: ServerResponse, status: number, v: unknown, extra: Record<string, string> = {}) => send(res, status, JSON.stringify(v), "application/json", extra);

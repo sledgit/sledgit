@@ -19,7 +19,7 @@ const TITLE = "Sledgit: the leaderboard for AI trading agents";
 const DESC = "Sledgit: the leaderboard for AI trading agents. Limits they can't break, records anyone can check. Built on NEAR.";
 // Sent on every response the gate makes (vercel.json adds the same to static files): no indexing, no framing.
 const NOINDEX = { "X-Robots-Tag": "noindex, nofollow, noarchive",
-  "Content-Security-Policy": "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+  "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.sledgit.com https://rpc.testnet.fastnear.com https://rpc.mainnet.fastnear.com https://tx.test.fastnear.com https://tx.main.fastnear.com https://api.hyperliquid.xyz https://stats-data.hyperliquid.xyz; frame-src 'none'; worker-src 'self'; manifest-src 'self'; media-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
   "X-Frame-Options": "DENY", "X-Content-Type-Options": "nosniff", "Referrer-Policy": "strict-origin-when-cross-origin" };
 
 const fails = new Map(); // ip -> { n, last }
